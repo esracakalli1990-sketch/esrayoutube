@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <title>DenemeTube</title>
+  <link rel="stylesheet" href="stil.css">
+</head>
+<body>
+  <header><a href="index.html"><span class="logo">▶</span> DenemeTube</a></header>
+  <main>
+    <h2>Önerilen videolar</h2>
+    <div class="izgara" id="liste"></div>
+  </main>
+  <script src="veri.js"></script>
+  <script>
+    // Her video için bir kart oluştur: kapak, başlık, izlenme sayısı.
+    const liste = document.getElementById("liste");
+    for (const v of VIDEOLAR) {
+      liste.innerHTML += `
+        <a class="kart" data-video="${v.id}" href="izle.html?v=${v.id}">
+          <img src="${v.kapak}" alt="">
+          <h3>${v.baslik}</h3>
+          <p>${v.kanal} · <span class="izlenme">${oku("izlenme_" + v.id)}</span> izlenme</p>
+        </a>`;
+    }
+  </script>
+</body>
+</html>
