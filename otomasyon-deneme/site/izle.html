@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <title>İzle · DenemeTube</title>
+  <link rel="stylesheet" href="stil.css">
+</head>
+<body>
+  <header><a href="index.html"><span class="logo">▶</span> DenemeTube</a></header>
+  <main class="izle">
+    <section>
+      <video id="oynatici" controls muted></video>
+      <h2 id="baslik"></h2>
+      <p class="bilgi"><span id="izlenme">0</span> izlenme · toplam izlenme süresi <span id="sure">0</span> sn</p>
+      <div class="butonlar">
+        <button id="begen">👍 Beğen (<span id="begeni">0</span>)</button>
+      </div>
+    </section>
+    <aside class="siradaki">
+      <h3>Sıradaki</h3>
+      <div id="siradaki"></div>
+    </aside>
+  </main>
+  <script src="veri.js"></script>
+  <script>
+    // Adres çubuğundaki ?v=2 kısmından hangi videonun açılacağını oku.
+    const id = Number(new URLSearchParams(location.search).get("v") || 1);
+    const video = VIDEOLAR.find(v => v.id === id) || VIDEOLAR[0];
+    const oynatici = document.getElementById("oynatici");
+    oynatici.src = video.dosya;
+    document.getElementById("baslik").textContent = video.baslik;
+
+    const izlenmeAnahtari = "izlenme_" + video.id, sureAnahtari = "sure_" + video.id, begeniAnahtari = "begeni_" + video.id;
+    const ekran = () => {
+      document.getElementById("izlenme").textContent = oku(izlenmeAnahtari);
+      document.getElementById("sure").textContent = oku(sureAnahtari);
+      document.getElementById("begeni").textContent = oku(begeniAnahtari);
+    };
+    ekran();
+
+    // Kural (bizim sitemizin kuralı): video en az 5 saniye oynarsa 1 izlenme sayılır.
+    // Oynadığı her saniye "toplam izlenme süresi"ne eklenir.
+    let sayildi = false, sonZaman = 0;
+    oynatici.addEventListener("timeupdate", () => {
+      const fark = oynatici.currentTime - sonZaman;
+      if (fark > 0 && fark < 2) { yaz(sureAnahtari, Math.round((oku(sureAnahtari) + fark) * 10) / 10); }
+      sonZaman = oynatici.currentTime;
+      if (!sayildi && oynatici.currentTime >= 5) { sayildi = true; yaz(izlenmeAnahtari, oku(izlenmeAnahtari) + 1); }
+      ekran();
+    });
+
+    document.getElementById("begen").addEventListener("click", (e) => {
+      yaz(begeniAnahtari, oku(begeniAnahtari) + 1);
+      e.currentTarget.classList.add("begenildi");
+      ekran();
+    });
+
+    // Sağdaki "Sıradaki" listesi: açık olan video hariç diğerleri.
+    for (const v of VIDEOLAR.filter(v => v.id !== video.id)) {
+      document.getElementById("siradaki").innerHTML += `
+        <a data-video="${v.id}" href="izle.html?v=${v.id}">
+          <img src="${v.kapak}" alt=""><span>${v.baslik}</span>
+        </a>`;
+    }
+  </script>
+</body>
+</html>
