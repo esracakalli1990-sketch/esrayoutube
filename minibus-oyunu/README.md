@@ -13,10 +13,12 @@ Tarayıcıda çalışan 3D minibüs oyunu. Derleme adımı yok.
 | `js/dunya.js` | Yollar, binalar, duraklar, ışıklar, gece-gündüz |
 | `js/minibus.js` | Model, sürüş, çarpışma, kamera |
 | `js/trafik.js` | Diğer arabalar |
-| `js/yolcu.js` | Biniş, para üstü, iniş |
-| `js/arayuz.js` | Göstergeler, girdiler, menüler |
+| `js/yolcu.js` | Biniş (ücret otomatik), iniş |
+| `js/arayuz.js` | Göstergeler, direksiyon ve klavye, menüler |
 | `js/ses.js` | Sesler |
 | `js/oyun.js` | Oyun döngüsü, gün akışı |
+
+Telefonda oyun hep yan durur: destekleyen tarayıcıda tam ekran ve yön kilidi, desteklemeyende (iPhone) `G.ekranOlc` sahneyi 90 derece çevirir.
 
 ## Yeni özellik eklemek
 

@@ -2,10 +2,8 @@
 {
   const { cizici, sahne, kamera } = G.dunya, d = G.durum;
   const boyut = () => {
-    cizici.setSize(innerWidth, innerHeight, false); kamera.aspect = innerWidth / innerHeight; kamera.fov = kamera.aspect < 1 ? 72 : 60; 
-    // dik telefonda sahneyi yukarı kaydır: alttaki para paneli yolu kapatmasın
-    if (kamera.aspect < 1) kamera.setViewOffset(innerWidth, innerHeight, 0, innerHeight * .1, innerWidth, innerHeight); else kamera.clearViewOffset();
-    kamera.updateProjectionMatrix();
+    G.ekranOlc(); const { w, h } = G.ekran;
+    cizici.setSize(w, h, false); kamera.aspect = w / h; kamera.fov = kamera.aspect < 1 ? 72 : 60; kamera.updateProjectionMatrix();
   };
   addEventListener('resize', boyut); boyut();
 

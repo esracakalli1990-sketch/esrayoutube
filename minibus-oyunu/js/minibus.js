@@ -105,10 +105,10 @@
   const sakin = matchMedia('(prefers-reduced-motion:reduce)').matches;
   bus.kameraSifirla = () => { ilk = true; };
   function kameraGuncelle(dt) {
-    const f = bus.ileri(), b = bus.poz, dik = innerHeight > innerWidth;
+    const f = bus.ileri(), b = bus.poz, dik = G.ekran.h > G.ekran.w;
     if (G.durum.mod === 'menu' || G.durum.mod === 'sonuc') {
       if (!sakin) menuAci += dt * .07;
-      const s = innerWidth > 900 ? 3.2 : 0, cx = Math.sin(menuAci), cz = Math.cos(menuAci);   // panonun yanında kalsın
+      const s = G.ekran.w > 700 ? 3.2 : 0, cx = Math.sin(menuAci), cz = Math.cos(menuAci);   // panonun yanında kalsın
       kamera.position.set(b.x + cx * 9.3, 3.4, b.z + Math.abs(cz) * 4 + 3);
       bak.set(b.x, 1.5, b.z); const v = bak.clone().sub(kamera.position).normalize(); bak.x += v.z * s; bak.z -= v.x * s;
       kamera.lookAt(bak); ilk = true; return;
