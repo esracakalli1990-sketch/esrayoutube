@@ -1,0 +1,82 @@
+:root{--koyu:#0d3b45;--krem:#fff3d9;--sari:#ffc93c;--kirmizi:#e8452c;--mavi:#1593a5}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;overflow:hidden;background:#8fd0dd;color:var(--krem);color-scheme:light;font:500 16px/1.35 "Baloo 2",system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+#sahne{position:fixed;inset:0;width:100%;height:100%;display:block}
+button{font:700 16px/1 "Baloo 2",system-ui,sans-serif;min-height:44px;border:0;border-radius:10px;padding:0 14px;color:var(--koyu);background:var(--krem);cursor:pointer;touch-action:manipulation}
+button:active{transform:translateY(2px)}
+button:focus-visible{outline:3px solid var(--kirmizi);outline-offset:2px}
+button:disabled{opacity:.5;cursor:default}
+#hud{position:fixed;inset:0;pointer-events:none}
+#hud button{pointer-events:auto}
+#durum{position:absolute;top:12px;left:12px;width:186px;padding:10px 14px 14px;border-radius:14px;background:var(--koyu)}
+.buyuk{display:flex;justify-content:space-between;align-items:baseline;font:800 32px/1 "Baloo 2",sans-serif;font-variant-numeric:tabular-nums}
+.buyuk small{font-size:15px}
+.satir{display:flex;justify-content:space-between;font-size:15px}
+#memnun,#sabir{height:8px;border-radius:4px;background:#ffffff30;overflow:hidden}
+#memnun i,#sabir i{display:block;height:100%;background:var(--sari)}
+#sag{position:absolute;top:12px;right:12px;width:170px}
+#harita{display:block;width:170px;height:170px;border-radius:14px;background:var(--koyu)}
+.dugmeler{display:flex;gap:6px;margin-top:6px}
+.dugmeler button{flex:auto;padding:0 6px;font-size:14px}
+#odeme{position:absolute;right:12px;top:248px;width:270px;padding:12px;border-radius:14px;background:var(--krem);color:var(--koyu);pointer-events:auto}
+#odeme #sabir{background:#0d3b4525}#odeme #sabir i{background:var(--kirmizi)}
+#odemeSoz{margin:8px 0 4px;font-weight:700;line-height:1.2}
+#odemeOzet{display:flex;justify-content:space-between;font-size:15px}
+#odemeOzet b{font-size:22px;font-weight:800}
+#paralar{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:6px 0}
+#paralar button{padding:0;color:#fff;font-size:18px;font-weight:800}
+.ikili{display:grid;grid-template-columns:1fr 2fr;gap:6px}
+#bSil{background:#0d3b4522}#bVer{background:var(--koyu);color:var(--krem)}
+#bekleyen{display:block;min-height:19px;margin-top:4px;font-size:14px}
+#sesler{position:absolute;left:12px;top:190px;width:min(300px,60vw);display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+#sesler p{margin:0;padding:6px 12px;border-radius:12px 12px 12px 2px;background:var(--krem);color:var(--koyu);font-weight:700;line-height:1.2}
+#sesler .kotu{background:var(--kirmizi);color:#fff}
+#sesler .iyi{background:var(--sari)}
+#alt{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;align-items:baseline;gap:6px;padding:4px 18px;border-radius:14px;background:var(--koyu);white-space:nowrap}
+#hiz{font-size:34px;font-weight:800;line-height:1.2;min-width:1.2em;text-align:right;font-variant-numeric:tabular-nums}
+#siradaki{margin-left:12px;font-weight:700}
+#ipucu{position:absolute;left:50%;bottom:82px;transform:translateX(-50%);padding:8px 18px;border-radius:12px;background:var(--sari);color:var(--koyu);font-weight:800;font-size:18px;text-align:center}
+#dokun{display:none;position:absolute;inset:auto 12px 14px;justify-content:space-between;align-items:flex-end}
+#dokun>div{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#dokun button{width:72px;height:64px;padding:0;background:#fff3d9d9;touch-action:none}
+#dokun [data-t=gaz]{background:var(--sari)}#dokun [data-t=fren]{background:var(--kirmizi);color:#fff}
+#perde{position:fixed;inset:0;overflow:auto;display:flex;padding:20px;touch-action:pan-y;background:linear-gradient(90deg,#0d3b45 0,#0d3b45e6 34%,#0d3b4500 75%)}
+#pano{width:min(470px,100%);margin:auto 0 auto min(5vw,70px)}
+#pano h1{margin:0 0 10px;font-size:clamp(40px,8vw,64px);font-weight:800;line-height:.95;color:var(--sari)}
+#pano h2{margin:18px 0 6px;font-size:22px;line-height:1.1}
+#pano p{margin:0 0 12px}
+#pano .ana{min-height:56px;padding:0 30px;font-size:21px;background:var(--kirmizi);color:#fff}
+#pano .yan{background:#fff3d930;color:var(--krem);min-height:56px}
+#pano dl{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;margin:0 0 16px}
+#pano dt{font-weight:800;color:var(--sari)}#pano dd{margin:0}
+.fis{padding:14px 18px;margin:0 0 6px;border-radius:4px;background:var(--krem);color:var(--koyu)}
+.fis div{display:flex;justify-content:space-between;font-variant-numeric:tabular-nums}
+.fis .top{margin-top:6px;padding-top:6px;border-top:2px dashed var(--koyu);font-size:22px;font-weight:800}
+.dukkan{display:grid;gap:8px;margin:0 0 16px}
+.dukkan div{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.dukkan small{display:block;font-size:14px}
+.dukkan button{flex:none;min-width:98px;background:var(--sari)}
+@media(pointer:coarse){
+ #dokun{display:flex}#alt{padding:0 12px}#hiz{font-size:24px}#siradaki{display:none}
+}
+@media(max-width:700px){
+ #durum{width:148px;padding:8px 10px 10px}.buyuk{font-size:24px}.buyuk small{font-size:13px}.satir{font-size:14px}
+ #sag{width:132px}#harita{width:132px;height:132px}.dugmeler{gap:4px}.dugmeler button{font-size:13px;padding:0 3px}
+ #odeme{top:auto;bottom:166px;right:12px;left:12px;width:auto;padding:8px 10px}#odemeSoz{margin:4px 0 0;font-size:15px}
+ #odemeOzet b{font-size:19px;line-height:1.1}#paralar{margin:3px 0 5px}#bekleyen{min-height:0;margin-top:2px}
+ #sesler{top:204px;width:46vw}#sesler p{font-size:14px;padding:5px 10px}#sesler p:nth-child(n+4){display:none}
+ #ipucu{bottom:378px;font-size:16px;width:max-content;max-width:92vw}
+ #perde{background:#0d3b45d9}
+}
+@media(max-height:500px){
+ #durum{padding:6px 12px 8px}#harita{width:104px;height:104px}#sag{width:140px}#harita{margin-left:auto}
+ .dugmeler button{font-size:13px;padding:0 3px}
+ #odeme{top:12px;right:162px;left:auto;width:262px;padding:8px 10px}#odemeSoz{margin:4px 0 0;font-size:14px}
+ #alt{top:auto;bottom:14px}#sesler{top:142px;width:220px}#sesler p:nth-child(n+3){display:none}#ipucu{bottom:62px;font-size:15px}
+ #dokun button{height:56px;width:64px}
+}
+@media(pointer:coarse) and (max-width:700px){
+ #alt{top:auto;left:12px;bottom:92px;transform:none;height:44px;align-items:center}
+}

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Müsait Bir Yerde</title>
+<meta name="claude:search" content="Tarayıcıda oynanan 3D minibüs (dolmuş) simülasyon oyunu. Oyuncu küçük bir mahallede hat boyunca sürer, duraktan yolcu alır, para üstü verir, inmek isteyeni indirir, gün sonunda minibüsünü geliştirir. Renkli low-poly görünüm; klavye ve dokunmatik kontrol. Minibus driving simulator game.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="sahne" aria-label="Oyun sahnesi"></canvas>
+
+<div id="hud" hidden>
+  <div id="durum">
+    <div class="buyuk"><span id="saat">07:00</span><small id="gun">1. gün</small></div>
+    <div class="satir"><span>Hasılat</span><b id="hasilat">0 ₺</b></div>
+    <div class="satir"><span>Yolcu</span><b id="yolcu">0/14</b></div>
+    <div class="satir"><span>Memnuniyet</span><b id="memnunYazi">70</b></div>
+    <div id="memnun"><i></i></div>
+  </div>
+  <div id="sag">
+    <canvas id="harita" width="260" height="260" aria-label="Hat haritası"></canvas>
+    <div class="dugmeler">
+      <button id="bDur" aria-label="Duraklat">Dur</button>
+      <button id="bKamera" aria-label="Kamerayı değiştir">Kamera</button>
+      <button id="bSes" aria-label="Sesi aç veya kapat">Ses</button>
+    </div>
+  </div>
+  <section id="odeme" hidden>
+    <div id="sabir"><i></i></div>
+    <p id="odemeSoz"></p>
+    <div id="odemeOzet"><span>Verdi <b id="verdi"></b></span><span>Para üstü <b id="ustu">0 ₺</b></span></div>
+    <div id="paralar"></div>
+    <div class="ikili"><button id="bSil">Sil</button><button id="bVer">Ver</button></div>
+    <small id="bekleyen"></small>
+  </section>
+  <div id="sesler" aria-live="polite"></div>
+  <div id="alt"><b id="hiz">0</b><small>km/s</small><span id="siradaki"></span></div>
+  <div id="ipucu" hidden></div>
+  <div id="dokun">
+    <div><button data-t="sol" aria-label="Sola">◀</button><button data-t="sag" aria-label="Sağa">▶</button></div>
+    <div><button id="tKorna">Korna</button><button id="tKapi">Kapı</button><button data-t="fren">Fren</button><button data-t="gaz">Gaz</button></div>
+  </div>
+</div>
+
+<div id="perde"><div id="pano">
+  <h1>Müsait Bir Yerde</h1>
+  <p>Oyun yükleniyor…</p>
+</div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.150.1/build/three.min.js"></script>
+<script src="js/ayarlar.js"></script>
+<script src="js/cekirdek.js"></script>
+<script src="js/ses.js"></script>
+<script src="js/dunya.js"></script>
+<script src="js/minibus.js"></script>
+<script src="js/trafik.js"></script>
+<script src="js/yolcu.js"></script>
+<script src="js/arayuz.js"></script>
+<script src="js/oyun.js"></script>
+</body>
+</html>
