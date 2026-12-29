@@ -11,7 +11,6 @@
   G.rast = (a, b) => a + Math.random() * (b - a);
   G.sec = d => d[Math.floor(Math.random() * d.length)];
   G.sinir = (v, a, b) => Math.max(a, Math.min(b, v));
-  G.soz = (tur, d = '') => G.sec(G.ayar.soz[tur]).replace('{d}', d);
 
   // Kalıcı kayıt (bu tarayıcıda). Alan eklerken varsayılanı buraya yaz.
   const ANAHTAR = 'musait-kayit';
@@ -25,7 +24,7 @@
   G.sifirla = () => { G.kayit = bos(); G.kaydet(); };
 
   G.durum = { mod: 'menu', gecen: 0 };   // mod: menu | oyun | dur | sonuc
-  G.yeniGun = () => Object.assign(G.durum, { gecen: 0, hasilat: 0, tasinan: 0, ceza: 0, hasar: 0, metre: 0 });
+  G.yeniGun = () => Object.assign(G.durum, { gecen: 0, hasilat: 0, tasinan: 0, ceza: 0, hasar: 0, metre: 0, son: false });
   G.yeniGun();
   G.memnun = m => { G.kayit.memnuniyet = G.sinir(G.kayit.memnuniyet + m, 0, 100); };
 

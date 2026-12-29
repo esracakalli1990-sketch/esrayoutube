@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Müsait Bir Yerde</title>
-<meta name="claude:search" content="Tarayıcıda oynanan 3D minibüs (dolmuş) simülasyon oyunu. Oyuncu küçük bir mahallede hat boyunca sürer, duraktan yolcu alır, ücretler otomatik toplanır, inmek isteyeni indirir, gün sonunda minibüsünü geliştirir. Gerçekçi ışık, ıslak asfalt ve akşam yağmuru; klavye, telefonda yan ekranda dokunmatik direksiyon ve pedallar. Minibus driving simulator game.">
+<meta name="claude:search" content="Tarayıcıda oynanan 3D minibüs (dolmuş) simülasyon oyunu. Oyuncu kıvrımlı yolları olan bir sahil şehrinde, her gün değişen hatta sürer, duraktan yolcu alır, ücretler otomatik toplanır, inmek isteyeni indirir, sesli yolcuları dinler, akşam mesai bitince minibüsünü geliştirir. Gerçekçi ışık, ıslak asfalt ve akşam yağmuru; klavye, telefonda yan ekranda dokunmatik direksiyon ve pedallar. Minibus driving simulator game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <link rel="stylesheet" href="style.css">
 <link rel="manifest" href="manifest.json">
@@ -16,6 +16,7 @@
 <div id="hud" hidden>
   <div id="durum">
     <div class="buyuk"><span id="saat">07:00</span><small id="gun">1. gün</small></div>
+    <div id="mesai" title="Mesai"><i></i></div>
     <div class="satir"><span>Hasılat</span><b id="hasilat">0 ₺</b></div>
     <div class="satir"><span>Yolcu</span><b id="yolcu">0/14</b></div>
     <div class="satir"><span>Memnuniyet</span><b id="memnunYazi">70</b></div>
@@ -59,6 +60,7 @@
 <script src="kutuphane/three.min.js"></script>
 <script src="js/ayarlar.js"></script>
 <script src="js/cekirdek.js"></script>
+<script src="js/replikler.js"></script>
 <script src="js/ses.js"></script>
 <script src="js/sahne.js"></script>
 <script src="js/cevre.js"></script>

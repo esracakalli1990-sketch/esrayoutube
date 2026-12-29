@@ -9,6 +9,22 @@
   const kamera = new T.PerspectiveCamera(60, 1, .3, 1200);
   const D = G.dunya = { T, sahne, cizici, kamera, gece: 0, yagmur: 0, u: { gece: { value: 0 }, islak: { value: 0 }, yanT: { value: null }, yanM: { value: new T.Matrix4() }, yanG: { value: 0 }, zaman: { value: 0 } } };
 
+  /* Kıvrım: oyun kuralları düz ızgarada işler, dünya kıvrılmış hâlde çizilir.
+     W: ızgara -> dünya, L: dünya -> ızgara, yonW/yonL: aynısı yönler için,
+     kati: bir binayı bozmadan yerine oturtan dönüşüm, oturt: aynısı nesne için. */
+  const KV = G.ayar.kivrim, KK = Math.PI * 2 / KV.boy, kx = z => KV.en * Math.sin(KK * z + .6), kz = x => KV.en * Math.sin(KK * x + 2.1), tx = z => KV.en * KK * Math.cos(KK * z + .6), tz = x => KV.en * KK * Math.cos(KK * x + 2.1);
+  const bir = (x, z) => { const u = Math.hypot(x, z) || 1; return { x: x / u, z: z / u }; };
+  D.W = (x, z) => ({ x: x + kx(z), z: z + kz(x) });
+  D.L = (X, Z) => { let x = X, z = Z; for (let i = 0; i < 14; i++) { const y = X - kx(z); z = Z - kz(x); x = y; } return { x, z }; };
+  D.yonW = (x, z, dx, dz) => bir(dx + tx(z) * dz, dz + tz(x) * dx);
+  D.yonL = (x, z, dx, dz) => { const p = tx(z), q = tz(x); return bir(dx - p * dz, dz - q * dx); };
+  const sapma = (x, z, dx, dz) => { const w = D.yonW(x, z, dx, dz); return Math.atan2(w.x * dz - w.z * dx, w.x * dx + w.z * dz); };
+  D.sapma = (x, z, dx, dz) => dx === undefined ? (sapma(x, z, 1, 0) + sapma(x, z, 0, 1)) / 2 : sapma(x, z, dx, dz);
+  D.kati = (x, z, dx, dz) => { const w = D.W(x, z); return new T.Matrix4().makeTranslation(w.x, 0, w.z).multiply(new T.Matrix4().makeRotationY(D.sapma(x, z, dx, dz))).multiply(new T.Matrix4().makeTranslation(-x, 0, -z)); };
+  D.oturt = (o, dx, dz) => { const a = D.sapma(o.position.x, o.position.z, dx, dz), w = D.W(o.position.x, o.position.z); o.position.x = w.x; o.position.z = w.z; o.rotateOnWorldAxis(new T.Vector3(0, 1, 0), a); o.updateMatrixWorld(); return o; };
+  D.kivrimGLSL = x => `${KV.en.toFixed(1)} * sin(${KK.toFixed(6)} * (${x}) + 2.1)`;
+  D.yer = null;      // Yigin'a eklenen parçalar için: null | kati() | 'nokta' (her köşe ayrı bükülür)
+
   // tekrarlanabilir rastgelelik: şehir her açılışta aynı görünsün
   let tohum = 4711;
   D.rs = (a = 0, b = 1) => { tohum = (tohum + 0x6D2B79F5) | 0; let t = Math.imul(tohum ^ tohum >>> 15, 1 | tohum); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return a + ((t ^ t >>> 14) >>> 0) / 4294967296 * (b - a); };
@@ -55,10 +71,10 @@
   D.Yigin = class {
     constructor() { this.p = []; this.n = []; this.c = []; this.t = []; this.w = []; this.ix = []; this.k = 0; this.ust = null; }
     geo(g, renk, x = 0, y = 0, z = 0, ry = 0, sx = 1, sy = sx, sz = sx, rx = 0, rz = 0, isik = 0, uvFn = null) {
-      o.position.set(x, y, z); o.rotation.set(rx, ry, rz, 'YXZ'); o.scale.set(sx, sy, sz); o.updateMatrix(); M.copy(o.matrix); if (this.ust) M.premultiply(this.ust); NM.getNormalMatrix(M);
+      o.position.set(x, y, z); o.rotation.set(rx, ry, rz, 'YXZ'); o.scale.set(sx, sy, sz); o.updateMatrix(); M.copy(o.matrix); if (this.ust) M.premultiply(this.ust); const nk = D.yer === 'nokta'; if (D.yer && !nk) M.premultiply(D.yer); NM.getNormalMatrix(M);
       const [a, b, c] = r.set(renk).toArray(), p = g.attributes.position, n = g.attributes.normal, u = g.attributes.uv, ix = g.index?.array, k0 = this.k;
       for (let i = 0; i < p.count; i++) {
-        v3.fromBufferAttribute(p, i).applyMatrix4(M); this.p.push(v3.x, v3.y, v3.z);
+        v3.fromBufferAttribute(p, i).applyMatrix4(M); if (nk) { const w = D.W(v3.x, v3.z); v3.x = w.x; v3.z = w.z; } this.p.push(v3.x, v3.y, v3.z);
         v3.fromBufferAttribute(n, i).applyMatrix3(NM).normalize(); this.n.push(v3.x, v3.y, v3.z);
         const q = uvFn ? uvFn(i, u.getX(i), u.getY(i)) : [0, 0]; this.t.push(q[0], q[1]); this.c.push(a, b, c); this.w.push(isik);
       }
@@ -149,7 +165,7 @@
 
   /* --- kalite: cihaz zorlanırsa kendiliğinden düşer --- */
   D.kalite = {
-    SEVIYE: [{ ad: 'Düşük', oran: 1, golge: 0, efekt: false }, { ad: 'Orta', oran: 1.25, golge: 1024, efekt: true }, { ad: 'Yüksek', oran: 1.75, golge: 2048, efekt: true }],
+    SEVIYE: [{ ad: 'Düşük', oran: 1, golge: 0, efekt: false, uzak: 90 }, { ad: 'Orta', oran: 1.25, golge: 1024, efekt: true, uzak: 125 }, { ad: 'Yüksek', oran: 1.75, golge: 2048, efekt: true, uzak: 180 }],
     seviye: G.dokunmatik ? 1 : 2, oto: true, sure: 0, kare: 0,
     uygula(s, elle) {
       this.seviye = s; if (elle) this.oto = false; const k = this.SEVIYE[s], g = D.gunes;

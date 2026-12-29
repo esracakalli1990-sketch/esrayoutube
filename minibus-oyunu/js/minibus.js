@@ -1,6 +1,6 @@
 /* Minibüs: model, sürüş, çarpışma, kırmızı ışık cezası, kamera. */
 {
-  const D = G.dunya, { T, sahne, kamera, engeller, duraklar } = D, A = G.ayar, R = D.arac, PI = Math.PI;
+  const D = G.dunya, { T, sahne, kamera, engeller } = D, A = G.ayar, R = D.arac, PI = Math.PI;
   const g = new T.Group(); sahne.add(g);
   /* model — yerel eksen: +z ileri, -x sağ (kapı tarafı) */
   const KREM = 0xf1ede2, MAVI = 0x0d5f78, W = 2.08, B = new D.Yigin(), C = new D.Yigin(), P = new D.Yigin();
@@ -26,7 +26,7 @@
   const ekle = (Y, m, golge = true) => Y.bitir(g, m, golge), boya = R.boya(0xffffff, { roughness: .24, metalness: .12 });
   ekle(B, boya); ekle(C, R.cam, false); ekle(P, R.parca);
   const lev = (t, w, h, x, y, z, r, e = 0) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshStandardMaterial({ map: t, roughness: .5, emissiveMap: t, emissive: 0xffffff, emissiveIntensity: e })); m.position.set(x, y, z); m.rotation.set(r === 0 ? -.555 : 0, r, 0); g.add(m); return m; };
-  lev(D.yazi('MEYDAN – SAHİL', '#120d04', '#ffb52e', 512, 88), 1.35, .22, 0, 2.31, 2.09, 0, 1.1); lev(D.yazi('HATALIYSAM KORNA ÇAL', '#0d5f78', '#f6e3b0', 640, 72), 1.5, .16, 0, 1.33, -3.062, PI);
+  const tabela = D.hatlar.map(h => D.yazi(h.ad.toLocaleUpperCase('tr'), '#120d04', '#ffb52e', 512, 88)), tab = lev(tabela[0], 1.35, .22, 0, 2.31, 2.09, 0, 1.1); lev(D.yazi('HATALIYSAM KORNA ÇAL', '#0d5f78', '#f6e3b0', 640, 72), 1.5, .16, 0, 1.33, -3.062, PI);
   const pl = R.plaka('34 MBY 2027'); lev(pl, .56, .125, 0, .72, -3.12, PI); { const p = lev(pl, .56, .125, 0, .55, 3.15, 0); p.rotation.x = 0; }
   const stop = new T.MeshStandardMaterial({ color: 0x5a0a08, roughness: .25, emissive: 0xff1a0a, emissiveIntensity: 0 });
   for (const s of [-1, 1]) { const m = new T.Mesh(new T.BoxGeometry(.12, .26, .03), stop); m.position.set(s * .92, .97, -3.075); g.add(m); }
@@ -42,23 +42,27 @@
 
   const bus = G.bus = { poz: g.position, yon: 0, hiz: 0, dir: 0, kapi: false, kamera: 0, kazaBekle: 0, girdi: { gaz: 0, fren: 0, sol: 0, sag: 0 }, grup: g };
   bus.ileri = () => ({ x: Math.sin(bus.yon), z: Math.cos(bus.yon) });
-  bus.kapiYeri = () => { const f = bus.ileri(); return { x: bus.poz.x + f.x * .3 - f.z * 1.6, z: bus.poz.z + f.z * .3 + f.x * 1.6 }; };
+  bus.kapiYeri = () => { const f = bus.ileri(); return D.L(bus.poz.x + f.x * .3 - f.z * 1.6, bus.poz.z + f.z * .3 + f.x * 1.6); };
+  bus.l = { x: 0, z: 0, f: { x: 0, z: 1 } };       // düz ızgaradaki yeri ve yönü: bütün kurallar bunu kullanır
+  const yerelle = () => { const l = D.L(bus.poz.x, bus.poz.z), f = bus.ileri(); bus.l.x = l.x; bus.l.z = l.z; bus.l.f = D.yonL(l.x, l.z, f.x, f.z); };
+  const ittir = (dx, dz) => { bus.l.x += dx; bus.l.z += dz; const w = D.W(bus.l.x, bus.l.z); bus.poz.x = w.x; bus.poz.z = w.z; };
   bus.kapiDegistir = () => {
     if (!bus.kapi && Math.abs(bus.hiz) > .8) { G.yay('ipucu', 'Kapı için önce dur'); return; }
-    bus.kapi = !bus.kapi; G.ses.kapi(); G.yay('kapi', bus.kapi);
+    bus.kapi = !bus.kapi; G.ses.kapi(bus.kapi); G.yay('kapi', bus.kapi);
   };
   bus.yerles = () => {     // günün başında ilk durağın gerisinde
-    const d = duraklar[0]; bus.poz.set(d.x - d.dx * 22 - d.sx * .7, 0, d.z - d.dz * 22 - d.sz * .7);
-    bus.yon = Math.atan2(d.dx, d.dz); bus.hiz = bus.dir = 0; bus.kapi = false; sonIsik = null;
+    const d = D.duraklar[D.hat.duraklar[0]], x = d.x - d.dx * 22 - d.sx * .7, z = d.z - d.dz * 22 - d.sz * .7, w = D.W(x, z), f = D.yonW(x, z, d.dx, d.dz); bus.poz.set(w.x, 0, w.z);
+    const h = tabela[D.hatlar.indexOf(D.hat)]; tab.material.map = tab.material.emissiveMap = h;
+    bus.yon = Math.atan2(f.x, f.z); yerelle(); bus.hiz = bus.dir = 0; bus.kapi = false; sonIsik = null;
   };
   let sonIsik = null, aci = 0;
 
   function carp(nx, nz, guc) {
-    const f = bus.ileri(), v = Math.abs(bus.hiz * (f.x * nx + f.z * nz));
+    const f = bus.l.f, v = Math.abs(bus.hiz * (f.x * nx + f.z * nz));
     if (v > 1) bus.hiz *= v > 4 ? .25 : .7;
     if (v > 4 && bus.kazaBekle <= 0) {
       bus.kazaBekle = 1.5; G.durum.hasar += A.cezaKaza; G.memnun(-4); G.ses.kaza(); G.yay('kaza', v);
-      G.yay('soz', { m: `Kaporta gitti: −${A.cezaKaza} ₺`, t: 'kotu' }); if (G.yolcu.icerde.length) G.yay('soz', { m: G.soz('kaza') });
+      G.yay('soz', { m: `Kaporta gitti: −${A.cezaKaza} ₺`, t: 'kotu' }); if (G.yolcu.icerde.length) G.konus('kaza', { kisi: G.sec(G.yolcu.icerde).kisi });
     }
   }
   function daire(cx, cz, r) {        // minibüsün ön ve arka dairesini engellerden it
@@ -67,15 +71,15 @@
       if (u >= r) continue;
       if (u < 1e-4) { // merkez içeride: en yakın kenardan çıkar
         const k = [[cx - e.x0, -1, 0], [e.x1 - cx, 1, 0], [cz - e.z0, 0, -1], [e.z1 - cz, 0, 1]].sort((a, b) => a[0] - b[0])[0];
-        bus.poz.x += k[1] * (k[0] + r); bus.poz.z += k[2] * (k[0] + r); carp(k[1], k[2]); return;
+        ittir(k[1] * (k[0] + r), k[2] * (k[0] + r)); carp(k[1], k[2]); return;
       }
-      dx /= u; dz /= u; bus.poz.x += dx * (r - u); bus.poz.z += dz * (r - u); cx += dx * (r - u); cz += dz * (r - u); carp(dx, dz);
+      dx /= u; dz /= u; ittir(dx * (r - u), dz * (r - u)); cx += dx * (r - u); cz += dz * (r - u); carp(dx, dz);
     }
   }
   function isikBak(f) {
     const eks = Math.abs(f.x) > Math.abs(f.z) ? 0 : 1, y = Math.sign(eks ? f.z : f.x);
     for (const l of G.dunya.isiklar) {
-      const boy = (eks ? bus.poz.z - l.z : bus.poz.x - l.x) * y, yan = Math.abs(eks ? bus.poz.x - l.x : bus.poz.z - l.z);
+      const boy = (eks ? bus.l.z - l.z : bus.l.x - l.x) * y, yan = Math.abs(eks ? bus.l.x - l.x : bus.l.z - l.z);
       if (yan > 6.5 || boy < -20 || boy > 0) continue;
       if (boy < -9) { sonIsik = l; return; }                      // yaklaşıyor
       if (sonIsik === l) {                                        // çizgiyi geçti
@@ -93,7 +97,7 @@
       const i = bus.girdi, sv = G.kayit.seviye.motor, oyun = G.durum.mod === 'oyun';
       const azami = A.azamiHiz + sv * 1.3, ivme = A.ivme + sv * .9;
       if (oyun) {
-        if (i.gaz && bus.kapi) { bus.kapi = false; G.ses.kapi(); G.yay('kapi', false); }
+        if (i.gaz && bus.kapi) { bus.kapi = false; G.ses.kapi(false); G.yay('kapi', false); }
         if (i.gaz) bus.hiz += (bus.hiz < 0 ? A.fren : ivme * (1 - Math.max(0, bus.hiz) / azami * .75)) * dt;
         else if (i.fren) bus.hiz = bus.hiz > .3 ? Math.max(0, bus.hiz - A.fren * dt) : bus.kapi ? 0 : Math.max(-4, bus.hiz - 3 * dt);
         else bus.hiz -= Math.sign(bus.hiz) * Math.min(Math.abs(bus.hiz), 1.8 * dt);
@@ -103,12 +107,13 @@
         bus.yon += bus.hiz * Math.tan(bus.dir) / 3.9 * dt;
         const f = bus.ileri(), yol = bus.hiz * dt; bus.poz.x += f.x * yol; bus.poz.z += f.z * yol; G.durum.metre += Math.abs(yol);
         bus.kazaBekle -= dt;
-        for (const s of [1.9, -1.9]) daire(bus.poz.x + f.x * s, bus.poz.z + f.z * s, 1.15);
+        yerelle(); const l = bus.l, lf = l.f;
+        for (const s of [1.9, -1.9]) daire(l.x + lf.x * s, l.z + lf.z * s, 1.15);
         for (const a of G.trafik.arabalar) for (const s of [1.9, 0, -1.9]) {
-          const dx = bus.poz.x + f.x * s - a.x, dz = bus.poz.z + f.z * s - a.z, u = Math.hypot(dx, dz);
-          if (u < 2.3 && u > .01) { bus.poz.x += dx / u * (2.3 - u); bus.poz.z += dz / u * (2.3 - u); a.bekle = 1.5; carp(dx / u, dz / u); }
+          const dx = l.x + lf.x * s - a.x, dz = l.z + lf.z * s - a.z, u = Math.hypot(dx, dz);
+          if (u < 2.3 && u > .01) { ittir(dx / u * (2.3 - u), dz / u * (2.3 - u)); a.bekle = 1.5; carp(dx / u, dz / u); }
         }
-        isikBak(f);
+        isikBak(lf);
       }
       g.rotation.y = bus.yon; g.rotation.z = -bus.dir * bus.hiz * .008;
       aci += bus.hiz * dt / .42; teker.forEach((t, k) => { t.children[0].rotation.x = aci; if (k < 2) t.rotation.y = bus.dir; });
@@ -126,7 +131,7 @@
     if (G.durum.mod === 'menu' || G.durum.mod === 'sonuc') {
       if (!sakin) menuAci += dt * .07;
       const s = G.ekran.w > 700 ? 3.2 : 0, cx = Math.sin(menuAci), cz = Math.cos(menuAci);   // panonun yanında kalsın
-      kamera.position.set(b.x + cx * 8.6, 1.9, b.z + Math.abs(cz) * 4 + 3);
+      { const o = cx * 8.6, y = Math.abs(cz) * 4 + 3; kamera.position.set(b.x + f.x * o - f.z * y, 1.9, b.z + f.z * o + f.x * y); }
       bak.set(b.x, 1.5, b.z); const v = bak.clone().sub(kamera.position).normalize(); bak.x += v.z * s; bak.z -= v.x * s;
       kamera.lookAt(bak); ilk = true; return;
     }
@@ -135,7 +140,7 @@
       kamera.lookAt(b.x + f.x * 20, 1.2, b.z + f.z * 20); return;
     }
     const u = 8.6 + Math.abs(bus.hiz) * .05;
-    hedef.set(b.x - f.x * u, 3.75, b.z - f.z * u); hedef.x = G.sinir(hedef.x, -10.5, D.SON + 10.5); hedef.z = G.sinir(hedef.z, -10.5, D.SON + 13);
+    hedef.set(b.x - f.x * u, 3.75, b.z - f.z * u); { const q = D.L(hedef.x, hedef.z), w = D.W(G.sinir(q.x, -10.5, D.SON + 10.5), G.sinir(q.z, -10.5, D.SON + 13)); hedef.x = w.x; hedef.z = w.z; }
     if (ilk) { kamera.position.copy(hedef); ilk = false; } else kamera.position.lerp(hedef, 1 - Math.exp(-dt * 5));
     kamera.lookAt(b.x + f.x * 6, 1.75, b.z + f.z * 6);
     const fov = (kamera.aspect < 1 ? 72 : 54) + Math.abs(bus.hiz) * .7; if (Math.abs(fov - kamera.fov) > .05) { kamera.fov = fov; kamera.updateProjectionMatrix(); }

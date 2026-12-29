@@ -62,7 +62,7 @@
 
   /* deniz */
   const SON = (G.ayar.izgara.n - 1) * G.ayar.izgara.ara;
-  const deniz = new T.Mesh(new T.PlaneGeometry(1600, 900), new T.ShaderMaterial({ fog: false, uniforms: { ...u, sis: { value: sahne.fog.color } },
+  const deniz = new T.Mesh(new T.PlaneGeometry(1900, 940), new T.ShaderMaterial({ fog: false, uniforms: { ...u, sis: { value: sahne.fog.color } },
     vertexShader: 'varying vec3 p; void main(){ vec4 q = modelMatrix * vec4(position, 1.); p = q.xyz; gl_Position = projectionMatrix * viewMatrix * q; }',
     fragmentShader: `varying vec3 p; uniform vec3 tepe, ufuk, gRenk, gYon; uniform float z, gece;
       float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -74,12 +74,12 @@
         float f = .03 + .97 * pow(1. - max(dot(nn, b), 0.), 5.); vec3 r = reflect(-b, nn); r.y = abs(r.y);
         vec3 c = mix(mix(vec3(.01, .07, .09), vec3(.02, .16, .17), d * .5) * (ufuk + tepe), mix(ufuk, tepe, pow(r.y, .5)), f);
         c += gRenk * pow(max(dot(r, gYon), 0.), 260.) * mix(9., 2., gece);
-        float k = p.z - ${(SON + 25).toFixed(1)}; c = mix(c, vec3(.8) * ufuk, smoothstep(.62, .8, n(vec2(p.x * .3, k * .9 - z * .8)) * smoothstep(7., .0, k)));
+        float k = p.z - ${(SON + 24).toFixed(1)} - ${D.kivrimGLSL(`p.x - ${(D.W(0, SON + 24).x).toFixed(1)}`)}; c = mix(c, vec3(.8) * ufuk, smoothstep(.62, .8, n(vec2(p.x * .3, k * .9 - z * .8)) * smoothstep(7., .0, k)));
         gl_FragColor = vec4(mix(c, ufuk, 1. - exp(-u * u * .0000075)), 1.);
         #include <tonemapping_fragment>
         #include <encodings_fragment>
       }` }));
-  deniz.rotation.x = -Math.PI / 2; deniz.position.set(SON / 2, -.75, SON + 474); sahne.add(deniz);
+  deniz.rotation.x = -Math.PI / 2; deniz.position.set(SON / 2, -.75, SON + 430); sahne.add(deniz);
 
   /* yağmur: kameranın çevresinde tek çizim */
   const N = 2600, yp = new Float32Array(N * 6), yu = new Float32Array(N * 2);
@@ -90,8 +90,9 @@
     fragmentShader: 'uniform float o; uniform vec3 renk; varying float a; void main(){ gl_FragColor = vec4(renk + .16, o * (1. - a) * .5); }' });
   const yagmur = new T.LineSegments(yg, yMat); yagmur.frustumCulled = false; sahne.add(yagmur);
 
-  D.yagisli = true;
-  G.on('gunBasladi', () => { D.yagisli = G.kayit.gun % 2 === 1; });         // gün aşırı akşam yağmuru
+  D.yagar = gun => gun % 3 === 1;                                          // üç günde bir akşam yağmuru
+  D.yagisli = D.yagar(G.kayit.gun);
+  G.on('gunBasladi', () => { D.yagisli = D.yagar(G.kayit.gun); });
   G.sistem({ guncelle(dt) {
     D.u.zaman.value += dt; const s = G.saat(); ayarla(s); yansima(s);
     const p = G.bus.poz; gunes.target.position.set(p.x, 0, p.z); gunes.position.copy(gunes.target.position).addScaledVector(yon, 130);

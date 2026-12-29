@@ -92,9 +92,11 @@
     insan.push({ g: g.bitir(gec, A.parca).geometry, b: b[0].bitir(gec, A.parca).geometry });
   }
   const kumas = malzeme({ roughness: .9, envMapIntensity: .7 });
-  A.insan = () => {
-    const i = G.sec(insan), g = new T.Group(), m = new T.Mesh(i.g, kumas); m.castShadow = true; g.add(m);
+  // kişinin sesi görünüşüne uyar (replikler.js'teki kişi numarası)
+  const SES = [0, 5, 2, 6, 7, 4, 3, 6, 1, 5];
+  A.insan = (no = Math.floor(Math.random() * insan.length)) => {
+    const i = insan[no], g = new T.Group(), m = new T.Mesh(i.g, kumas); m.castShadow = true; g.add(m);
     g.bacak = [-1, 1].map(s => { const b = new T.Mesh(i.b, kumas); b.position.set(s * .085, .92, 0); b.castShadow = true; g.add(b); return b; });
-    g.scale.setScalar(G.rast(.95, 1.06)); D.sahne.add(g); return g;
+    g.no = no; g.kisi = SES[no]; g.scale.setScalar(G.rast(.95, 1.06)); D.sahne.add(g); return g;
   };
 }

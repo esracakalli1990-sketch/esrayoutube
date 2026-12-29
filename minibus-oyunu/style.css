@@ -23,6 +23,8 @@ button:disabled{opacity:.5;cursor:default}
 .satir{display:flex;justify-content:space-between;font-size:15px}
 #memnun{height:8px;border-radius:4px;background:#ffffff30;overflow:hidden}
 #memnun i{display:block;height:100%;background:var(--sari)}
+#mesai{height:4px;margin:4px 0 6px;border-radius:2px;background:#ffffff30;overflow:hidden}
+#mesai i{display:block;height:100%;background:var(--mavi)}
 #sag{position:absolute;top:12px;right:12px;width:170px}
 #harita{display:block;width:170px;height:170px;border-radius:14px;background:var(--cam)}
 .dugmeler{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}

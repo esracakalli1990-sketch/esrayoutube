@@ -19,4 +19,4 @@ Oyun internetsiz çalışır; bütün dosyalar klasörün içindedir. Android pa
 
 ## Kullanılan dış parçalar
 
-Three.js (MIT), Baloo 2 yazı tipi (SIL OFL 1.1, `yazi/OFL.txt`). Modeller, dokular ve sesler oyunun kendi koduyla üretilir.
+Three.js (MIT), Baloo 2 yazı tipi (SIL OFL 1.1, `yazi/OFL.txt`). Modeller ve dokular oyunun kendi koduyla üretilir. `ses/` içindeki kayıtlar ElevenLabs hesabıyla üretildi: mağazaya çıkmadan önce üretim anındaki planın ticari kullanım hakkını kapsadığını kontrol edin.

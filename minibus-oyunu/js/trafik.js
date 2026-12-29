@@ -1,6 +1,6 @@
 /* Trafik: ızgarada şeridini izleyen, ışıkta duran arabalar. */
 {
-  const { SON, isikBul } = G.dunya, { n, ara } = G.ayar.izgara, YON = [[1, 0], [0, 1], [-1, 0], [0, -1]];
+  const D = G.dunya, { SON, isikBul } = D, { n, ara } = G.ayar.izgara, YON = [[1, 0], [0, 1], [-1, 0], [0, -1]];
   const arabalar = [];
   const icinde = (i, j) => i >= 0 && j >= 0 && i < n && j < n;
   const duz = (i, j, y) => { const [dx, dz] = YON[y], x = i * ara - dz * 3, z = j * ara + dx * 3; return { x0: x + dx * 9, z0: z + dz * 9, x1: x + dx * (ara - 9), z1: z + dz * (ara - 9), boy: ara - 18 }; };
@@ -19,7 +19,7 @@
       a.fx = 2 * q * (d.cx - d.x0) + 2 * t * (d.x1 - d.cx); a.fz = 2 * q * (d.cz - d.z0) + 2 * t * (d.z1 - d.cz);
       const u = Math.hypot(a.fx, a.fz) || 1; a.fx /= u; a.fz /= u;
     } else { const t = a.s / a.yol.boy; a.x = a.yol.x0 + (a.yol.x1 - a.yol.x0) * t; a.z = a.yol.z0 + (a.yol.z1 - a.yol.z0) * t; [a.fx, a.fz] = YON[a.y]; }
-    a.g.position.set(a.x, 0, a.z); a.g.rotation.y = Math.atan2(a.fx, a.fz);
+    const w = D.W(a.x, a.z), f = D.yonW(a.x, a.z, a.fx, a.fz), k = D.kamera.position; a.g.position.set(w.x, 0, w.z); a.g.rotation.y = Math.atan2(f.x, f.z); a.g.visible = Math.hypot(w.x - k.x, w.z - k.z) < 230;
   }
   G.trafik = { arabalar };
 
@@ -29,14 +29,14 @@
         a.yol = null; a.y = Math.floor(Math.random() * 4); a.i = Math.floor(Math.random() * n); a.j = Math.floor(Math.random() * n);
         if (!icinde(a.i + YON[a.y][0], a.j + YON[a.y][1])) continue;
         a.yol = duz(a.i, a.j, a.y); a.don = null; a.s = G.rast(0, a.yol.boy); a.hiz = 0; a.bekle = a.takil = a.gec = 0; konum(a);
-      } while (!a.yol || Math.hypot(a.x - G.bus.poz.x, a.z - G.bus.poz.z) < 30 || arabalar.some(b => b !== a && b.yol && Math.hypot(a.x - b.x, a.z - b.z) < 9));
+      } while (!a.yol || Math.hypot(a.x - G.bus.l.x, a.z - G.bus.l.z) < 30 || arabalar.some(b => b !== a && b.yol && Math.hypot(a.x - b.x, a.z - b.z) < 9));
     });
   }
   G.sistem({
     kur() { for (let k = 0; k < G.ayar.trafik; k++) arabalar.push({ g: G.dunya.arac.araba(), azami: G.rast(6.5, 9.5) }); yerlestir(); },
     gunBasi: yerlestir,
     guncelle(dt) {
-      const bf = G.bus.ileri(), bp = G.bus.poz;
+      const bp = G.bus.l, bf = bp.f;
       for (const a of arabalar) {
         let hedef = a.don ? 5 : a.azami, engel = false;
         const bak = (x, z, pay) => {
@@ -46,6 +46,7 @@
         a.gec -= dt;
         if (a.gec <= 0) for (const b of arabalar) if (b !== a && bak(b.x, b.z, 4.2)) engel = true;
         let bus = false; for (const s of [-2, 0, 2]) if (bak(bp.x + bf.x * s, bp.z + bf.z * s, 3.6)) bus = true;
+        a.sabir = bus && a.hiz < .3 ? (a.sabir || 0) + dt : 0; if (a.sabir > 5) { a.sabir = -4; G.ses.uzakKorna(Math.hypot(bp.x - a.x, bp.z - a.z)); }   // yolu kapatırsan korna yersin
         // kilitlenmeyi çöz: arabalar birbirini 6 sn beklerse biri geçer
         a.takil = engel && !bus && a.hiz < .3 ? a.takil + dt : 0; if (a.takil > 6) { a.gec = 2.5; a.takil = 0; }
         if (!a.don) {
