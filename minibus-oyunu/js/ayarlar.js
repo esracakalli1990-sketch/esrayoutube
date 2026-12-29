@@ -8,9 +8,13 @@ G.ayar = {
   ucret: 25,                 // kişi başı
   baslangicPara: 500,
   kapasite: 14,
-  yakitMetre: 0.12,          // metre başına yakıt gideri (₺)
+  depoMetre: 6000,           // dolu depoyla gidilen yol (m, yaklaşık iki gün)
+  depoFiyat: 720,            // boş depoyu doldurma
+  kmOlcek: 100,              // oyunda sürülen her metre göstergede kaç metre yazar
+  yikamaUcret: 40,
   cezaKirmizi: 150,
   cezaKaza: 80,
+  cezaYaya: 120,             // geçitteki yayaya yol vermemek
   binisSuresi: 0.8,          // bir yolcunun binip ücretini ödemesi (sn)
   inmeSuresi: 0.6,           // bir yolcunun inmesi (sn)
   istekSuresi: 25,           // "müsait bir yerde" için tanınan süre (sn)
@@ -35,6 +39,29 @@ G.ayar = {
   ],
   isikli: [[1,0],[2,1],[4,1],[5,2],[4,3],[4,5],[2,5],[1,4],[0,2],[3,1],[3,3],[1,2],[3,4]],
   dukkanlar: ['BAKKAL','KASAP','BERBER','ÇAY OCAĞI','KURUYEMİŞ','FIRIN','TERZİ','ECZANE','TUHAFİYE','LOKANTA','NALBUR','EMLAK'],
+
+  /* Araç sınıfları. ariza: günlük arıza eğilimi (bakımsızlıkla artar), takas: satınca ele geçen. */
+  araclar: {
+    emektar: { ad: 'Emektar', sinif: 'Eski dost', koltuk: 14, ucret: 25, hiz: 0, yakit: 1, ariza: .14, masraf: 1.2, enGec: 12, km: 184000, fiyat: 0, takas: 3000, not: 'Çok iş gördü, masrafı da çok' },
+    orta:    { ad: 'Kısmet', sinif: 'Orta sınıf', koltuk: 18, ucret: 32, hiz: 1, yakit: .9, ariza: .085, masraf: 1, enGec: 18, km: 0, fiyat: 12000, takas: 7000, not: 'Az yakar, seyrek arıza yapar' },
+    luks:    { ad: 'Sultan', sinif: 'Lüks', koltuk: 22, ucret: 42, hiz: 2.2, yakit: .85, ariza: .055, masraf: 1.1, enGec: 24, km: 0, fiyat: 28000, takas: 16000, not: 'Klimalı, geniş, yolcunun gözdesi' }
+  },
+  kredi: { faiz: .25, gun: 30, enAzGun: 4, enAzMemnun: 50 },          // her akşam taksit
+  senet: { pesinat: .3, fark: .1, adet: 5, aralik: 7 },               // haftada bir senet, 3 gecikmede araç geri alınır
+  bakimUcret: 260, bakimKm: 3000,                                     // bu kadar km sonra araç bakımsız sayılır
+  arizalar: [
+    { ad: 'Motor hararet yaptı', soz: 'usta.hararet', tutar: 240, duman: true },
+    { ad: 'Lastik patladı', soz: 'usta.lastik', tutar: 150 },
+    { ad: 'Akü bitti', soz: 'usta.aku', tutar: 200 },
+    { ad: 'Kayış koptu', soz: 'usta.kayis', tutar: 280, duman: true }
+  ],
+  icecekler: [{ ad: 'Çay', soz: 'garson.cay', fiyat: 0, renk: 0x8a2a08 }, { ad: 'Kahve', soz: 'garson.kahve', fiyat: 20, renk: 0x2a1408 }, { ad: 'Ayran', soz: 'garson.ayran', fiyat: 15, renk: 0xf2f0ea }],
+  sus: {
+    alt: { ad: 'Boya', fiyat: 450, sec: [['Petrol mavisi', 0x0d5f78], ['Kırmızı', 0x9c1c16], ['Zeytin', 0x4a5a2a], ['Gece mavisi', 0x14264d], ['Turuncu', 0xc2560f], ['Mor', 0x46235e]] },
+    jant: { ad: 'Jant', fiyat: 600, sec: [['Gümüş', 0x8d9295], ['Altın', 0xc99a2e], ['Siyah', 0x1a1c1e]] },
+    neon: { ad: 'Alt neon', fiyat: 900, sec: [['Yok', 0], ['Mavi', 0x1e6cff], ['Yeşil', 0x19d860], ['Mor', 0xb030ff]] },
+    yazi: { ad: 'Arka yazı', fiyat: 150, sec: ['HATALIYSAM KORNA ÇAL', 'RAKİBİM KENDİM', 'KISMETSE GELİR', 'ANAM DUA EDER', 'SOLLA AMA SELAM VER', 'BU DA GEÇER'].map(y => [y, y]) }
+  },
 
   gelistirme: {
     motor:  { ad: 'Motor bakımı', aciklama: 'Daha çabuk kalkar, biraz daha hızlı gider', fiyat: [900,1800,3200] },

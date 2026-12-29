@@ -68,7 +68,9 @@
       for (let s = 18; s < ara - 12; s += 12) Y.geo(okG, 0xffb400, p.x + dx * s - dz * 3, .016, p.z + dz * s + dx * 3, Math.atan2(dx, dz), 1, 1, 1, 0, 0, .12, (i, u, v) => [u * .3, v * .3]);
       return { p, q, dx, dz, durak: no };
     });
-    return { ad, duraklar, kenarlar, oklar: Y.bitir(sahne, boyaMat, false) };
+    const giris = [[[4, 2], [4, 3]], [[4, 3], [3, 3]]].map(([a, b]) => kenarlar.findIndex((k, i) => '' + H[i] === '' + a && '' + H[(i + 1) % H.length] === '' + b));      // otopark çıkışı hattın hangi kenarında
+    const cikis = giris.findIndex(g => g >= 0); let bas = duraklar[0]; if (cikis >= 0) for (let q = 1; q <= kenarlar.length; q++) { const d = kenarlar[(giris[cikis] + q) % kenarlar.length].durak; if (d >= 0) { bas = d; break; } }
+    return { ad, duraklar, kenarlar, bas, cikis: Math.max(0, cikis), basKenar: Math.max(0, giris[cikis] ?? 0), oklar: Y.bitir(sahne, boyaMat, false) };
   });
   const hatSec = () => { D.hat = D.hatlar[(G.kayit.gun - 1) % D.hatlar.length]; D.hatlar.forEach(h => h.oklar.visible = h === D.hat); };
   D.yer = null;
@@ -173,8 +175,10 @@
   }
 
   /* --- yerleşim --- */
-  const agaclar = [], agac = (x, z, b = rs(.85, 1.25)) => agaclar.push({ x, z, b, r: rs(0, 6.3) }), kat = () => 3 + (rs(0, 4) | 0);
+  const girisler = [[312, 315, 188, 212], [268, 292, 231, 235], [233, 236, 350, 370], [164, 168, 352, 372], [244, 248, 100, 134], [246, 270, 84, 89]], acik = (x, z) => girisler.some(g => x > g[0] && x < g[1] && z > g[2] && z < g[3]);      // araç girişlerine ağaç, lamba konmaz
+  const agaclar = [], agac = (x, z, b = rs(.85, 1.25)) => acik(x, z) || agaclar.push({ x, z, b, r: rs(0, 6.3) }), kat = () => 3 + (rs(0, 4) | 0);
   const lambalar = [], lamba = (x, z, dx, dz) => {        // dx,dz: yola bakan yön
+    if (acik(x, z)) return;
     D.yer = kati(x, z, Math.abs(dz), Math.abs(dx)); const ucu = new T.Vector3(x + dx * 2.1, 7, z + dz * 2.1).applyMatrix4(D.yer);
     Me.geo(silG, 0x3d4247, x, 3.6, z, 0, .075, 7.2, .075); Me.geo(silG, 0x3d4247, x, .4, z, 0, .14, .8, .14); Me.kutu(dx ? 2.2 : .07, .07, dz ? 2.2 : .07, 0x3d4247, x + dx * 1.05, 7.2, z + dz * 1.05);
     S.kutu(dx ? .75 : .26, .09, dz ? .75 : .26, 0xffd9a0, x + dx * 2.1, 7.13, z + dz * 2.1, 0, 0, 0, 2.2); lambalar.push(ucu.toArray()); D.yer = null;
@@ -207,7 +211,50 @@
     for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2, s1 = Math.sin(a), c1 = Math.cos(a); S.geo(new T.CircleGeometry(1.25, 24), 0xfff3d8, cx + s1 * 1.88, 15.3, cz + c1 * 1.88, a, 1, 1, 1, 0, 0, .8); S.kutu(.1, .9, .03, 0x111, cx + s1 * 1.91, 15.65, cz + c1 * 1.91, a); S.kutu(.1, .65, .03, 0x111, cx + s1 * 1.91 + c1 * .25, 15.3, cz + c1 * 1.91 - s1 * .25, a, 0, 1.57); S.kutu(1.4, 2.8, .1, 0x1c262c, cx + s1 * 2.32, 2.6, cz + c1 * 2.32, a, 0, 0, .3); }
     engel(cx, cz, 12, 12); for (let q = 0; q < 16; q++) { const a = q / 16 * 6.283; agac(cx + Math.cos(a) * 25, cz + Math.sin(a) * 25, 1.1); if (q % 2) { S.kutu(1.7, .07, .5, 0x6e4a2c, cx + Math.cos(a) * 17, .65, cz + Math.sin(a) * 17, -a + 1.57); Me.kutu(1.5, .45, .3, 0x33373a, cx + Math.cos(a) * 17, .4, cz + Math.sin(a) * 17, -a + 1.57); } }
   };
-  const OZEL = { '0,0': meydan, '0,1': 'cami', '0,2': pazar, '1,2': 'park', '2,2': stadyum, '3,0': kamu('ÜNİVERSİTE', 0xc98f77, -1, 0), '4,1': kamu('DEVLET HASTANESİ', 0xeef0ee, 1, 0, 7), '4,2': kamu('ADLİYE', 0xd8c3b0, 0, 1), '1,3': kamu('ANADOLU LİSESİ', 0xe3c987, 0, 1, 3) };
+  /* oyuncunun uğradığı yerler: otopark, yıkama + çay bahçesi + galeri, benzinlik */
+  const rampa = (x, z, w, d) => S.kutu(d ? 1.3 : w, .05, d || 1.3, 0x5b5e60, x, .1, z, 0, d ? 0 : .12 * Math.sign(z % ara - 40), d ? -.12 * Math.sign(x % ara - 40) : 0), citle = (x, z, w, d) => { S.kutu(w, .7, d, 0xb9b2a4, x, .5, z); Me.kutu(w, .06, d < 1 ? .06 : d, 0x3c4146, x, 1.35, z); Me.kutu(w, .06, d < 1 ? .06 : d, 0x3c4146, x, 1.1, z); engel(x, z, w, d); };
+  D.zemin = (x, z) => { const u = v => Math.abs(v - Math.round(v / ara) * ara); return .16 * G.sinir((Math.min(u(x), u(z)) - 5.7) / .8, 0, 1); };       // kaldırım yüksekliği
+  D.mekan = {
+    otopark: { ad: 'Otopark', park: { x: 279.5, z: 196, dx: 0, dz: 1 }, dolu: [266, 270.5, 275, 284, 288.5], kapilar: [{ a: [4, 2], b: [4, 3], x: 314, z: 200 }, { a: [4, 3], b: [3, 3], x: 280, z: 234 }] },
+    yikama: { ad: 'Oto yıkama', ic: [166, 234, 334, 370], x: 200, z: 360, masa: { x: 206, z: 377 }, galeri: [[184, 338], [200, 338], [216, 338]], kapilar: [{ a: [3, 4], b: [3, 5], x: 234, z: 360 }, { a: [2, 5], b: [2, 4], x: 166, z: 361 }] },
+    pompa: { ad: 'Benzinlik', ic: [246, 270, 87, 137], x: 258, z: 112, x0: 246, x1: 270, z0: 87, z1: 135, kapilar: [{ a: [3, 2], b: [3, 1], x: 246, z: 118 }, { a: [3, 1], b: [4, 1], x: 258, z: 86 }] }
+  };
+  for (const [k, x, z] of [['otopark', 280, 200], ['yikama', 200, 360], ['pompa', 280, 120]]) D.mekan[k].mat = kati(x, z);
+  const ampul = (x0, z0, x1, z1, y) => { for (let q = 0; q <= 12; q++) { const t = q / 12; S.geo(kureG, 0xffb84d, x0 + (x1 - x0) * t, y - Math.sin(t * Math.PI) * .7, z0 + (z1 - z0) * t, 0, .045, .045, .045, 0, 0, 2.2); } }, kureG = new T.SphereGeometry(1, 8, 6);
+  const otopark = (cx, cz) => {
+    const x0 = cx - 40, z0 = cz - 40, Y = kati(cx, cz); for (let k = 0; k < 4; k++) { bina(x0 + 17.6 + k * 15, z0 + 17, 14.6, 12, kat(), 0, -1); if (k === 1 || k === 2) bina(x0 + 17, z0 + 17.6 + k * 15, 12, 14.6, kat(), -1, 0); }
+    duzlem(asfalt, 50, 50, 289, 209, .17, 9); lamba(300, 186, 0, 1); lamba(265, 222, 1, 0); D.yer = Y;
+    for (let k = 0; k < 8; k++) S.kutu(.12, .02, 6.4, 0xd9d5c8, 263.8 + k * 4.5, .18, 190.6); S.kutu(31.5, .02, .12, 0xd9d5c8, 279.5, .18, 187.4);
+    citle(313.2, 187.6, .3, 6.5); citle(313.2, 222, .3, 24); citle(266.8, 233.2, 6, .3); citle(301, 233.2, 24, .3); engel(274.4, 197, 2.4, 2.4); engel(270.5, 190.6, 2.2, 6.2); engel(288.5, 190.6, 2.2, 6.2); rampa(314.2, 200, 0, 19); rampa(280, 234.2, 19);
+    for (const [x, z] of [[313.2, 190.8], [313.2, 210], [269.8, 233.2], [289, 233.2]]) { S.kutu(.5, 5, .5, 0x8c231c, x, 2.5, z); engel(x, z, .6, .6); }
+    yaziLev('MİNİBÜSÇÜLER OTOPARKI', 17, 313.5, 4.4, 200.4, Math.PI / 2, '#8c231c'); yaziLev('MİNİBÜSÇÜLER OTOPARKI', 17, 279.4, 4.4, 233.5, 0, '#8c231c'); yaziLev('MİNİBÜSÇÜLER OTOPARKI', 17, 279.4, 4.4, 232.9, Math.PI, '#8c231c');
+    S.kutu(3.6, 2.7, 3.2, 0xe3c987, 306, 1.5, 226); S.kutu(4.2, .2, 3.8, 0x8f4630, 306, 2.95, 226); S.kutu(.06, 1, 1.8, 0xffdf9e, 304.18, 1.9, 226, 0, 0, 0, .8); engel(306, 226, 3.8, 3.4);
+    for (const z of [217, 222]) { S.kutu(.5, .07, 1.7, 0x6e4a2c, 311, .62, z); Me.kutu(.4, .45, 1.5, 0x33373a, 311, .38, z); } agac(310, 230, 1); agac(267, 230, 1); D.yer = Y;
+  };
+  const yikama = (cx, cz) => {
+    const Y = D.yer; duzlem(asfalt, 68, 43, cx, 348.4, .17, 9); duzlem(cim, 60, 15, cx, 379, .18, 6); duzlem(kaldirim, 13, 9, 207, 377, .2, 3.2);
+    rampa(234.2, 360, 0, 18); rampa(165.8, 361, 0, 18);
+    // yıkama tüneli
+    for (const x of [195.4, 204.6]) for (const z of [356.2, 363.8]) { S.kutu(.4, 4.4, .4, 0xe9ecee, x, 2.3, z); engel(x, z, .5, .5); } S.kutu(10.4, .35, 8.8, 0x1f6fa8, cx, 4.65, cz); S.kutu(10.6, .12, 9, 0xf2f4f5, cx, 4.45, cz); for (const z of [-2.4, 2.4]) S.kutu(8, .05, .25, 0xeaf4ff, cx, 4.36, cz + z, 0, 0, 0, 1.6);
+    S.kutu(9, 1.1, .12, 0x2a86c2, cx, .75, 356.1); S.kutu(9, 1.1, .12, 0x2a86c2, cx, .75, 363.9); engel(cx, 356.1, 9, .3); engel(cx, 363.9, 9, .3); S.kutu(9, .02, 5, 0x3d4a52, cx, .19, cz); for (const s of [-1, 1]) yaziLev('PIRIL OTO YIKAMA', 8.6, cx + s * 5.35, 5.3, cz, s * Math.PI / 2, '#1f6fa8');
+    // galeri
+    S.kutu(56, 4.6, .5, 0xe9e6df, cx, 2.4, 329); S.kutu(57, .3, 1.2, 0x20242a, cx, 4.8, 329.3); yaziLev('YILDIZ OTO GALERİ', 20, cx, 3.6, 329.4, 0, '#20242a'); for (const [x, z] of D.mekan.yikama.galeri) { S.kutu(5.4, .14, 8.4, 0xcfcac0, x, .22, z); S.kutu(4.8, .06, .5, 0xfff1d0, x, 4.62, 329.9, 0, 0, 0, 1.6); } engel(cx, 335.4, 58, 15); ampul(174, 343, 226, 343, 5.2); for (const x of [174, 200, 226]) { Me.kutu(.1, 5.1, .1, 0x3c4146, x, 2.6, 343); }
+    // çay bahçesi
+    S.kutu(5, 3, 4.4, 0x7a5233, 221, 1.6, 379); S.kutu(6, .2, 5.6, 0x8f4630, 220.8, 3.2, 379); S.kutu(.06, 1.3, 3, 0xffd996, 218.47, 1.8, 379, 0, 0, 0, 1); S.kutu(.7, .1, 3.4, 0x54371f, 218.2, 1.1, 379); D.yer = Y; yaziLev('ÇAY BAHÇESİ', 4.4, 218.1, 3, 379, -Math.PI / 2, '#1f6b3a'); engel(221, 379, 6, 5);
+    for (const [x, z] of [[206, 377], [198, 380], [212, 382.5]]) { S.geo(silG, 0xa83228, x, .92, z, 0, .72, .05, .72); Me.geo(silG, 0x33373a, x, .55, z, 0, .05, .7, .05); Me.geo(silG, 0x33373a, x, .23, z, 0, .3, .04, .3); for (let q = 0; q < 4; q++) { const a = q * 1.571 + .785, X = x + Math.cos(a) * 1.22, Z = z + Math.sin(a) * 1.22; S.kutu(.42, .06, .42, 0x9a7344, X, .62, Z, -a); Me.kutu(.34, .42, .34, 0x4a3a26, X, .4, Z, -a); } engel(x, z, 2.6, 2.6); Me.geo(silG, 0x33373a, x, 1.9, z, 0, .03, 2.1, .03); S.geo(new T.ConeGeometry(1.75, .55, 8), 0xb03a2a, x, 3.05, z); }
+    for (const [x, z] of [[199, 373.5], [214, 373.5], [199, 385], [214, 385]]) Me.kutu(.1, 3.7, .1, 0x3c4146, x, 1.9, z); ampul(199, 373.5, 214, 373.5, 3.6); ampul(199, 385, 214, 385, 3.6); ampul(199, 373.5, 214, 385, 3.6); ampul(214, 373.5, 199, 385, 3.6);
+    lamba(190, 373, 0, -1); lamba(222, 372, 0, -1); for (const x of [174, 181, 188, 228]) agac(x, 381, 1.2); agac(172, 332, 1); agac(230, 332, 1); D.yer = Y;
+  };
+  const pompa = (cx, cz) => {
+    const x0 = cx - 40, z0 = cz - 40, Y = kati(cx, cz); for (let k = 0; k < 4; k++) { const q = 17.6 + k * 15; if (k > 1) bina(x0 + q, z0 + 17, 14.6, 12, kat(), 0, -1); bina(x0 + q, z0 + 63, 14.6, 12, kat(), 0, 1); if (k === 1 || k === 2) bina(x0 + 63, z0 + q, 12, 14.6, kat(), 1, 0); }
+    duzlem(asfalt, 24, 48, 258, 110.2, .17, 9); D.yer = Y; rampa(245.8, 117, 0, 30); rampa(258, 85.8, 21);
+    S.kutu(15, .5, 14, 0xf2f3f3, 258, 5.1, 113); S.kutu(15.2, .28, 14.2, 0xc0392b, 258, 5.1, 113); for (const x of [-4.6, 4.6]) S.kutu(.5, .05, 10, 0xeaf4ff, 258 + x, 4.83, 113, 0, 0, 0, 1.8);
+    S.kutu(1.3, .24, 11, 0xb8b2a6, 258, .28, 113); engel(258, 113, 1.4, 11); for (const z of [108.6, 117.4]) S.kutu(.4, 4.8, .4, 0xd9dcde, 258, 2.6, z);
+    for (const z of [111, 115]) { S.kutu(.75, 1.75, .95, 0xc0392b, 258, 1.25, z); S.kutu(.8, .5, .7, 0x11181c, 258, 1.65, z); S.kutu(.82, .2, .5, 0x9fe8b0, 258, 1.7, z, 0, 0, 0, .9); for (const s of [-1, 1]) { S.kutu(.08, .3, .12, 0x15171a, 258 + s * .42, 1.2, z + .25); S.geo(new T.TorusGeometry(.3, .03, 5, 12, 3.4), 0x15171a, 258 + s * .42, .95, z, Math.PI / 2, 1, 1, 1, 0, 3.1); } }
+    S.kutu(7.6, 4, 17, 0xe9e6df, 274.4, 2.1, 113); S.kutu(8.2, .4, 17.6, 0xc0392b, 274.4, 4.2, 113); S.kutu(.06, 2.2, 13, 0xffe2a8, 270.56, 1.6, 113, 0, 0, 0, .9); for (let q = -6; q <= 6; q += 2) S.kutu(.1, 2.3, .1, 0x33373a, 270.52, 1.6, 113 + q); engel(274.4, 113, 8, 17); yaziLev('MARKET', 6, 270.3, 3.35, 113, -Math.PI / 2, '#c0392b');
+    S.kutu(.3, 7, 2.6, 0xf2f3f3, 249, 3.6, 91); engel(249, 91, .8, 2.8); for (const s of [-1, 1]) { yaziLev('GÜL PETROL', 2.5, 249 + s * .17, 6.6, 91, s * Math.PI / 2, '#c0392b'); yaziLev('MOTORİN', 2.3, 249 + s * .17, 5.7, 91, s * Math.PI / 2, '#20242a'); }
+  };
+  const OZEL = { '3,2': otopark, '2,4': yikama, '3,1': pompa, '0,0': meydan, '0,1': 'cami', '0,2': pazar, '1,2': 'park', '2,2': stadyum, '3,0': kamu('ÜNİVERSİTE', 0xc98f77, -1, 0), '4,1': kamu('DEVLET HASTANESİ', 0xeef0ee, 1, 0, 7), '4,2': kamu('ADLİYE', 0xd8c3b0, 0, 1), '1,3': kamu('ANADOLU LİSESİ', 0xe3c987, 0, 1, 3) };
   for (let i = 0; i < n - 1; i++) for (let j = 0; j < n - 1; j++) {
     const x0 = i * ara, z0 = j * ara, cx = x0 + ara / 2, cz = z0 + ara / 2;
     const ozel = OZEL[i + ',' + j]; D.yer = ozel ? kati(cx, cz) : null;

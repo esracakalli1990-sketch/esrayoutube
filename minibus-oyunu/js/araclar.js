@@ -33,8 +33,8 @@
   const yuvKutu = (w, h, r) => { const s = new T.Shape(yuvarla([[-w / 2, -h / 2, r], [w / 2, -h / 2, r], [w / 2, h / 2, r], [-w / 2, h / 2, r]])); return new T.ShapeGeometry(s); };
   A.panel = yuvKutu;
   const lst = new T.TorusGeometry(.235, .1, 7, 18).rotateY(PI / 2), jant = new T.CylinderGeometry(.21, .21, .16, 20).rotateZ(PI / 2), gob = new T.CylinderGeometry(.05, .05, .2, 10).rotateZ(PI / 2);
-  A.teker = (Y, x, y, z, s = 1, w = 1) => {
-    const d = Math.sign(x); Y.geo(lst, 0x101112, x, y, z, 0, w * s * 1.05, s, s); Y.geo(jant, 0x8d9295, x + d * .01, y, z, 0, w * s, s, s);
+  A.teker = (Y, x, y, z, s = 1, w = 1, jr = 0x8d9295) => {
+    const d = Math.sign(x); Y.geo(lst, 0x101112, x, y, z, 0, w * s * 1.05, s, s); Y.geo(jant, jr, x + d * .01, y, z, 0, w * s, s, s);
     for (let k = 0; k < 8; k++) { const a = k / 8 * PI * 2; Y.kutu(.03, .05 * s, .065 * s, 0x0e0f10, x + d * .075 * w * s, y + Math.cos(a) * .145 * s, z + Math.sin(a) * .145 * s, 0, a); } Y.geo(gob, 0xc6cacd, x, y, z, 0, w * s, s, s);
   };
   A.plaka = (s) => D.yazi(s, '#f4f4f0', '#111', 256, 56);
@@ -69,8 +69,9 @@
   }
   const renkler = [0xb8bcc0, 0xe9e9e6, 0x17191c, 0x4c5156, 0x7a1412, 0x1c3557, 0x2f4a3a, 0x8c7a5e].map(c => A.boya(c, { metalness: .45 })), sari = A.boya(0xf2a900), beyaz = A.boya(0xe9e9e6); let no = 0;
   const pg = new T.PlaneGeometry(.52, .115), taksi = (() => { const Y = new Yigin(); Y.kutu(.5, .15, .16, 0xffe9a8, 0, 1.53, -.2, 0, 0, 0, .9); return Y.bitir(gec, A.parca).geometry; })();
-  A.araba = () => {
-    const k = no++, tx = k % 4 === 0, ad = tx ? 'sedan' : ['hatch', 'suv', 'van', 'sedan', 'hatch'][k % 5], q = geo[ad], g = new T.Group(), b = tx ? sari : ad === 'van' ? beyaz : renkler[k * 3 % renkler.length];
+  A.araba = () => { const k = no++, tx = k % 4 === 0, ad = tx ? 'sedan' : ['hatch', 'suv', 'van', 'sedan', 'hatch'][k % 5]; return A.arabaYap(ad, tx ? sari : ad === 'van' ? beyaz : renkler[k * 3 % renkler.length], tx); };
+  A.arabaYap = (ad, b, tx) => {
+    const q = geo[ad], g = new T.Group();
     for (const [ge, m] of [[q.B, b], [q.C, A.cam], [q.P, A.parca], ...(tx ? [[taksi, A.parca]] : [])]) { const x = new T.Mesh(ge, m); x.castShadow = ge !== q.C; x.receiveShadow = true; g.add(x); }
     for (const s of [-1, 1]) { const p = new T.Mesh(pg, plkMat); p.position.set(0, s > 0 ? .5 : .62, s * (q.L + .012)); p.rotation.y = s > 0 ? 0 : PI; g.add(p); }
     const i = g.isik = new T.Mesh(q.I, isikMat); i.renderOrder = 2; i.layers.enable(1); g.add(i); D.sahne.add(g); return g;
@@ -91,6 +92,11 @@
     for (const y of b) { y.geo(kap(.068, .7), a, 0, -.44, 0, 0, 1, 1, 1.05); y.kutu(.09, .07, .24, 0x15130f, 0, -.88, .04); }
     insan.push({ g: g.bitir(gec, A.parca).geometry, b: b[0].bitir(gec, A.parca).geometry });
   }
+  // masada oturan insan: gövde aynı, bacaklar dizden bükük
+  A.oturan = no => {
+    const g = new T.Group(), Y = new Yigin(), a = ALT[no % 4]; for (const s of [-1, 1]) { Y.geo(kap(.07, .3), a, s * .09, .93, .2, 0, 1, 1, 1, 1.5); Y.geo(kap(.06, .36), a, s * .09, .69, .42); Y.kutu(.09, .07, .24, 0x15130f, s * .09, .47, .47); }
+    const m = [new T.Mesh(insan[no].g, kumas), Y.bitir(g, kumas)]; g.add(m[0]); for (const x of m) { x.position.y = -.4; x.castShadow = true; } const k = new T.Group(); k.add(g); D.sahne.add(k); return k;
+  };
   const kumas = malzeme({ roughness: .9, envMapIntensity: .7 });
   // kişinin sesi görünüşüne uyar (replikler.js'teki kişi numarası)
   const SES = [0, 5, 2, 6, 7, 4, 3, 6, 1, 5];

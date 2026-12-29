@@ -14,17 +14,23 @@
 
   // Kalıcı kayıt (bu tarayıcıda). Alan eklerken varsayılanı buraya yaz.
   const ANAHTAR = 'musait-kayit';
-  const bos = () => ({ gun: 1, para: G.ayar.baslangicPara, seviye: { motor: 0, koltuk: 0, klima: 0, muavin: 0 }, memnuniyet: 70, rekor: 0 });
+  const bos = () => ({ gun: 1, para: G.ayar.baslangicPara, seviye: { motor: 0, koltuk: 0, klima: 0, muavin: 0 }, memnuniyet: 70, rekor: 0,
+    yakit: 1, arac: { tip: 'emektar', km: G.ayar.araclar.emektar.km, alis: G.ayar.araclar.emektar.km, bakim: G.ayar.araclar.emektar.km, ariza: 0 }, yedek: null, borc: null,
+    sus: { alt: 0, jant: 0, neon: 0, yazi: 0 }, sahip: [], radyo: { kanal: 0, ses: .7 } });
   G.kayit = bos();
   try {
     const k = JSON.parse(localStorage.getItem(ANAHTAR));
-    if (k) G.kayit = { ...bos(), ...k, seviye: { ...bos().seviye, ...k.seviye } };
+    if (k) G.kayit = { ...bos(), ...k, seviye: { ...bos().seviye, ...k.seviye }, arac: { ...bos().arac, ...k.arac }, sus: { ...bos().sus, ...k.sus }, radyo: { ...bos().radyo, ...k.radyo } };
   } catch {}
   G.kaydet = () => { try { localStorage.setItem(ANAHTAR, JSON.stringify(G.kayit)); } catch {} };
   G.sifirla = () => { G.kayit = bos(); G.kaydet(); };
 
-  G.durum = { mod: 'menu', gecen: 0 };   // mod: menu | oyun | dur | sonuc
-  G.yeniGun = () => Object.assign(G.durum, { gecen: 0, hasilat: 0, tasinan: 0, ceza: 0, hasar: 0, metre: 0, son: false });
+  G.durum = { mod: 'menu', gecen: 0 };   // mod: menu | oyun | dur | aksam
+  G.yeniGun = () => Object.assign(G.durum, { kapandi: false, gecen: 0, hasilat: 0, tasinan: 0, ceza: 0, hasar: 0, metre: 0, son: false, asama: 'cikis', gider: { yakit: 0, tamir: 0, yikama: 0, ikram: 0 }, yolVerilen: 0 });
+  // asama: cikis (otoparktan hatta) | hat | yikama (mesai bitti, yıkamaya gidiliyor)
+  G.tip = () => G.ayar.araclar[G.kayit.arac.tip];
+  G.giderler = () => { const d = G.durum, g = d.gider; return d.ceza + d.hasar + g.yakit + g.tamir + g.yikama + g.ikram; };
+  G.kasa = () => G.kayit.para + (G.durum.kapandi ? 0 : G.durum.hasilat - G.giderler());      // o anda eldeki para
   G.yeniGun();
   G.memnun = m => { G.kayit.memnuniyet = G.sinir(G.kayit.memnuniyet + m, 0, 100); };
 

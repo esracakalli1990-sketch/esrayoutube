@@ -51,7 +51,6 @@ button:disabled{opacity:.5;cursor:default}
 #pano .yan{background:#fff3d930;color:var(--krem);min-height:56px}
 #pano dl{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;margin:0 0 16px}
 #pano dt{font-weight:800;color:var(--sari)}#pano dd{margin:0}
-.sonuc p{font-size:15px}
 .fis{padding:14px 18px;margin:0 0 6px;border-radius:4px;background:var(--krem);color:var(--koyu)}
 .fis div{display:flex;justify-content:space-between;font-variant-numeric:tabular-nums}
 .fis .top{margin-top:6px;padding-top:6px;border-top:2px dashed var(--koyu);font-size:22px;font-weight:800}
@@ -81,7 +80,47 @@ button:disabled{opacity:.5;cursor:default}
 .alcak #kazanc{top:124px;left:14px}
 .alcak #hiz{font-size:26px}.alcak #alt{bottom:10px;padding:2px 14px}.alcak #ipucu{bottom:58px;font-size:16px;padding:5px 14px}
 .alcak #perde{padding:12px 20px}.alcak #pano{width:min(400px,100%)}.alcak #pano h1{font-size:38px;margin-bottom:6px}
-.alcak #pano:has(.sonuc){width:min(780px,100%);margin:auto}.alcak #perde:has(.sonuc){background:#0c1115e6}
-.alcak .sonuc{display:grid;grid-template-columns:1fr 1fr;gap:26px}.alcak .sonuc h2{margin-top:2px}.alcak .sonuc h1{font-size:32px}
-.alcak .dukkan{gap:4px;margin-bottom:8px}.alcak .dukkan small{font-size:13px;line-height:1.15}.alcak .sonuc .ana{min-height:46px;width:100%}
+.alcak .dukkan{gap:4px;margin-bottom:8px}.alcak .dukkan small{font-size:13px;line-height:1.15}
 .dar #perde{background:#0c1115d9}
+
+/* yakıt, km, görev, radyo, yol yardımı */
+#depo{display:block;align-self:center;width:84px;height:9px;border-radius:5px;background:#ffffff30;overflow:hidden}
+#depo i{display:block;height:100%;background:#7fd08a}#depo.az i{background:var(--kirmizi)}
+#durum #memnun{margin:2px 0 4px}#kmSatir{justify-content:flex-end;font-size:13px;opacity:.85;font-variant-numeric:tabular-nums}
+#gorev{margin-top:4px;padding-top:6px;border-top:1px solid #ffffff2e;font-size:14px;line-height:1.2;font-weight:700;color:var(--sari)}
+#kazanc .gider{background:var(--kirmizi);color:#fff}
+#bRadyo{width:100%;margin-top:6px;background:var(--cam);color:var(--krem);font-size:14px;padding:0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bRadyo small{color:var(--sari);font-size:12px}
+#bBenzin{position:absolute;left:50%;bottom:132px;transform:translateX(-50%);background:var(--krem)}
+#yardim{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(470px,86vw);padding:16px 18px;border-radius:14px;background:#0b0f12e8;pointer-events:auto;text-align:center}
+#yardim b{display:block;font-size:24px;line-height:1.1;color:var(--sari)}
+#yardim div{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+#yardim button{padding:9px 8px}#yardim small,.uclu small,.kanallar small{display:block;font-weight:500;font-size:13px;margin-top:3px}
+#sesler{top:262px}
+
+/* akşam panosu */
+#perde.aksam{padding:14px 20px;background:linear-gradient(90deg,#0c1115f2 0,#0c1115e0 36%,#0c111500 56%)}
+.aksam #pano{width:min(440px,46vw);min-width:320px;margin:0 0 0 min(3vw,40px);min-height:100%;display:flex;flex-direction:column}
+.baslik{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:8px}
+.baslik h1{font-size:34px!important;margin:0!important}.baslik b{white-space:nowrap;font-size:18px;font-variant-numeric:tabular-nums}
+.sekmeler{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:12px}
+.sekmeler button{padding:0 4px;background:#ffffff1c;color:var(--krem);font-size:15px}.sekmeler [aria-selected=true]{background:var(--krem);color:var(--koyu)}
+.ic{flex:1}.ic p{font-size:15px}.ic h2{margin-top:10px!important}.ic h2 small{font-size:14px;font-weight:500;opacity:.8}.ic em{font-style:normal;color:#ff9d8c}
+.altta{position:sticky;bottom:-14px;display:flex;gap:8px;margin:10px -4px 0;padding:8px 4px 14px;background:linear-gradient(#0c111500,#0c1115f2 30%)}
+.altta .ana{flex:1;padding:0 12px!important}.altta .yan{background:#3b4349!important;padding:0 12px}
+.uclu{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;margin-bottom:12px}.uclu button,.kanallar button{padding:8px 6px}
+[aria-pressed=true]{background:var(--sari)}
+.renkler,.yazilar{display:flex;flex-wrap:wrap;gap:8px}.renkler button{width:48px;height:44px;padding:0;background:var(--r);border:2px solid #ffffff55;color:var(--krem);font-size:14px}.renkler [aria-pressed=true]{outline:3px solid var(--sari);outline-offset:2px}
+.yazilar button{font-size:13px;padding:0 10px;background:#ffffff1c;color:var(--krem)}.yazilar [aria-pressed=true]{background:var(--sari);color:var(--koyu)}
+.kanallar{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:8px;margin-bottom:12px}
+.kaydir{display:flex;align-items:center;gap:12px;margin-bottom:10px}.kaydir input{flex:1;height:44px;accent-color:var(--sari);touch-action:pan-x}
+.dosya{display:inline-flex;align-items:center;min-height:44px!important;padding:0 16px;border-radius:10px;font-weight:700;cursor:pointer}.dosya input{position:absolute;opacity:0;width:1px;height:1px}
+.dosya:focus-within{outline:3px solid var(--kirmizi);outline-offset:2px}
+#altyazi{position:fixed;right:3vw;bottom:26px;width:max-content;max-width:min(46vw,560px);padding:9px 18px;border-radius:12px;background:#0b0f12d9;font-size:19px;line-height:1.25}
+#altyazi b{color:var(--sari)}
+#karart{position:fixed;inset:0;display:grid;place-items:center;background:#05080a;font-size:30px;font-weight:800;text-align:center;opacity:0;pointer-events:none;transition:opacity .9s}#karart.acik{opacity:1;pointer-events:auto}
+.alcak #sesler{top:12px}.alcak #gorev{font-size:12.5px;margin-top:2px;padding-top:3px}.alcak #kmSatir{display:none}
+.alcak #bRadyo{position:absolute;top:120px;right:0;width:150px;margin:0;font-size:13px}.alcak #bBenzin{bottom:98px}
+.alcak #perde.aksam{padding:8px 16px}.alcak .aksam #pano{width:min(400px,48vw)}.alcak .baslik h1{font-size:25px!important}.alcak .baslik{margin-bottom:4px}.alcak .sekmeler{margin-bottom:8px}.alcak .fis{padding:8px 14px;font-size:15px}.alcak .fis .top{font-size:18px;margin-top:3px;padding-top:3px}
+.alcak .altta{bottom:-8px;padding-bottom:8px;margin-top:4px}.alcak .altta button{min-height:46px!important;font-size:17px!important}.alcak #altyazi{font-size:15px;bottom:12px;padding:6px 14px}
+.dar .aksam #pano{width:100%}.dar #altyazi{bottom:auto;top:10px;max-width:94vw}

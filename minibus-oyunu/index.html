@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Müsait Bir Yerde</title>
-<meta name="claude:search" content="Tarayıcıda oynanan 3D minibüs (dolmuş) simülasyon oyunu. Oyuncu kıvrımlı yolları olan bir sahil şehrinde, her gün değişen hatta sürer, duraktan yolcu alır, ücretler otomatik toplanır, inmek isteyeni indirir, sesli yolcuları dinler, akşam mesai bitince minibüsünü geliştirir. Gerçekçi ışık, ıslak asfalt ve akşam yağmuru; klavye, telefonda yan ekranda dokunmatik direksiyon ve pedallar. Minibus driving simulator game.">
+<meta name="claude:search" content="Tarayıcıda oynanan 3D minibüs (dolmuş) simülasyon oyunu. Oyuncu kıvrımlı yolları olan bir sahil şehrinde, her gün değişen hatta sürer, duraktan yolcu alır, ücretler otomatik toplanır, inmek isteyeni indirir, sesli yolcuları dinler, radyo açar, yakıt alır, arızayla uğraşır, akşam minibüsünü yıkatıp şoför arkadaşlarıyla çay içer, kredi ya da senetle yeni minibüs alır. Gerçekçi ışık, ıslak asfalt ve akşam yağmuru; klavye, telefonda yan ekranda dokunmatik direksiyon ve pedallar. Minibus driving simulator game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <link rel="stylesheet" href="style.css">
 <link rel="manifest" href="manifest.json">
@@ -21,10 +21,14 @@
     <div class="satir"><span>Yolcu</span><b id="yolcu">0/14</b></div>
     <div class="satir"><span>Memnuniyet</span><b id="memnunYazi">70</b></div>
     <div id="memnun"><i></i></div>
+    <div class="satir"><span>Yakıt</span><i id="depo"><i></i></i></div>
+    <div class="satir" id="kmSatir"><span id="km">0 km</span></div>
+    <div id="gorev"></div>
   </div>
   <div id="kazanc" aria-hidden="true"></div>
   <div id="sag">
     <canvas id="harita" width="260" height="260" aria-label="Hat haritası"></canvas>
+    <button id="bRadyo" aria-label="Radyo kanalını değiştir">Radyo</button>
     <div class="dugmeler">
       <button id="bDur" aria-label="Duraklat">Dur</button>
       <button id="bKamera" aria-label="Kamerayı değiştir">Kamera</button>
@@ -36,6 +40,8 @@
   <div id="sesler" aria-live="polite"></div>
   <div id="alt"><b id="hiz">0</b><small>km/s</small><span id="siradaki"></span></div>
   <div id="ipucu" hidden></div>
+  <button id="bBenzin" hidden>Benzinliğe git</button>
+  <div id="yardim" role="dialog" aria-label="Yol yardımı" hidden></div>
   <div id="dokun">
     <div id="direksiyon" role="slider" aria-label="Direksiyon" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0">
       <svg viewBox="-100 -100 200 200" aria-hidden="true">
@@ -51,24 +57,34 @@
   </div>
 </div>
 
+<div id="altyazi" aria-live="polite" hidden></div>
 <div id="perde"><div id="pano">
   <h1>Müsait Bir Yerde</h1>
   <p>Oyun yükleniyor…</p>
 </div></div>
+<div id="karart" aria-live="polite"></div>
 </div>
 
 <script src="kutuphane/three.min.js"></script>
 <script src="js/ayarlar.js"></script>
 <script src="js/cekirdek.js"></script>
 <script src="js/replikler.js"></script>
+<script src="js/sozler.js"></script>
 <script src="js/ses.js"></script>
+<script src="js/radyo.js"></script>
 <script src="js/sahne.js"></script>
 <script src="js/cevre.js"></script>
 <script src="js/dunya.js"></script>
 <script src="js/araclar.js"></script>
 <script src="js/minibus.js"></script>
+<script src="js/efekt.js"></script>
+<script src="js/rota.js"></script>
+<script src="js/bakim.js"></script>
+<script src="js/para.js"></script>
 <script src="js/trafik.js"></script>
 <script src="js/yolcu.js"></script>
+<script src="js/sehir.js"></script>
+<script src="js/aksam.js"></script>
 <script src="js/arayuz.js"></script>
 <script src="js/oyun.js"></script>
 </body>

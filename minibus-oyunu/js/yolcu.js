@@ -1,7 +1,7 @@
 /* Yolcular: durakta bekleme, biniş (ücret otomatik), iniş istekleri. */
 {
   const D = G.dunya, { sahne, duraklar, arac } = D, A = G.ayar, ara = A.izgara.ara;
-  const Y = G.yolcu = { icerde: [], bekleyen: duraklar.map(() => []), siradaki: 0, kapasite: () => A.kapasite + 4 * G.kayit.seviye.koltuk };
+  const Y = G.yolcu = { icerde: [], bekleyen: duraklar.map(() => []), siradaki: 0, kapasite: () => G.tip().koltuk + 4 * G.kayit.seviye.koltuk };
   const kisi = (x, z, no) => { const g = arac.insan(no), w = D.W(x, z); g.position.set(w.x, .15, w.z); return g; };       // yerler düz ızgarada verilir
   const sonraki = (no, k = 1) => { const h = D.hat.duraklar; return h[(h.indexOf(no) + k + h.length) % h.length]; };
   let yuruyen = [], yakin = null, sayac = 0, dogum = [], bitis = 0;
@@ -16,11 +16,12 @@
     const g = Y.bekleyen[d.no].shift(), k = G.bus.kapiYeri(); yurut(g, k.x, k.z);
     const y = { no: g.no, kisi: g.kisi, hedef: sonraki(d.no, 1 + Math.floor(Math.random() * 4)), musait: Math.random() < .25 ? G.rast(18, 45) : 130, sure: 0, istek: 0, haber: false };
     Y.icerde.push(y);
-    kazan((Math.random() < .2 ? 2 : 1) * A.ucret); G.ses.para();      // bazen yanındakinin ücretini de öder
+    kazan((Math.random() < .2 ? 2 : 1) * G.tip().ucret); G.ses.para();      // bazen yanındakinin ücretini de öder
     G.konus(Math.random() < .6 ? 'bindi' : 'uzat', y);                // başkası konuşuyorsa sessizce biner
     G.yay('bindi', y);
     if (Y.icerde.length >= Y.kapasite()) G.konus('dolu');
   }
+  Y.rakipAldi = (no, a, kac) => { const b = Y.bekleyen[no], m = Math.min(kac, b.length); for (let i = 0; i < m; i++) { const g = b.shift(); yurut(g, a.x - a.fz * 1.6, a.z + a.fx * 1.6); } return m; };
   Y.sabir = () => A.istekSuresi * (1 + .3 * G.kayit.seviye.klima);
   const kazan = t => { G.durum.hasilat += t; G.yay('kazanc', t); };
 
@@ -38,9 +39,10 @@
 
   function temizle() {
     Y.bekleyen.forEach(b => b.splice(0).forEach(g => sahne.remove(g))); yuruyen.forEach(y => sahne.remove(y.g)); yuruyen = [];
-    Y.icerde.length = 0; Y.siradaki = D.hat.duraklar[0]; yakin = null; bitis = 0;
+    Y.icerde.length = 0; Y.siradaki = D.hat.bas; yakin = null; bitis = 0;
     D.hat.duraklar.forEach(k => { const d = duraklar[k]; dogum[k] = G.rast(4, 14); for (let i = 0; i < 2 + Math.random() * 3; i++) gelen(d); });
   }
+  Y.bosalt = () => { Y.icerde.length = 0; };
   // akşam: son sefer. Yeni yolcu alınmaz, içeridekiler ilk durakta iner, minibüs boşalınca mesai biter.
   function sonSefer() {
     G.durum.son = true; duraklar.forEach(d => Y.bekleyen[d.no].splice(0).forEach((g, i) => { const e = d.dx * (i % 2 ? 1 : -1) * 14, f = d.dz * (i % 2 ? 1 : -1) * 14; yurut(g, d.x + d.sx * 4 + e, d.z + d.sz * 4 + f, () => sahne.remove(g)); }));
@@ -58,10 +60,12 @@
         const a = Math.min(u, 3 * dt); p.x += dx / u * a; p.z += dz / u * a; p.y = .15 + Math.abs(Math.sin(y.t * 10)) * .025; y.g.rotation.y = Math.atan2(dx, dz); y.g.bacak.forEach((b, i) => b.rotation.x = Math.sin(y.t * 10 + i * Math.PI) * .55); return true;
       });
       if (G.durum.mod !== 'oyun') return;
-      const p = G.bus.l, d = durakta();
+      const p = G.bus.l, d = durakta(), d_ = G.durum, bozuk = G.bus.engelli === 2;
       if (!G.durum.son && G.saat() >= A.sonSefer) sonSefer();
-      if (G.durum.son && !Y.icerde.length && (bitis += dt) > 4) return G.gunBitir();
-      if (!G.durum.son) D.hat.duraklar.forEach(i => { const k = duraklar[i]; if ((dogum[i] -= dt) < 0) { gelen(k); dogum[i] = G.rast(9, 20) * (1.6 - G.kayit.memnuniyet / 100); } });
+      if (d_.asama === 'cikis' && d) d_.asama = 'hat';
+      if (d_.asama === 'cikis' && Math.abs(p.x - D.mekan.otopark.park.x) + Math.abs(p.z - D.mekan.otopark.park.z) > 62) d_.asama = 'hat';
+      if (d_.son && !Y.icerde.length && d_.asama !== 'yikama' && (bitis += dt) > 2) G.yikamayaGit();
+      if (!G.durum.son) D.hat.duraklar.forEach(i => { const k = duraklar[i]; if ((dogum[i] -= dt) < 0) { gelen(k); dogum[i] = G.rast(8, 18) * (G.tip().ucret > 40 ? .75 : G.tip().ucret > 30 ? .87 : 1) * (1.6 - G.kayit.memnuniyet / 100); } });
 
       // durağa geliş ve ayrılış
       if (d) yakin = d;
@@ -77,7 +81,7 @@
       }
       // "müsait bir yerde" istekleri
       for (const y of Y.icerde) {
-        y.sure += dt;
+        if (bozuk) break; y.sure += dt;
         if (!y.istek && !y.haber && y.sure > y.musait) { y.istek = Y.sabir(); G.konus('musait', y); G.ses.zil(); }
         else if (y.istek > 0 && (y.istek -= dt) <= 0) { y.istek = -1; G.memnun(-5); G.konus('kizgin', { kisi: y.kisi, t: 'kotu' }); G.ses.kotu(); }
       }
