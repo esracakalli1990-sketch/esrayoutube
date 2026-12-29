@@ -48,7 +48,7 @@
     if (!S.ac) return;
     if (!cikis) { cikis = S.kat(0, S.kabin); const al = S.suz('lowpass', 5200, cikis); suzgec = S.suz('highpass', 140, al); suzgec.al = al; }     // araba hoparlörü
     const m = G.durum.mod, acik = m === 'oyun' || m === 'aksam', k = secili(), t = S.ac.currentTime;
-    cikis.gain.setTargetAtTime(acik && G.bus.engelli !== 2 ? G.kayit.radyo.ses * .62 * (m === 'aksam' ? .3 : 1) * (S.konusuyor() ? .32 : 1) : 0, t, .18); suzgec.al.frequency.setTargetAtTime(m === 'aksam' ? 900 : 5200, t, .3);
+    cikis.gain.setTargetAtTime(acik && G.bus.engelli !== 2 ? G.kayit.radyo.ses * 1.15 * (m === 'aksam' ? .3 : 1) * (S.konusuyor() ? .32 : 1) : 0, t, .18); suzgec.al.frequency.setTargetAtTime(m === 'aksam' ? 900 : 5200, t, .3);
     if (k.sarki || k.benim) { if (!calan && acik && (bekle -= dt) < 0) sonraki(); }
   } });
 }

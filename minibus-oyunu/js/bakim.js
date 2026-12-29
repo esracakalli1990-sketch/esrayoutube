@@ -28,6 +28,8 @@
     const a = B.ariza; if (!a || a.asama !== 'kaldi') return; const l = bus.l, f = l.f, dx = Math.abs(f.x) > Math.abs(f.z) ? Math.sign(f.x) : 0, dz = dx ? 0 : Math.sign(f.z);
     Object.assign(a, { asama: 'bekle', t: 0, sure: hizli ? 6 : 18, tutar: hizli ? a.hizli : a.ucuz, dx, dz, s: -46, x: l.x, z: l.z }); G.yay('ipucu', hizli ? 'Yol yardım yola çıktı' : 'Usta geliyor, biraz sürer'); G.yay('ariza', a);
   };
+  // tamir görünsün: kamera karşı kaldırımdan kaputa bakar
+  const kamera = a => { const { dx, dz } = a, yer = (s, y, h) => { const w = D.W(a.x + dx * s - dz * y, a.z + dz * s + dx * y); return new T.Vector3(w.x, h, w.z); }, k = yer(8.4, -6.6, 2.5), b = yer(4.6, 0, 1.15); return () => { D.kamera.position.copy(k); D.kamera.lookAt(b); }; };
   function arizaYurut(dt) {
     const a = B.ariza; a.t += dt; const f = bus.ileri(), p = bus.poz;
     if (a.duman && a.asama !== 'git' && (a.d = (a.d || 0) - dt) < 0) { a.d = .09; G.efekt.duman(p.x + f.x * 2.9, 1.2, p.z + f.z * 2.9, false); }
@@ -43,7 +45,7 @@
     if (a.asama === 'bekle') { if (a.t > a.sure) { a.asama = 'gel'; van.visible = true; } }
     if (a.asama === 'gel') {
       a.s += Math.min(9, (9.5 - a.s) * 1.2 + .6) * dt; const u = G.sinir((a.s - 1) / 8, 0, 1), q = yan(a.s, sol * (1 - u * u * (3 - 2 * u))); yerles(van, q.x, q.z, dx, dz);
-      if (a.s >= 9.3) { a.asama = 'yuru'; a.t = 0; usta.visible = true; G.soyle('usta.geldim', { guc: .9 }); }
+      if (a.s >= 9.3) { a.asama = 'yuru'; a.t = 0; usta.visible = true; bus.ozelKamera = kamera(a); G.soyle('usta.geldim', { guc: .9 }); }
     } else if (a.asama === 'yuru') {
       const u = Math.min(1, a.t / 2.4), q = yan(9.3 - 5.4 * u, 1.5 * Math.sin(u * Math.PI)); yerles(usta, q.x, q.z, -dx, -dz); usta.bacak.forEach((b, i) => b.rotation.x = u < 1 ? Math.sin(a.t * 9 + i * Math.PI) * .5 : 0);
       if (u === 1) { a.asama = 'tamir'; a.t = 0; G.soyle(a.yakit ? 'usta.tamam' : a.soz); }
@@ -51,7 +53,7 @@
       usta.rotation.x = .3 + Math.sin(a.t * 7) * .05; if ((a.c = (a.c || 0) - dt) < 0) { a.c = 4.6; G.ses.bir(a.yakit ? 'mazot' : 'tamir', .6); }
       if (a.t > 7.5) {
         usta.rotation.x = 0; a.asama = 'git'; a.t = 0; G.ode(a.yakit ? 'yakit' : 'tamir', a.tutar); if (a.yakit) G.kayit.yakit = Math.min(1, G.kayit.yakit + .25); G.soyle(!a.yakit && B.yipranma() > .6 ? 'usta.bakim' : 'usta.tamam'); G.ses.bir('mars', .8);
-        G.yay('soz', { m: `${a.yakit ? 'Yakıt ve servis' : 'Tamir'}: −${a.tutar} ₺`, t: 'kotu' }); bus.engelli = 0; G.yay('ariza', null);
+        G.yay('soz', { m: `${a.yakit ? 'Yakıt ve servis' : 'Tamir'}: −${a.tutar} ₺`, t: 'kotu' }); bus.engelli = 0; bus.ozelKamera = null; G.yay('ariza', null);
       }
     } else if (a.asama === 'git') {
       const u = Math.min(1, a.t / 2), q = yan(3.9 + 5 * u, 1.5 * Math.sin(u * Math.PI)); if (u < 1) yerles(usta, q.x, q.z, dx, dz); else usta.visible = false; if (u === 1) { a.hiz = Math.min(11, (a.hiz || 0) + 5 * dt); a.s += a.hiz * dt; const w = yan(a.s, 0); yerles(van, w.x, w.z, dx, dz); }

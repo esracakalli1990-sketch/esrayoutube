@@ -91,7 +91,7 @@ button:disabled{opacity:.5;cursor:default}
 #kazanc .gider{background:var(--kirmizi);color:#fff}
 #bRadyo{width:100%;margin-top:6px;background:var(--cam);color:var(--krem);font-size:14px;padding:0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #bRadyo small{color:var(--sari);font-size:12px}
-#bBenzin{position:absolute;left:50%;bottom:132px;transform:translateX(-50%);background:var(--krem)}
+#bBenzin{width:100%;margin-top:6px;font-size:15px}
 #yardim{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(470px,86vw);padding:16px 18px;border-radius:14px;background:#0b0f12e8;pointer-events:auto;text-align:center}
 #yardim b{display:block;font-size:24px;line-height:1.1;color:var(--sari)}
 #yardim div{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
@@ -120,7 +120,7 @@ button:disabled{opacity:.5;cursor:default}
 #altyazi b{color:var(--sari)}
 #karart{position:fixed;inset:0;display:grid;place-items:center;background:#05080a;font-size:30px;font-weight:800;text-align:center;opacity:0;pointer-events:none;transition:opacity .9s}#karart.acik{opacity:1;pointer-events:auto}
 .alcak #sesler{top:12px}.alcak #gorev{font-size:12.5px;margin-top:2px;padding-top:3px}.alcak #kmSatir{display:none}
-.alcak #bRadyo{position:absolute;top:120px;right:0;width:150px;margin:0;font-size:13px}.alcak #bBenzin{bottom:98px}
+.alcak #bRadyo{position:absolute;top:120px;right:0;width:150px;margin:0;font-size:13px}.alcak #bBenzin{position:absolute;top:120px;right:158px;width:auto;margin:0;font-size:13px}
 .alcak #perde.aksam{padding:8px 16px}.alcak .aksam #pano{width:min(400px,48vw)}.alcak .baslik h1{font-size:25px!important}.alcak .baslik{margin-bottom:4px}.alcak .sekmeler{margin-bottom:8px}.alcak .fis{padding:8px 14px;font-size:15px}.alcak .fis .top{font-size:18px;margin-top:3px;padding-top:3px}
 .alcak .altta{bottom:-8px;padding-bottom:8px;margin-top:4px}.alcak .altta button{min-height:46px!important;font-size:17px!important}.alcak #altyazi{font-size:15px;bottom:12px;padding:6px 14px}
 .dar .aksam #pano{width:100%}.dar #altyazi{bottom:auto;top:10px;max-width:94vw}

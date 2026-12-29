@@ -85,7 +85,7 @@
     if (!ac) return;
     const t = ac.currentTime, git = (p, v, s = .12) => p?.setTargetAtTime(v, t, s), on = oyun ? 1 : 0, mot = on * (G.bus.engelli === 2 ? 0 : 1), gaz = G.bus.girdi.gaz, D = G.dunya;
     // vites: devir her viteste yükselip düşer
-    const V = [0, 3.6, 7.2, 11.2, 30], v = V.findIndex((x, i) => h < V[i + 1]), dv = v < 1 ? h / 3.6 : .42 + .58 * (h - V[v]) / Math.min(5, V[v + 1] - V[v]), m = dongu.motor, ks = G.ses.konusuyor() ? .65 : 1;      // biri konuşurken ortam kısılır
+    const V = [0, 3.6, 7.2, 11.2, 30], v = V.findIndex((x, i) => h < V[i + 1]), dv = v < 1 ? h / 3.6 : .42 + .58 * (h - V[v]) / Math.min(5, V[v + 1] - V[v]), m = dongu.motor, ks = (G.ses.konusuyor() ? .65 : 1) * (G.kayit.radyo.kanal ? .8 : 1);      // biri konuşurken ortam kısılır
     if (m) { git(m.q.playbackRate, .82 + G.sinir(dv, 0, 1.2) * .95 + gaz * .06, .1); git(m.g, mot * ks * (.5 + gaz * .3 + dv * .2)); git(m.sz, 650 + dv * 900 + gaz * 900); }
     git(yol.gain, on * G.sinir(h / 15, 0, 1) * .28 * ks); git(dongu.ugultu?.g, on * G.sinir(dolu / 12, 0, 1) * .45 * ks, .6); git(dongu.sokak?.g, on * ks * (G.bus.kapi ? .4 : .22) * (1 - D.gece * .4), .3); git(dongu.sokak?.sz, G.bus.kapi ? 7000 : 1800, .2); git(dongu.yikama?.g, aksam && G.aksam?.su ? .5 * ks : 0, .3); git(dongu.bahce?.g, aksam ? .5 * ks : 0, .6); git(dongu.yagmur?.g, (oyun || aksam ? 1 : 0) * D.yagmur * .4 * ks, .5);
   } });

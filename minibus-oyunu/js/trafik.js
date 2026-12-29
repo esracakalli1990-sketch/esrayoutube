@@ -44,7 +44,7 @@
       do {
         a.yol = null; a.y = Math.floor(Math.random() * 4); a.i = Math.floor(Math.random() * n); a.j = Math.floor(Math.random() * n);
         if (!icinde(a.i + YON[a.y][0], a.j + YON[a.y][1])) continue;
-        a.yol = duz(a.i, a.j, a.y); a.don = null; a.s = G.rast(0, a.yol.boy); a.hiz = 0; a.bekle = a.takil = a.gec = 0; konum(a);
+        a.yol = duz(a.i, a.j, a.y); a.don = null; a.s = G.rast(0, a.yol.boy); a.hiz = 0; a.bekle = a.takil = a.gec = a.cekil = 0; konum(a);
       } while (!a.yol || Math.hypot(a.x - G.bus.l.x, a.z - G.bus.l.z) < 30 || arabalar.some(b => b !== a && b.yol && Math.hypot(a.x - b.x, a.z - b.z) < 9));
     });
   }
@@ -62,8 +62,10 @@
         a.gec -= dt;
         if (a.gec <= 0) for (const b of arabalar) if (b !== a && bak(b.x, b.z, 4.2 + (b.rakip ? 1.1 : 0) + (a.rakip ? 1.1 : 0))) engel = true;
         for (const b of G.trafik.engel) if (bak(b.x, b.z, b.yaya ? 4.4 : 5)) engel = false; if (a.rakip) hedef = Math.min(hedef, rakipDurak(a, dt));
-        let bus = false; for (const s of [-2, 0, 2]) if (bak(bp.x + bf.x * s, bp.z + bf.z * s, 3.6)) bus = true;
+        let bus = false; a.cekil -= dt; if (!(a.cekil > 0)) for (const s of [-2, 0, 2]) if (bak(bp.x + bf.x * s, bp.z + bf.z * s, 3.6)) bus = true;
         a.sabir = bus && a.hiz < .3 ? (a.sabir || 0) + dt : 0; if (a.sabir > 5) { a.sabir = -4; G.ses.uzakKorna(Math.hypot(bp.x - a.x, bp.z - a.z)); }   // yolu kapatırsan korna yersin
+        // kavşakta minibüsle karşılıklı kilitlenirse 5 sn sonra araba yol alır
+        const kv = v => Math.abs(v - Math.round(v / ara) * ara) < 13; a.kilit = bus && a.hiz < .3 && Math.abs(G.bus.hiz) < .5 && !G.bus.kapi && kv(bp.x) && kv(bp.z) ? (a.kilit || 0) + dt : 0; if (a.kilit > 5) { a.cekil = 3.5; a.kilit = 0; }
         // kilitlenmeyi çöz: arabalar birbirini 6 sn beklerse biri geçer
         a.takil = engel && !bus && a.hiz < .3 ? a.takil + dt : 0; if (a.takil > 6) { a.gec = 2.5; a.takil = 0; }
         if (!a.don) {

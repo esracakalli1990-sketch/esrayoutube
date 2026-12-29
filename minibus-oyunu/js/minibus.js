@@ -131,9 +131,9 @@
         bus.kazaBekle -= dt;
         yerelle(); const l = bus.l, lf = l.f; bus.poz.y = D.zemin(l.x, l.z);
         for (const s of [1.9, -1.9]) daire(l.x + lf.x * s, l.z + lf.z * s, 1.15);
-        for (const a of G.trafik.arabalar) for (const s of [1.9, 0, -1.9]) for (const e of a.rakip ? [-1.9, 1.9] : [0]) {
+        for (const a of G.trafik.arabalar) if (!(a.cekil > 0)) for (const s of [1.9, 0, -1.9]) for (const e of a.rakip ? [-1.9, 1.9] : [0]) {
           const dx = l.x + lf.x * s - a.x - a.fx * e, dz = l.z + lf.z * s - a.z - a.fz * e, u = Math.hypot(dx, dz);
-          if (u < 2.3 && u > .01) { ittir(dx / u * (2.3 - u), dz / u * (2.3 - u)); a.bekle = 1.5; carp(dx / u, dz / u); }
+          if (u < 2.3 && u > .01) { ittir(dx / u * (2.3 - u), dz / u * (2.3 - u)); if (Math.abs(bus.hiz) > 1) a.bekle = 1.5; carp(dx / u, dz / u); }
         }
         isikBak(lf);
       }

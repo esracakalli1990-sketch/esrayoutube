@@ -17,9 +17,17 @@ Tarayıcıda çalışan 3D minibüs oyunu. Derleme adımı yok.
 | `js/minibus.js` | Minibüs modeli, sürüş, çarpışma, kamera |
 | `js/trafik.js` | Diğer arabalar |
 | `js/yolcu.js` | Biniş (ücret otomatik), iniş |
+| `js/rota.js` | Yol bulma ve mavi oklar (otopark çıkışı, benzinlik, yıkama) |
+| `js/bakim.js` | Km, yakıt, benzinlik, arıza ve yol yardımı |
+| `js/para.js` | Galeri, kredi, senet, süsleme kuralları |
+| `js/sehir.js` | Geçitteki yayalar, kaldırımda yürüyenler, günlük görev |
+| `js/aksam.js` | Yıkama, çay masası sohbeti, günün hesabı |
+| `js/radyo.js` | Radyo kanalları ve oyuncunun kendi müziği |
+| `js/efekt.js` | Duman, su, köpük parçacıkları |
 | `js/arayuz.js` | Göstergeler, direksiyon ve klavye, menüler |
 | `js/ses.js` | Kayıtlı sesler, motor, konuşma sırası |
 | `js/replikler.js` | Yolcu replikleri ve `ses/yolcu.mp3` içindeki yerleri |
+| `js/sozler.js` | Şoförler, usta, galerici, spikerler: sözler ve `ses/kisiler.mp3` içindeki yerleri |
 | `js/oyun.js` | Oyun döngüsü, gün akışı |
 
 Telefonda oyun hep yan durur: destekleyen tarayıcıda tam ekran ve yön kilidi, desteklemeyende (iPhone) `G.ekranOlc` sahneyi 90 derece çevirir.
@@ -29,9 +37,11 @@ Telefonda oyun hep yan durur: destekleyen tarayıcıda tam ekran ve yön kilidi,
 - Harita düz bir ızgarada hesaplanır, `D.W` onu kıvırıp dünyaya taşır (`sahne.js`). Oyun kuralları `G.bus.l` ızgara konumunu kullanır.
 - Yeni hat: `ayarlar.js` içindeki `hatlar` listesine kavşak sırası eklenir. Yeni durak adı için replik kaydı da gerekir.
 - Durak, fiyat, geliştirme: `ayarlar.js`. Yeni bir geliştirmenin etkisi, ilgili sistemde `G.kayit.seviye.<ad>` okunarak yazılır.
+- Yeni araç, arıza, süs, içecek: `ayarlar.js`. Yeni radyo şarkısı: `ses/` klasörüne dosya, `radyo.js` içindeki `KANAL` listesine adı.
+- Yeni mekân: `dunya.js` içinde `D.mekan` ve `OZEL`; `rota.js` kapılarını kullanarak yol gösterir.
 - Yeni sistem: yeni bir dosyada `G.sistem({ kur(){}, gunBasi(){}, guncelle(dt){} })`, sonra `index.html` içinde `oyun.js` öncesine eklenir.
-- Olaylar: `G.on(ad, fn)`: `bindi`, `indi`, `kazanc`, `kaza`, `ceza`, `kapi`, `gunSonu`, `soz`, `ipucu`.
+- Olaylar: `G.on(ad, fn)`: `bindi`, `indi`, `kazanc`, `kaza`, `ceza`, `kapi`, `gunSonu`, `aksam`, `ariza`, `gider`, `radyo`, `soz`, `ipucu`.
 
 ## Sıradaki fikirler
 
-Rakip minibüs, yayalar, yakıt istasyonu, araç rengi ve süsleri, öğrenci ve 65 yaş tarifesi, çevirme, görevler.
+Öğrenci ve 65 yaş tarifesi, polis çevirmesi, yeni hatlar, ikinci şoför tutma.

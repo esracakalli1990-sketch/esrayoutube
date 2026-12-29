@@ -72,7 +72,7 @@
   /* yolcu sözleri ve ipucu */
   let altSure = 0;
   G.on('soz', ({ m, t, id }) => {
-    if (G.durum.mod === 'aksam') { if (id) { $('altyazi').hidden = false; $('altyazi').innerHTML = `<b>${G.aksam.AD[id.split('.')[0]] || ''}</b>`; $('altyazi').append(' ' + m); clearTimeout(altSure); altSure = setTimeout(() => $('altyazi').hidden = true, G.sozler[id][2] * 1000 + 700); } return; }
+    if (G.durum.mod === 'aksam') { if (id) { $('altyazi').hidden = false; $('altyazi').innerHTML = `<b>${G.aksam.AD[id.split('.')[0]] || ''}:</b>`; $('altyazi').append(' ' + m); clearTimeout(altSure); altSure = setTimeout(() => $('altyazi').hidden = true, G.sozler[id][2] * 1000 + 700); } return; }
     const p = document.createElement('p'); p.textContent = m; if (t) p.className = t;
     $('sesler').prepend(p); while ($('sesler').children.length > 4) $('sesler').lastChild.remove();
     setTimeout(() => p.remove(), 4500);
@@ -134,7 +134,7 @@
     yaz('gun', `${G.kayit.gun}. gün`); yaz('hasilat', tl(G.durum.hasilat)); yaz('yolcu', `${Y.icerde.length}/${Y.kapasite()}`);
     yaz('memnunYazi', String(m)); $('memnun').firstChild.style.width = m + '%';
     yaz('hiz', String(Math.round(Math.abs(bus.hiz) * 3.6))); yaz('siradaki', G.rota.tarif() || tarif()); $('mesai').firstChild.style.width = Math.min(100, G.durum.gecen / A.gunSuresi * 100) + '%';
-    const c = G.kayit, g = G.sehir.gorev; yaz('km', Math.floor(c.arac.km).toLocaleString('tr-TR') + ' km'); $('depo').firstElementChild.style.width = c.yakit * 100 + '%'; $('depo').classList.toggle('az', c.yakit < .2); $('bBenzin').hidden = c.yakit > .5 || G.durum.asama !== 'hat';
+    const c = G.kayit, g = G.sehir.gorev; yaz('km', Math.floor(c.arac.km).toLocaleString('tr-TR') + ' km'); $('depo').firstElementChild.style.width = c.yakit * 100 + '%'; $('depo').classList.toggle('az', c.yakit < .2); $('bBenzin').hidden = c.yakit > .35 || G.durum.asama !== 'hat';
     yaz('gorev', g.bitti ? `Görev tamam: +${g.odul} ₺` : g.son ? `Görev: ${g.ad}${g.olc(G.durum) ? '' : ' (kaçtı)'}` : `Görev: ${g.ad} (${Math.min(g.olc(G.durum), g.hedef)}/${g.hedef})`);
     const ip = ipucu(dt); $('ipucu').hidden = !ip; yaz('ipucu', ip);
     harita();
@@ -157,10 +157,10 @@
     $('rDosya').onchange = async e => { await G.radyo.ekle([...e.target.files]); ciz(); };
   };
   function duraklat() {
-    if (G.durum.mod !== 'oyun') return; G.durum.mod = 'dur'; G.ses.dur(); G.yay('dur'); birak();
+    if (G.durum.mod !== 'oyun') return; G.durum.mod = 'dur'; $('hud').hidden = true; G.ses.dur(); G.yay('dur'); birak();
     const ciz = () => { pano(`<h1>Mola</h1><p>Gün durdu, yolcular bekliyor.</p><button class="ana" id="pDevam">Devam et</button> <button class="yan" id="pBitir">Mesaiyi bitir</button>${radyoHtml()}<h2>Tuşlar</h2><dl>${nasil}</dl>`, { pDevam: devam, pBitir: () => { G.ses.baslat(); G.yay('devam'); G.gunBitir(); } }); radyoBagla(ciz); }; ciz();
   }
-  function devam() { $('perde').hidden = true; G.durum.mod = 'oyun'; G.ses.baslat(); G.yay('devam'); if (dokunmatik) G.tamEkran(); }
+  function devam() { $('perde').hidden = true; $('hud').hidden = false; G.durum.mod = 'oyun'; G.ses.baslat(); G.yay('devam'); if (dokunmatik) G.tamEkran(); }
   G.anaMenu = () => {
     $('hud').hidden = true; $('altyazi').hidden = true; const k = G.kayit, eski = k.gun > 1;
     pano(`<h1>Müsait Bir Yerde</h1><p>Sabah otoparktan çık, hattında yolcu taşı. Akşam minibüsü yıkamaya çek, çayını iç, hesabını gör, ertesi güne hazırlan.</p>${eski ? `<p><b>${G.tip().ad}</b>, ${Math.floor(k.arac.km).toLocaleString('tr-TR')} km. Kasada <b>${tl(k.para)}</b>.${k.borc ? ' ' + G.para.borcYazi() + '.' : ''}</p>` : ''}<dl>${nasil}</dl>

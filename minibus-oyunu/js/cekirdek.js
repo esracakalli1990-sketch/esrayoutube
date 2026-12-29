@@ -16,7 +16,7 @@
   const ANAHTAR = 'musait-kayit';
   const bos = () => ({ gun: 1, para: G.ayar.baslangicPara, seviye: { motor: 0, koltuk: 0, klima: 0, muavin: 0 }, memnuniyet: 70, rekor: 0,
     yakit: 1, arac: { tip: 'emektar', km: G.ayar.araclar.emektar.km, alis: G.ayar.araclar.emektar.km, bakim: G.ayar.araclar.emektar.km, ariza: 0 }, yedek: null, borc: null,
-    sus: { alt: 0, jant: 0, neon: 0, yazi: 0 }, sahip: [], radyo: { kanal: 0, ses: .7 } });
+    sus: { alt: 0, jant: 0, neon: 0, yazi: 0 }, sahip: [], radyo: { kanal: 1, ses: .7 } });
   G.kayit = bos();
   try {
     const k = JSON.parse(localStorage.getItem(ANAHTAR));
