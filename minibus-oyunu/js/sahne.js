@@ -6,7 +6,7 @@
   const cizici = new T.WebGLRenderer({ canvas: document.getElementById('sahne'), antialias: true, powerPreference: 'high-performance' });
   cizici.outputEncoding = T.sRGBEncoding; cizici.toneMapping = T.ACESFilmicToneMapping;
   cizici.shadowMap.enabled = true; cizici.shadowMap.type = T.PCFSoftShadowMap;
-  const kamera = new T.PerspectiveCamera(60, 1, .3, 1200);
+  const kamera = new T.PerspectiveCamera(60, 1, .3, 2200);
   const D = G.dunya = { T, sahne, cizici, kamera, gece: 0, yagmur: 0, u: { gece: { value: 0 }, islak: { value: 0 }, yanT: { value: null }, yanM: { value: new T.Matrix4() }, yanG: { value: 0 }, zaman: { value: 0 } } };
 
   /* Kıvrım: oyun kuralları düz ızgarada işler, dünya kıvrılmış hâlde çizilir.
@@ -83,7 +83,7 @@
     }
     kutu(w, h, d, renk, x, y, z, ry = 0, rx = 0, rz = 0, isik = 0, uvFn = null) { return this.geo(birim, renk, x, y, z, ry, w, h, d, rx, rz, isik, uvFn); }
     // büyük yığını bölgelere ayırır: görünmeyen bölge hiç çizilmez
-    bitirParcali(ust, m, golge = true, B = 85) {
+    bitirParcali(ust, m, golge = true, B = 110) {
       const b = new Map();
       for (let i = 0; i < this.ix.length; i += 3) { const k = this.ix[i] * 3, a = Math.floor(this.p[k] / B) + ',' + Math.floor(this.p[k + 2] / B); let y = b.get(a); if (!y) b.set(a, y = { Y: new D.Yigin(), m: new Map() }); for (let e = 0; e < 3; e++) { const v = this.ix[i + e]; let n = y.m.get(v); if (n === undefined) { n = y.Y.k++; y.m.set(v, n); for (let q = 0; q < 3; q++) { y.Y.p.push(this.p[v * 3 + q]); y.Y.n.push(this.n[v * 3 + q]); y.Y.c.push(this.c[v * 3 + q]); } y.Y.t.push(this.t[v * 2], this.t[v * 2 + 1]); y.Y.w.push(this.w[v]); } y.Y.ix.push(n); } }
       return [...b.values()].map(y => y.Y.bitir(ust, m, golge));
@@ -129,10 +129,10 @@
     vec3 aces(vec3 x){ x *= .8; return clamp((x * (2.51 * x + .03)) / (x * (2.43 * x + .59) + .14), 0., 1.); }
     void main(){
       vec2 m = v - vec2(.5, .56); float u = dot(m, m); vec3 c = vec3(0.);
-      float g = hiz * smoothstep(.05, .5, u) * .11, j = fract(sin(dot(v, vec2(91.7, 47.3))) * 4371.5);
+      float g = hiz * smoothstep(.12, .6, u) * .05, j = fract(sin(dot(v, vec2(91.7, 47.3))) * 4371.5);
       if (g > .0015) { for (int i = 0; i < 7; i++) c += texture2D(t, v - m * g * (float(i) + j) / 7.).rgb; c /= 7.; } else c = texture2D(t, v).rgb;
       c = c + texture2D(b, v).rgb * .55; c = aces(c * poz);
-      float l = dot(c, vec3(.3, .59, .11)); c = mix(vec3(l), c, .86);
+      float l = dot(c, vec3(.3, .59, .11)); c = mix(vec3(l), c, .98);
       c += mix(vec3(-.003, .001, .004), vec3(.02, .006, -.018), smoothstep(.1, .75, l));          // gölgeler soğuk, ışıklar sıcak
       c = mix(c, c * c * (3. - 2. * c), .16); c *= 1. - smoothstep(.16, .75, u) * .5;
       gl_FragColor = LinearTosRGB(vec4(max(c, 0.), 1.)); gl_FragColor.rgb += (fract(sin(dot(v + fract(z), vec2(12.99, 78.23))) * 43758.5) - .5) * .014;
@@ -165,7 +165,7 @@
 
   /* --- kalite: cihaz zorlanırsa kendiliğinden düşer --- */
   D.kalite = {
-    SEVIYE: [{ ad: 'Düşük', oran: 1, golge: 0, efekt: false, uzak: 90 }, { ad: 'Orta', oran: 1.25, golge: 1024, efekt: true, uzak: 125 }, { ad: 'Yüksek', oran: 1.75, golge: 2048, efekt: true, uzak: 180 }],
+    SEVIYE: [{ ad: 'Düşük', oran: 1, golge: 0, efekt: false, uzak: 140, agac: 45 }, { ad: 'Orta', oran: 1.25, golge: 1024, efekt: true, uzak: 200, agac: 70 }, { ad: 'Yüksek', oran: 1.75, golge: 2048, efekt: true, uzak: 290, agac: 105 }],
     seviye: G.dokunmatik ? 1 : 2, oto: true, sure: 0, kare: 0,
     uygula(s, elle) {
       this.seviye = s; if (elle) this.oto = false; const k = this.SEVIYE[s], g = D.gunes;

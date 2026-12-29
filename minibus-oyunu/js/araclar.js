@@ -55,16 +55,16 @@
     B.geo(A.uzat([[-L + .08, alt, .05], ...kemer(-tz, .4, alt), ...kemer(tz, .4, alt), [L - .08, alt, .05], ...t.govde], w, .13), 0xffffff);
     C.geo(A.uzat(t.cam, w - .1, .05, .8), 0xffffff); B.geo(A.uzat(t.tavan, w - .28, .07, ad === 'van' ? .96 : .97), 0xffffff);
     const [c0, c1] = t.cam, son = t.cam.at(-1), arka = t.cam.at(-2);
-    const direk = (p, q, k = .09) => { const dy = q[1] - p[1], dZ = q[0] - p[0], l = Math.hypot(dy, dZ); for (const s of [-1, 1]) B.kutu(.05, l, k, 0xffffff, s * (w - .1) * .447, (p[1] + q[1]) / 2, (p[0] + q[0]) / 2, 0, Math.atan2(dZ, dy), s * .16); };
+    const direk = (p, q, k = .09) => { const dy = q[1] - p[1], dZ = q[0] - p[0], l = Math.hypot(dy, dZ) * .93; for (const s of [-1, 1]) B.kutu(.05, l, k, 0xffffff, s * (w - .1) * .447, (p[1] + q[1]) / 2, (p[0] + q[0]) / 2, 0, Math.atan2(dZ, dy), s * .16); };
     direk([c0[0] - .04, c0[1]], [c1[0] - .02, c1[1]]); if (ad !== 'van') { direk([son[0] + .1, son[1]], [arka[0] - .02, arka[1]], .2); direk([t.orta, c0[1]], [t.orta - .03, c1[1]]); }
     P.kutu(w - .3, .24, L * 2 - .5, 0x0c0d0e, 0, .32, 0);
     for (const s of [-1, 1]) {
       for (const z of [-tz, tz]) A.teker(P, s * (w / 2 - .13), .33, z);
-      P.kutu(.42, .15, .1, 0xfff4dc, s * (w / 2 - .3), .68, L - .05, 0, -.2, 0, 1); P.kutu(.36, .17, .1, 0xd01a10, s * (w / 2 - .27), .8, -L + .05, 0, 0, 0, .8); P.kutu(.2, .13, .1, 0x17191b, s * (w / 2 + .05), c0[1] + .08, c0[0] - .28);
+      P.kutu(.46, .17, .1, 0x101214, s * (w / 2 - .27), .69, L - .06, s * .12, -.2); P.kutu(.2, .12, .1, 0xffffff, s * (w / 2 - .36), .69, L - .045, s * .12, -.2, 0, 1); P.kutu(.13, .1, .1, 0xdfe6ea, s * (w / 2 - .17), .69, L - .055, s * .12, -.2, 0, .5); P.kutu(.04, .1, .3, 0xe8902a, s * (w / 2 - .02), .69, L - .28, 0, 0, 0, .2); { const y = t.L > 2.1 && t.L < 2.2 && t.w < 1.8 ? .82 : .9, W2 = ad === 'van' ? .13 : .36; P.kutu(W2 + .03, ad === 'van' ? .5 : .16, .07, 0x14090a, s * (w / 2 - W2 / 2 - .07), y, -L + .06); P.kutu(W2, ad === 'van' ? .3 : .085, .08, 0xb80e08, s * (w / 2 - W2 / 2 - .07), y + .02, -L + .05, 0, 0, 0, .7); P.kutu(W2 * .35, .035, .082, 0xe8e6e0, s * (w / 2 - W2 * .75 - .07), y - (ad === 'van' ? .19 : .05), -L + .05); P.kutu(.03, .12, .26, 0xa00c08, s * (w / 2 - .025), y + .02, -L + .2, 0, 0, 0, .4); } P.kutu(.2, .13, .1, 0x17191b, s * (w / 2 + .05), c0[1] + .08, c0[0] - .28);
       for (const z of [t.orta === 9 ? .45 : t.orta, c0[0] - .28, ad === 'van' ? -.6 : son[0] + .5]) P.kutu(.006, .52, .012, 0x050505, s * (w / 2 + .001), .66, z); for (const z of [t.orta === 9 ? .1 : t.orta - .22, t.orta === 9 ? .62 : t.orta + .22]) P.kutu(.02, .03, .15, 0x9da1a4, s * (w / 2 + .005), .84, z);
       P.kutu(.04, .1, tz * 2 - .84, 0x15171a, s * (w / 2 - .02), .32, 0);
     }
-    P.kutu(w - .9, .13, .05, 0x111315, 0, .62, L - .015); P.kutu(w - .5, .1, .06, 0x141618, 0, .4, L - .05); P.kutu(w - .5, .12, .06, 0x141618, 0, .4, -L + .05);
+    P.kutu(w - .86, .15, .05, 0x111315, 0, .66, L - .03, 0, -.2); for (let k = 0; k < 3; k++) P.kutu(w - .88, .012, .02, 0x9da1a4, 0, .61 + k * .045, L + .005 - k * .01); P.kutu(w - .9, .02, .03, 0xc9cccd, 0, .75, -L + .03); P.kutu(w - .2, .02, .03, 0x0c0d0e, 0, .52, -L + .0); for (const s of [-1, 1]) P.kutu(.16, .06, .03, 0xfff4dc, s * (w / 2 - .35), .42, L - .01, 0, 0, 0, .4); P.kutu(w - .5, .1, .06, 0x141618, 0, .4, L - .05); P.kutu(w - .5, .12, .06, 0x141618, 0, .4, -L + .05);
     geo[ad] = { B: B.bitir(gec, A.parca).geometry, C: C.bitir(gec, A.parca).geometry, P: P.bitir(gec, A.parca).geometry, I: A.isik(L, w / 2 - .3).bitir(gec, isikMat).geometry, L };
   }
   const renkler = [0xb8bcc0, 0xe9e9e6, 0x17191c, 0x4c5156, 0x7a1412, 0x1c3557, 0x2f4a3a, 0x8c7a5e].map(c => A.boya(c, { metalness: .45 })), sari = A.boya(0xf2a900), beyaz = A.boya(0xe9e9e6); let no = 0;

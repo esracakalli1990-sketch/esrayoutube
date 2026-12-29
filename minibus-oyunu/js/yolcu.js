@@ -33,8 +33,8 @@
     yurut(g, k.x - f.z * 4 + f.x * u, k.z + f.x * 4 + f.z * u, () => sahne.remove(g)); G.yay('indi', y);
   }
 
-  const kavsakta = () => { const p = G.bus.l, u = v => Math.abs(v - Math.round(v / ara) * ara); return u(p.x) < 12 && u(p.z) < 12; };
-  const durakta = () => { const p = G.bus.l, f = p.f; return duraklar.find(d => { if (!D.hat.duraklar.includes(d.no)) return false; const x = p.x - d.x, z = p.z - d.z; return Math.abs(x * d.dx + z * d.dz) < 8 && Math.abs(x * d.sx + z * d.sz) < 3.6 && f.x * d.dx + f.z * d.dz > .6; }); };
+  const kavsakta = () => { const p = G.bus.l, u = v => Math.abs(v - Math.round(v / ara) * ara); return u(p.x) < 18 && u(p.z) < 18; };
+  const durakta = () => { const p = G.bus.l, f = p.f; return duraklar.find(d => { if (!D.hat.duraklar.includes(d.no)) return false; const x = p.x - d.x, z = p.z - d.z; return Math.abs(x * d.dx + z * d.dz) < 8 && Math.abs(x * d.sx + z * d.sz) < 3 && f.x * d.dx + f.z * d.dz > .6; }); };
   Y.durakta = durakta;
 
   function temizle() {
@@ -63,9 +63,9 @@
       const p = G.bus.l, d = durakta(), d_ = G.durum, bozuk = G.bus.engelli === 2;
       if (!G.durum.son && G.saat() >= A.sonSefer) sonSefer();
       if (d_.asama === 'cikis' && d) d_.asama = 'hat';
-      if (d_.asama === 'cikis' && Math.abs(p.x - D.mekan.otopark.park.x) + Math.abs(p.z - D.mekan.otopark.park.z) > 62) d_.asama = 'hat';
+      if (d_.asama === 'cikis' && Math.abs(p.x - D.mekan.otopark.park.x) + Math.abs(p.z - D.mekan.otopark.park.z) > 60) d_.asama = 'hat';
       if (d_.son && !Y.icerde.length && d_.asama !== 'yikama' && (bitis += dt) > 2) G.yikamayaGit();
-      if (!G.durum.son) D.hat.duraklar.forEach(i => { const k = duraklar[i]; if ((dogum[i] -= dt) < 0) { gelen(k); dogum[i] = G.rast(8, 18) * (G.tip().ucret > 40 ? .75 : G.tip().ucret > 30 ? .87 : 1) * (1.6 - G.kayit.memnuniyet / 100); } });
+      if (!G.durum.son) D.hat.duraklar.forEach(i => { const k = duraklar[i]; if ((dogum[i] -= dt) < 0) { gelen(k); dogum[i] = G.rast(8, 18) * (1 - .06 * G.kayit.sofor.beceri.cevre) * (G.tip().ucret > 40 ? .75 : G.tip().ucret > 30 ? .87 : 1) * (1.6 - G.kayit.memnuniyet / 100); } });
 
       // durağa geliş ve ayrılış
       if (d) yakin = d;
@@ -75,7 +75,7 @@
         kacan.forEach(y => { y.istek = Y.sabir(); G.memnun(-2); }); if (kacan.length) { G.konus('kacti', { kisi: kacan[0].kisi, t: 'kotu' }); G.ses.zil(); }
       }
       const s = duraklar[Y.siradaki];
-      if (Math.hypot(p.x - s.x, p.z - s.z) < 55) {
+      if (Math.hypot(p.x - s.x, p.z - s.z) < 75) {
         const h = Y.icerde.filter(y => y.hedef === s.no && !y.haber && !y.istek);
         if (h.length) { h.forEach(y => y.haber = true); G.konus('durak', { durak: s.ad, kisi: G.sec(h).kisi }); G.ses.zil(); }
       }

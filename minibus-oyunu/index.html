@@ -22,14 +22,16 @@
     <div class="satir"><span>Memnuniyet</span><b id="memnunYazi">70</b></div>
     <div id="memnun"><i></i></div>
     <div class="satir"><span>Yakıt</span><i id="depo"><i></i></i></div>
-    <div class="satir" id="kmSatir"><span id="km">0 km</span></div>
+    <div class="satir"><span>Enerji</span><i id="enerji"><i></i></i></div>
+    <div class="satir" id="kmSatir"><span id="sofor"></span><span id="km">0 km</span></div>
     <div id="gorev"></div>
   </div>
   <div id="kazanc" aria-hidden="true"></div>
   <div id="sag">
-    <canvas id="harita" width="260" height="260" aria-label="Hat haritası"></canvas>
+    <canvas id="harita" width="260" height="180" aria-label="Hat haritası"></canvas>
     <button id="bRadyo" aria-label="Radyo kanalını değiştir">Radyo</button>
     <button id="bBenzin" hidden>Benzinliğe git</button>
+    <button id="bYemek" hidden>Yemek molası</button>
     <div class="dugmeler">
       <button id="bDur" aria-label="Duraklat">Dur</button>
       <button id="bKamera" aria-label="Kamerayı değiştir">Kamera</button>
@@ -42,6 +44,8 @@
   <div id="alt"><b id="hiz">0</b><small>km/s</small><span id="siradaki"></span></div>
   <div id="ipucu" hidden></div>
   <div id="yardim" role="dialog" aria-label="Yol yardımı" hidden></div>
+  <div id="yemek" role="dialog" aria-label="Yemek molası" hidden></div>
+  <div id="yorgun" aria-hidden="true"></div>
   <div id="dokun">
     <div id="direksiyon" role="slider" aria-label="Direksiyon" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0">
       <svg viewBox="-100 -100 200 200" aria-hidden="true">
@@ -73,6 +77,7 @@
 <script src="js/ses.js"></script>
 <script src="js/radyo.js"></script>
 <script src="js/sahne.js"></script>
+<script src="js/harita.js"></script>
 <script src="js/cevre.js"></script>
 <script src="js/dunya.js"></script>
 <script src="js/araclar.js"></script>
@@ -81,6 +86,7 @@
 <script src="js/rota.js"></script>
 <script src="js/bakim.js"></script>
 <script src="js/para.js"></script>
+<script src="js/sofor.js"></script>
 <script src="js/trafik.js"></script>
 <script src="js/yolcu.js"></script>
 <script src="js/sehir.js"></script>

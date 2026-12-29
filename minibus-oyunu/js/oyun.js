@@ -7,7 +7,8 @@
   };
   addEventListener('resize', boyut); G.dunya.kalite.uygula(G.dunya.kalite.seviye);
 
-  G.gunBasla = () => { G.yeniGun(); G.sistemler.forEach(s => s.gunBasi?.()); G.bus.kameraSifirla(); G.yay('gunBasladi'); d.mod = 'oyun'; };
+  G.gunHazirla = () => { G.yeniGun(); G.sistemler.forEach(s => s.gunBasi?.()); G.bus.kameraSifirla(); };
+  G.gunBasla = () => { G.gunHazirla(); G.yay('gunBasladi'); d.mod = 'oyun'; };
   // son yolcu indi: oyun sürer, minibüs yıkamaya çekilir
   G.yikamayaGit = () => {
     if (d.asama === 'yikama') return; d.asama = 'yikama'; d.son = true; G.dunya.hat.oklar.visible = false; G.rota.hedefle('yikama'); G.yay('soz', { m: 'Mesai bitti! Yıkamaya çek, çaylar hazır', t: 'iyi' }); G.ses.zil();

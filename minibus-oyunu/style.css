@@ -26,7 +26,7 @@ button:disabled{opacity:.5;cursor:default}
 #mesai{height:4px;margin:4px 0 6px;border-radius:2px;background:#ffffff30;overflow:hidden}
 #mesai i{display:block;height:100%;background:var(--mavi)}
 #sag{position:absolute;top:12px;right:12px;width:170px}
-#harita{display:block;width:170px;height:170px;border-radius:14px;background:var(--cam)}
+#harita{display:block;width:170px;height:auto;border-radius:14px;background:var(--cam)}
 .dugmeler{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
 .dugmeler button{background:var(--cam);color:var(--krem);white-space:nowrap;padding:0 6px;font-size:14px}
 #sesler{position:absolute;left:12px;top:190px;width:min(300px,60vw);display:flex;flex-direction:column;align-items:flex-start;gap:6px}
@@ -75,7 +75,7 @@ button:disabled{opacity:.5;cursor:default}
 .alcak #durum{width:168px;padding:6px 12px 9px}.alcak .buyuk{font-size:25px}.alcak .satir{font-size:14px;line-height:1.25}
 .alcak #kazanc{left:188px;top:30px}
 .alcak #sag{width:auto;display:flex;flex-direction:row-reverse;gap:8px;align-items:flex-start}
-.alcak #harita{width:118px;height:118px}.alcak .dugmeler{display:flex;margin:0}.alcak .dugmeler button{background:var(--cam);color:var(--krem);font-size:13px;padding:0 9px}
+.alcak #harita{width:150px;height:auto}.alcak .dugmeler{display:flex;margin:0}.alcak .dugmeler button{background:var(--cam);color:var(--krem);font-size:13px;padding:0 9px}
 .alcak #sesler{top:12px;left:192px;width:210px}.alcak #sesler p{font-size:14px;padding:4px 10px}.alcak #sesler p:nth-child(n+3){display:none}
 .alcak #kazanc{top:124px;left:14px}
 .alcak #hiz{font-size:26px}.alcak #alt{bottom:10px;padding:2px 14px}.alcak #ipucu{bottom:58px;font-size:16px;padding:5px 14px}
@@ -91,19 +91,25 @@ button:disabled{opacity:.5;cursor:default}
 #kazanc .gider{background:var(--kirmizi);color:#fff}
 #bRadyo{width:100%;margin-top:6px;background:var(--cam);color:var(--krem);font-size:14px;padding:0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #bRadyo small{color:var(--sari);font-size:12px}
-#bBenzin{width:100%;margin-top:6px;font-size:15px}
+#bBenzin,#bYemek{width:100%;margin-top:6px;font-size:15px}
+#enerji{display:block;align-self:center;width:84px;height:9px;border-radius:5px;background:#ffffff30;overflow:hidden}
+#enerji i{display:block;height:100%;background:#58b8e8}#enerji.az i{background:var(--kirmizi)}#sofor{margin-right:auto}
+#yorgun{position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse 62% 46%,#0000 40%,#000 100%);transition:opacity .6s;z-index:-1}
+#yemek{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(500px,88vw);padding:14px 16px;border-radius:14px;background:#0b0f12e8;pointer-events:auto;text-align:center}
+#yemek b{display:block;font-size:24px;line-height:1.1;color:var(--sari);margin-bottom:10px}#yemek .liste{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}#yemek .liste button{padding:8px 4px;font-size:15px}#yemek small{display:block;font-weight:500;font-size:13px;margin-top:3px}#yemek .kapat{margin-top:10px;background:#3b4349;color:var(--krem)}
+.cubuk{display:flex;align-items:center;gap:10px;margin:0 0 10px;font-weight:700;font-size:15px}.cubuk i{flex:1;height:10px;border-radius:5px;background:#ffffff30;overflow:hidden}.cubuk i i{display:block;height:100%;background:#58b8e8}.cubuk.xp i i{background:var(--sari)}.dortlu{grid-auto-flow:row!important;grid-template-columns:repeat(4,1fr)}
 #yardim{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(470px,86vw);padding:16px 18px;border-radius:14px;background:#0b0f12e8;pointer-events:auto;text-align:center}
 #yardim b{display:block;font-size:24px;line-height:1.1;color:var(--sari)}
 #yardim div{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 #yardim button{padding:9px 8px}#yardim small,.uclu small,.kanallar small{display:block;font-weight:500;font-size:13px;margin-top:3px}
-#sesler{top:262px}
+#sesler{top:284px}
 
 /* akşam panosu */
 #perde.aksam{padding:14px 20px;background:linear-gradient(90deg,#0c1115f2 0,#0c1115e0 36%,#0c111500 56%)}
 .aksam #pano{width:min(440px,46vw);min-width:320px;margin:0 0 0 min(3vw,40px);min-height:100%;display:flex;flex-direction:column}
 .baslik{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:8px}
 .baslik h1{font-size:34px!important;margin:0!important}.baslik b{white-space:nowrap;font-size:18px;font-variant-numeric:tabular-nums}
-.sekmeler{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:12px}
+.sekmeler{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-bottom:12px}
 .sekmeler button{padding:0 4px;background:#ffffff1c;color:var(--krem);font-size:15px}.sekmeler [aria-selected=true]{background:var(--krem);color:var(--koyu)}
 .ic{flex:1}.ic p{font-size:15px}.ic h2{margin-top:10px!important}.ic h2 small{font-size:14px;font-weight:500;opacity:.8}.ic em{font-style:normal;color:#ff9d8c}
 .altta{position:sticky;bottom:-14px;display:flex;gap:8px;margin:10px -4px 0;padding:8px 4px 14px;background:linear-gradient(#0c111500,#0c1115f2 30%)}
@@ -119,8 +125,9 @@ button:disabled{opacity:.5;cursor:default}
 #altyazi{position:fixed;right:3vw;bottom:26px;width:max-content;max-width:min(46vw,560px);padding:9px 18px;border-radius:12px;background:#0b0f12d9;font-size:19px;line-height:1.25}
 #altyazi b{color:var(--sari)}
 #karart{position:fixed;inset:0;display:grid;place-items:center;background:#05080a;font-size:30px;font-weight:800;text-align:center;opacity:0;pointer-events:none;transition:opacity .9s}#karart.acik{opacity:1;pointer-events:auto}
-.alcak #sesler{top:12px}.alcak #gorev{font-size:12.5px;margin-top:2px;padding-top:3px}.alcak #kmSatir{display:none}
-.alcak #bRadyo{position:absolute;top:120px;right:0;width:150px;margin:0;font-size:13px}.alcak #bBenzin{position:absolute;top:120px;right:158px;width:auto;margin:0;font-size:13px}
+.alcak #sesler{top:12px}.alcak #gorev{font-size:12.5px;margin-top:2px;padding-top:3px}.alcak #kmSatir{display:none}.alcak #bYemek{position:absolute;top:166px;right:0;width:150px;margin:0;font-size:13px}
+.alcak #bRadyo{position:absolute;top:114px;right:0;width:150px;margin:0;font-size:13px}.alcak #bBenzin{position:absolute;top:114px;right:158px;width:auto;margin:0;font-size:13px}
 .alcak #perde.aksam{padding:8px 16px}.alcak .aksam #pano{width:min(400px,48vw)}.alcak .baslik h1{font-size:25px!important}.alcak .baslik{margin-bottom:4px}.alcak .sekmeler{margin-bottom:8px}.alcak .fis{padding:8px 14px;font-size:15px}.alcak .fis .top{font-size:18px;margin-top:3px;padding-top:3px}
 .alcak .altta{bottom:-8px;padding-bottom:8px;margin-top:4px}.alcak .altta button{min-height:46px!important;font-size:17px!important}.alcak #altyazi{font-size:15px;bottom:12px;padding:6px 14px}
 .dar .aksam #pano{width:100%}.dar #altyazi{bottom:auto;top:10px;max-width:94vw}
+#pano .altta small{display:block;font-weight:500;font-size:12px;margin-top:2px}

@@ -3,7 +3,7 @@
   const D = G.dunya, { T, sahne } = D, A = G.ayar, R = D.arac, bus = G.bus, k = () => G.kayit.arac;
   const B = G.bakim = {
     yipranma: () => G.sinir((k().km - k().bakim) / A.bakimKm, 0, 1),
-    masraf: () => G.tip().masraf * (1 + Math.min(1.2, (k().km - k().alis) / 15000)),       // km arttıkça her tamir pahalanır
+    masraf: () => (1 - .06 * G.kayit.sofor.beceri.usta) * G.tip().masraf * (1 + Math.min(1.2, (k().km - k().alis) / 15000)),       // km arttıkça her tamir pahalanır
     bakimTutar: () => Math.round(A.bakimUcret * B.masraf() / 10) * 10,
     bakimYap() { G.kayit.para -= B.bakimTutar(); k().bakim = k().km; G.kaydet(); },
     depoTutar: () => Math.ceil((1 - G.kayit.yakit) * A.depoFiyat / 5) * 5,
@@ -41,7 +41,7 @@
     }
     if (a.asama === 'kaldi') return;
     const { dx, dz } = a, yan = (s, y) => ({ x: a.x + dx * s - dz * y, z: a.z + dz * s + dx * y });       // y: sağa kayma
-    const orta = dx ? Math.round(a.z / A.izgara.ara) * A.izgara.ara : Math.round(a.x / A.izgara.ara) * A.izgara.ara, bizim = dx ? (a.z - orta) * dx : (orta - a.x) * dz, sol = G.sinir(-2.6 - bizim, -8, 0);
+    const orta = dx ? Math.round(a.z / A.izgara.ara) * A.izgara.ara : Math.round(a.x / A.izgara.ara) * A.izgara.ara, bizim = dx ? (a.z - orta) * dx : (orta - a.x) * dz, sol = G.sinir(3.5 - bizim, -8, 0);
     if (a.asama === 'bekle') { if (a.t > a.sure) { a.asama = 'gel'; van.visible = true; } }
     if (a.asama === 'gel') {
       a.s += Math.min(9, (9.5 - a.s) * 1.2 + .6) * dt; const u = G.sinir((a.s - 1) / 8, 0, 1), q = yan(a.s, sol * (1 - u * u * (3 - 2 * u))); yerles(van, q.x, q.z, dx, dz);
@@ -75,7 +75,7 @@
     guncelle(dt) {
       G.trafik.engel.length = 0; const c = D.kamera.position, w = pompaci.position; pompaci.visible = Math.hypot(w.x - c.x, w.z - c.z) < 90;
       if (G.durum.mod !== 'oyun') return;
-      const yol = Math.abs(bus.hiz) * dt, d = G.durum; k().km += yol * A.kmOlcek / 1000; G.kayit.yakit = Math.max(0, G.kayit.yakit - yol / A.depoMetre * G.tip().yakit * (1 + B.yipranma() * .15));
+      const yol = Math.abs(bus.hiz) * dt, d = G.durum; k().km += yol * A.kmOlcek / 1000; G.kayit.yakit = Math.max(0, G.kayit.yakit - yol / A.depoMetre * G.tip().yakit * (1 - .04 * G.kayit.sofor.beceri.usta) * (1 + B.yipranma() * .15));
       if (B.plan && d.asama === 'hat' && d.gecen > B.plan && !B.ariza && !G.yolcu.durakta()) { B.plan = 0; baslat(G.sec(A.arizalar)); }
       if (G.kayit.yakit <= 0 && !B.ariza && !dol) baslat({ ad: 'Yakıt bitti', yakit: true, tutar: 230 });
       if (B.ariza) arizaYurut(dt);

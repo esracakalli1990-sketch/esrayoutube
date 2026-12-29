@@ -4,6 +4,8 @@
   const g = new T.Group(); sahne.add(g);
   /* model — yerel eksen: +z ileri, -x sağ (kapı tarafı). Üç sınıf: 0 emektar, 1 orta, 2 lüks */
   const W = 2.08, boya = R.boya(0xffffff, { roughness: .24, metalness: .12 }), sedef = R.boya(0xffffff, { roughness: .2, metalness: .5 });
+  // arka camın ardı: koltuk başlıkları, ön camdan gelen ışık, perde
+  R.icMat = (() => { const c = D.tuval(512, 256, x => { const g = x.createLinearGradient(0, 0, 0, 256); g.addColorStop(0, '#1a1d1f'); g.addColorStop(1, '#0a0c0e'); x.fillStyle = g; x.fillRect(0, 0, 512, 256); x.filter = 'blur(3px)'; x.fillStyle = '#7f96a3'; x.fillRect(176, 66, 160, 74); x.fillStyle = '#4e626e'; x.fillRect(60, 74, 70, 66); x.fillRect(382, 74, 70, 66); x.fillStyle = '#23282c'; for (const [a, b, w] of [[196, 104, 34], [282, 104, 34], [120, 118, 48], [212, 124, 40], [262, 124, 40], [346, 118, 48]]) { x.beginPath(); x.roundRect(a, b, w, 150, 12); x.fill(); } x.fillStyle = '#121518'; for (let k = 0; k < 4; k++) { x.beginPath(); x.roundRect(40 + k * 114, 150, 90, 120, 18); x.fill(); } x.filter = 'none'; x.fillStyle = '#7a1f1a'; for (let k = 0; k < 17; k++) { x.beginPath(); x.arc(k * 32, 0, 17, 0, 7); x.fill(); } x.fillStyle = '#d9a93a'; for (let k = 0; k < 34; k++) x.fillRect(k * 16, 15, 2, 9); const p = x.createLinearGradient(0, 0, 512, 256); p.addColorStop(.3, '#ffffff00'); p.addColorStop(.42, '#ffffff22'); p.addColorStop(.5, '#ffffff08'); p.addColorStop(.52, '#ffffff1c'); p.addColorStop(.6, '#ffffff00'); x.fillStyle = p; x.fillRect(0, 0, 512, 256); }), t = D.doku(c, true, false); return new T.MeshStandardMaterial({ map: t, emissiveMap: t, emissive: 0xffc070, emissiveIntensity: 0, roughness: .08, metalness: .1, envMapIntensity: .8, polygonOffset: true, polygonOffsetFactor: -1 }); })();
   R.minibus = ({ tip = 0, ust = [0xf1ede2, 0xf3f4f4, 0x14171b][tip], alt = 0x0d5f78, serit = [0xe08a1a, 0xb9bfc4, 0xc99a2e][tip], jant = 0x8d9295, yazi = 'HATALIYSAM KORNA ÇAL', tabela, plaka = '34 MBY 2027' } = {}) => {
     const g = new T.Group(), KREM = ust, MAVI = alt, B = new D.Yigin(), C = new D.Yigin(), P = new D.Yigin(), h = [0, .16, .3][tip], ox = [1.98, 1.84, 1.74][tip], oy = 2.42 + h * .8;
     const kemer = z => Array.from({ length: 13 }, (_, k) => { const a = PI - .06 - (PI - .12) * k / 12; return [z + Math.cos(a) * .5, .42 + Math.sin(a) * .5]; });
@@ -15,17 +17,20 @@
     for (const s of [-1, 1]) { const x = s * (W / 2 - .008); for (const z of [-2.35, -1.2, ...(s > 0 ? [-.05] : [])]) yan(gen, ch, .1, x, cy, z); yan(.95, .78, .16, x, 1.86, s > 0 ? 1.18 : 1.62); }
     const cz = (2.66 + ox) / 2, on = -Math.atan2(2.66 - ox, oy - 1.32); C.geo(R.panel(1.74, Math.hypot(2.66 - ox, oy - 1.32) * .87, .14), 0xffffff, 0, (1.32 + oy) / 2 + .013, cz + .026, 0, 1, 1, 1, on); C.geo(R.panel(1.5, .78, .12), 0xffffff, 0, 1.94, -3.056, PI);
     // ön, arka, ayrıntılar
-    P.kutu(W - .1, .24, 5.4, 0x0b0c0d, 0, .42, 0); P.kutu(1.1, .26, .05, 0x101214, 0, .86, 3.075); for (let k = 0; k < 4; k++) P.kutu(1.06, .018, .03, tip === 2 ? serit : 0x8d9296, 0, .76 + k * .065, 3.105);
-    P.kutu(W - .06, .26, .22, tip ? alt : 0x1a1c1f, 0, .5, 3.03); P.kutu(W - .06, .24, .2, tip ? alt : 0x1a1c1f, 0, .5, -3.02); P.kutu(1.5, .03, .05, 0x111, 0, 1.36, 2.7, 0, -.55);
+    P.kutu(1.42, .24, 5.5, 0x0b0c0d, 0, .44, 0); P.kutu(W - .1, .3, 2.8, 0x0b0c0d, 0, .5, 0); P.kutu(1.5, .1, .1, 0x2a2c2e, 0, .42, -1.95); P.kutu(1.5, .1, .1, 0x2a2c2e, 0, .42, 1.95); P.kutu(1.1, .26, .05, 0x101214, 0, .86, 3.075); for (let k = 0; k < 4; k++) P.kutu(1.06, .018, .03, tip === 2 ? serit : 0x8d9296, 0, .76 + k * .065, 3.105);
+    P.kutu(W - .06, .26, .22, tip ? alt : 0x1a1c1f, 0, .5, 3.03); B.geo(R.uzat([[-3.2, .42, .06], [-2.9, .42], [-2.9, .7], [-3.2, .66, .08]], W + .02, .07), tip ? alt : 0x25282b); P.kutu(1.3, .03, .02, 0x0d0e0f, 0, .6, -3.205); for (const s of [-1, 1]) { P.kutu(.22, .05, .02, 0xb01008, s * .78, .56, -3.2, 0, 0, 0, .3); P.geo(new T.CylinderGeometry(.035, .035, .3, 10), 0x777b7e, s < 0 ? -.62 : .62, .37, -3.08, 0, s < 0 ? 1 : .001, 1, s < 0 ? 1 : .001, PI / 2); } P.kutu(1.5, .03, .05, 0x111, 0, 1.36, 2.7, 0, -.55);
     for (const s of [-1, 1]) {
       P.geo(R.panel(.4, .27, .07), 0xfff6e0, s * .77, .9, 3.095, 0, 1, 1, 1, 0, 0, 1); P.kutu(.12, .24, .03, 0xe07a10, s * 1, .9, 3.02, s * .5, 0, 0, .3);
-      P.kutu(.1, .16, .02, 0xe07a10, s * .92, 1.12, -3.075, 0, 0, 0, .3); P.kutu(.1, .1, .02, 0xe8e6e0, s * .92, .8, -3.095, 0, 0, 0, .2);
+      P.kutu(.12, .15, .03, 0xf07a10, s * .935, 1.24, -3.075, 0, 0, 0, .35); P.kutu(.12, .12, .03, 0xe8e6e0, s * .935, .8, -3.075, 0, 0, 0, .2);
       P.kutu(.05, .05, .34, 0x15171a, s * 1.1, 1.55, 2.3, s * .7); P.kutu(.1, .4, .24, 0x15171a, s * 1.24, 1.62, 2.32); P.kutu(.17, .33, .01, 0x5d6b74, s * 1.24, 1.62, 2.195);
       P.kutu(.01, 1.2, .014, 0x060606, s * (W / 2 + .007), .98, s > 0 ? .62 : 1.08); P.kutu(.01, 1.2, .014, 0x060606, s * (W / 2 + .007), .98, s > 0 ? 1.74 : 2.1); P.kutu(.03, .04, .18, 0x17191b, s * (W / 2 + .01), 1.26, s > 0 ? .78 : 1.24);
       if (!tip) P.kutu(.03, .05, 3.6, 0x9a9ea2, s * .78, 2.76, -.9);
       else { P.kutu(.05, .12, 2.7, 0x101214, s * (W / 2 - .01), .36, 0); P.kutu(.5, .035, .03, 0xeef4ff, s * .72, 1.09, 3.03, 0, 0, 0, 1); }       // marşpiyel, gündüz farı
       if (tip === 2) { P.kutu(.02, .035, 5.5, serit, s * (W / 2 + .006), .62, -.1); P.kutu(.34, .08, .04, 0xfff3d8, s * .6, .47, 3.15, 0, 0, 0, .8); }
     }
+    P.kutu(.014, 1.9, .012, 0x0a0a0a, 0, 1.62, -3.068); P.kutu(1.72, .012, .012, 0x0a0a0a, 0, .74, -3.09); P.kutu(.05, .2, .05, 0x15171a, -.09, 1.18, -3.1); P.kutu(.5, .02, .02, 0x15171a, .42, 1.6, -3.09, 0, 0, .12); P.kutu(.04, .06, .05, 0x15171a, .18, 1.57, -3.08);
+    for (const s of [-1, 1]) { P.kutu(.012, 1.95, .012, 0x0a0a0a, s * .86, 1.62, -3.062); for (const y of [.95, 1.75, 2.35 + h]) P.kutu(.05, .12, .04, 0x2a2d30, s * .9, y, -3.075); P.kutu(.17, .62, .05, 0x111315, s * .935, 1.03, -3.05); P.kutu(.012, .02, 5.6, 0x0a0a0a, s * (W / 2 + .004), .74, -.1); P.kutu(.02, .03, 5.2, 0xc9cccd, s * (W / 2 - .06), 2.42 + h, -.5); }
+    P.kutu(1.2, .05, .06, 0x9a120a, 0, 2.5 + h, -3.03, 0, 0, 0, .5);
     if (!tip) { P.kutu(1.1, .16, 1, 0xd8d6ce, 0, 2.76, -.6); for (let k = 0; k < 4; k++) P.kutu(1.15, .03, .04, 0x9a9ea2, 0, 2.77, -2.3 + k * 1.1 + (k > 1 ? .5 : 0)); }
     else { B.kutu(1.2, .2, 1.7, KREM, 0, 2.76 + h, -.7); P.kutu(.9, .02, 1.2, 0x2a2d30, 0, 2.87 + h, -.7); }
     if (tip === 2) { B.kutu(1.7, .06, .5, KREM, 0, 2.74 + h, -3.05, 0, -.12); P.kutu(1.2, .04, .03, 0xd01a10, 0, 2.7 + h, -3.29, 0, 0, 0, .8); for (let k = -2; k <= 2; k++) P.kutu(.09, .05, .04, 0xffb040, k * .3, 2.68 + h, ox - .28, 0, 0, 0, 1.2); }
@@ -35,7 +40,8 @@
     const tab = tabela && lev(tabela, 1.35, .22, 0, oy - .11, ox + .11, 0, 1.1, on); lev(D.yazi(yazi, tip === 2 ? '#14171b' : '#' + new T.Color(alt).getHexString(), '#f6e3b0', 640, 72), 1.5, .16, 0, 1.33, -3.062, PI);
     const pl = R.plaka(plaka); lev(pl, .56, .125, 0, .72, -3.12, PI); lev(pl, .56, .125, 0, .55, 3.15, 0);
     const stop = new T.MeshStandardMaterial({ color: 0x5a0a08, roughness: .25, emissive: 0xff1a0a, emissiveIntensity: 0 });
-    for (const s of [-1, 1]) { const m = new T.Mesh(new T.BoxGeometry(.12, .26, .03), stop); m.position.set(s * .92, .97, -3.075); g.add(m); }
+    for (const s of [-1, 1]) { const m = new T.Mesh(new T.BoxGeometry(.12, .26, .03), stop); m.position.set(s * .935, 1.01, -3.077); g.add(m); }
+    { const c = new T.Mesh(new T.PlaneGeometry(1.42, .7), R.icMat); c.position.set(0, 1.94, -3.0585); c.rotation.y = PI; g.add(c); }        // arka camdan içerisi
     // sürgülü kapı ve boşluğu
     const bosluk = new T.Mesh(new T.PlaneGeometry(1.06, 1.86), new T.MeshStandardMaterial({ color: 0x14110d, roughness: 1, emissive: 0xffc67a, emissiveIntensity: 0 })); bosluk.position.set(-W / 2 - .001, 1.42, .3); bosluk.rotation.y = -PI / 2; g.add(bosluk);
     const kapi = new T.Group(); kapi.position.set(-W / 2 - .012, 0, .3); g.add(kapi);
@@ -46,7 +52,7 @@
   const tabela = D.hatlar.map(h => D.yazi(h.ad.toLocaleUpperCase('tr'), '#120d04', '#ffb52e', 512, 88)), SINIF = Object.keys(A.araclar);
   let M;                              // oyuncunun minibüsü: sınıfı ve süsleri kayıttan
   const secim = (k, ek) => ({ ...Object.fromEntries(Object.entries(A.sus).map(([a, s]) => [a, s.sec[k.sus[a]][1]])), tip: SINIF.indexOf(k.arac.tip), ...ek });
-  const at = m => m.g.traverse(o => { if (o.geometry) { o.geometry.dispose(); if (!o.material.vertexColors && o.material !== R.cam) o.material.dispose(); } });
+  const at = m => m.g.traverse(o => { if (o.geometry) { o.geometry.dispose(); if (!o.material.vertexColors && o.material !== R.cam && o.material !== R.icMat) o.material.dispose(); } });
   const neon = new T.Mesh(new T.PlaneGeometry(5.4, 9.5), new T.MeshBasicMaterial({ map: D.haleDoku, transparent: true, depthWrite: false, blending: T.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -5 })); neon.rotation.x = -PI / 2; neon.position.y = .05; g.add(neon);
   const modelKur = () => { if (M) { g.remove(M.g); at(M); } const s = secim(G.kayit, { tabela: tabela[D.hatlar.indexOf(D.hat)] || tabela[0] }); M = R.minibus(s); g.add(M.g); neon.visible = !!s.neon; neon.material.color.set(s.neon || 0); };
   const hale = new T.Mesh(R.isik(3.1, .77, 5).bitir(new T.Scene(), R.isikMat).geometry, R.isikMat); hale.renderOrder = 2; hale.layers.enable(1); g.add(hale);
@@ -86,6 +92,10 @@
     }
   }
   function daire(cx, cz, r) {        // minibüsün ön ve arka dairesini engellerden it
+    for (const y of D.yaylar) {      // köşe virajlarındaki kavisli refüj
+      const X = cx - y.x, Z = cz - y.z; if (X * y.dx < 0 || Z * y.dz < 0) continue; const u = Math.hypot(X, Z), R0 = A.izgara.kose, f = u - R0, g = A.izgara.medyan + r - Math.abs(f); if (g <= 0 || u < 1) continue;
+      const s = Math.sign(f) || 1, nx = X / u * s, nz = Z / u * s; ittir(nx * g, nz * g); cx += nx * g; cz += nz * g; carp(nx, nz);
+    }
     for (const e of engeller) {
       const qx = G.sinir(cx, e.x0, e.x1), qz = G.sinir(cz, e.z0, e.z1); let dx = cx - qx, dz = cz - qz, u = Math.hypot(dx, dz);
       if (u >= r) continue;
@@ -100,8 +110,8 @@
     const eks = Math.abs(f.x) > Math.abs(f.z) ? 0 : 1, y = Math.sign(eks ? f.z : f.x);
     for (const l of G.dunya.isiklar) {
       const boy = (eks ? bus.l.z - l.z : bus.l.x - l.x) * y, yan = Math.abs(eks ? bus.l.x - l.x : bus.l.z - l.z);
-      if (yan > 6.5 || boy < -20 || boy > 0) continue;
-      if (boy < -9) { sonIsik = l; return; }                      // yaklaşıyor
+      if (yan > 10.4 || boy < -28 || boy > 0) continue;
+      if (boy < -15.5) { sonIsik = l; return; }                      // yaklaşıyor
       if (sonIsik === l) {                                        // çizgiyi geçti
         sonIsik = null;
         if (l.renk[eks] === 'kirmizi' && bus.hiz > 1) { G.durum.ceza += A.cezaKirmizi; G.ses.kotu(); G.yay('soz', { m: `Kırmızıda geçtin: ceza −${A.cezaKirmizi} ₺`, t: 'kotu' }); G.yay('ceza'); }
@@ -115,7 +125,7 @@
     kur: () => bus.yerles(), gunBasi: () => bus.yerles(),
     guncelle(dt) {
       const i = bus.girdi, sv = G.kayit.seviye.motor, oyun = G.durum.mod === 'oyun';
-      const azami = bus.engelli ? 6 : A.azamiHiz + sv * 1.3 + G.tip().hiz, ivme = A.ivme + sv * .9;
+      const azami = bus.engelli || G.kayit.enerji <= 0 ? 6.5 : A.azamiHiz + sv * 1.3 + G.tip().hiz, ivme = A.ivme + sv * .9;
       if (oyun) {
         if (bus.engelli === 2) bus.hiz -= Math.sign(bus.hiz) * Math.min(Math.abs(bus.hiz), 4 * dt);
         else if (i.gaz && bus.kapi) { bus.kapi = false; G.ses.kapi(false); G.yay('kapi', false); }
@@ -139,7 +149,7 @@
       }
       g.rotation.y = bus.yon; g.rotation.z = -bus.dir * bus.hiz * .008;
       aci += bus.hiz * dt / .42; M.teker.forEach((t, k) => { t.children[0].rotation.x = aci; if (k < 2) t.rotation.y = bus.dir; });
-      const kp = M.kapi.position; kp.z += ((bus.kapi ? -.82 : .3) - kp.z) * Math.min(1, dt * 8); kp.x = -W / 2 - .012 - Math.min(.07, (.3 - kp.z) * .5); M.bosluk.material.emissiveIntensity = .12 + D.gece * .7; neon.material.opacity = .25 + D.gece * .75;
+      const kp = M.kapi.position; kp.z += ((bus.kapi ? -.82 : .3) - kp.z) * Math.min(1, dt * 8); kp.x = -W / 2 - .012 - Math.min(.07, (.3 - kp.z) * .5); M.bosluk.material.emissiveIntensity = .12 + D.gece * .7; R.icMat.emissiveIntensity = .15 + D.gece * 1.4; neon.material.opacity = .25 + D.gece * .75;
       M.stop.emissiveIntensity = i.fren && oyun ? 5 : D.gece * 1.1; lamba.intensity = Math.max(D.gece, D.yagmur * .5) * 5; isikKoy(bus.sahneIsik);
       kameraGuncelle(dt);
     }
@@ -163,7 +173,7 @@
       kamera.lookAt(b.x + f.x * 20, 1.2, b.z + f.z * 20); return;
     }
     const u = 8.6 + Math.abs(bus.hiz) * .05;
-    hedef.set(b.x - f.x * u, 3.75, b.z - f.z * u); { const q = D.L(hedef.x, hedef.z), w = D.W(G.sinir(q.x, -10.5, D.SON + 10.5), G.sinir(q.z, -10.5, D.SON + 13)); hedef.x = w.x; hedef.z = w.z; }
+    hedef.set(b.x - f.x * u, 3.75, b.z - f.z * u); { const q = D.L(hedef.x, hedef.z), w = D.W(G.sinir(q.x, -16, D.SX + 16), G.sinir(q.z, -16, D.SZ + 26)); hedef.x = w.x; hedef.z = w.z; }
     if (ilk) { kamera.position.copy(hedef); ilk = false; } else kamera.position.lerp(hedef, 1 - Math.exp(-dt * 5));
     kamera.lookAt(b.x + f.x * 6, 1.75, b.z + f.z * 6);
     const fov = (kamera.aspect < 1 ? 72 : 54) + Math.abs(bus.hiz) * .7; if (Math.abs(fov - kamera.fov) > .05) { kamera.fov = fov; kamera.updateProjectionMatrix(); }

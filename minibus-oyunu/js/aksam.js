@@ -35,7 +35,7 @@
   K.gir = (isinla = false) => {
     const d = G.durum; if (d.mod === 'aksam') return; hesap(); d.mod = 'aksam'; G.rota.hedefle(null); G.yolcu.bosalt(); sahneAc(true);
     if (isinla) { const p = nokta(226, .17, 360); bus.poz.copy(p); bus.yon = -Math.PI / 2 + aciEk; }
-    const l = bus.l; yon = isinla || l.x > 200 ? -1 : 1; bas = { p: bus.poz.clone(), y: bus.yon }; bus.hiz = 3; bus.dir = 0; bus.kapi = false; bus.engelli = 0; for (const q in bus.girdi) bus.girdi[q] = 0;
+    const l = bus.l; yon = -1; bas = { p: bus.poz.clone(), y: bus.yon }; bus.hiz = 3; bus.dir = 0; bus.kapi = false; bus.engelli = 0; for (const q in bus.girdi) bus.girdi[q] = 0;
     t = 0; evre = 'gir'; sekme = 'hesap'; sira = acilis(rapor); if (rapor.borc?.soz) sira.splice(1, 0, rapor.borc.soz); bekle = 4.4; torba = []; istek = null; gt = 9; bardak.visible = false; kes = true; yikik.length = 0;
     bus.ozelKamera = kameraci; G.yay('aksam', rapor);
   };
@@ -90,7 +90,7 @@
       const c = kamera.position, uzak = (g, m) => Math.hypot(g.position.x - c.x, g.position.z - c.z) < m; for (const g of K.park) g.visible = uzak(g, 95); for (const g of K.sabah) g.visible = uzak(g, 70); for (const a in galeri) galeri[a].g.visible = uzak(galeri[a].g, 80);
       if (G.durum.mod === 'oyun') {
         if (sabahSoz > 0 && (sabahSoz -= dt) <= 0) G.soyle(['dede.sabah', 'mustafa.sabah', 'cem.sabah'][(G.kayit.gun - 1) % 3], { t: 'iyi' });
-        const l = bus.l; if (G.durum.asama === 'yikama' && l.x > 171 && l.x < 229 && l.z > 348 && l.z < 368.5) K.gir(); return;
+        const l = bus.l; if (G.durum.asama === 'yikama' && l.x > 171 + M.kx && l.x < 229 + M.kx && l.z > 348 + M.kz && l.z < 368.5 + M.kz) K.gir(); return;
       }
       if (G.durum.mod !== 'aksam') return; t += dt;
       const park = nokta(200, .17, 360), hy = yon * Math.PI / 2 + aciEk;

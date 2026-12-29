@@ -2,13 +2,13 @@
    eklemek için çoğu zaman yalnızca bu dosyayı değiştirmek yeter. Yolcu sözleri: replikler.js */
 window.G = window.G || {};
 G.ayar = {
-  gunSuresi: 360,            // 07:00-21:00 arası kaç saniye sürer
+  gunSuresi: 420,            // 07:00-21:00 arası kaç saniye sürer
   sonSefer: 19.5,            // bu saatten sonra yolcu alınmaz, içeridekiler indirilince mesai biter
   saatBas: 7, saatSon: 21,
   ucret: 25,                 // kişi başı
   baslangicPara: 500,
   kapasite: 14,
-  depoMetre: 6000,           // dolu depoyla gidilen yol (m, yaklaşık iki gün)
+  depoMetre: 7200,           // dolu depoyla gidilen yol (m, yaklaşık iki gün)
   depoFiyat: 720,            // boş depoyu doldurma
   kmOlcek: 100,              // oyunda sürülen her metre göstergede kaç metre yazar
   yikamaUcret: 40,
@@ -18,26 +18,29 @@ G.ayar = {
   binisSuresi: 0.8,          // bir yolcunun binip ücretini ödemesi (sn)
   inmeSuresi: 0.6,           // bir yolcunun inmesi (sn)
   istekSuresi: 25,           // "müsait bir yerde" için tanınan süre (sn)
-  azamiHiz: 15, ivme: 5, fren: 12,
-  trafik: 30,                // yoldaki araba sayısı
+  azamiHiz: 18, ivme: 5.4, fren: 13,
+  trafik: 34,                // oyuncunun çevresindeki araba sayısı
+  rakip: { ayniYon: 2, karsi: 3 },   // bizim hatta yarışan ve karşıdan gelen minibüsler
 
-  // Harita: 6x6 kavşak. Yollar düz tanımlanır, "kivrim" onları metre metre büker.
-  izgara: { n: 6, ara: 80, yol: 6 }, kivrim: { boy: 310, en: 14 },
+  // Harita: 6x4 kavşak, çift şeritli refüjlü bulvarlar. "kivrim" yollara çok hafif bir eğim verir.
+  // yol: yarı genişlik, serit: sol ve sağ şeridin eksene uzaklığı, kose: dış köşe virajının yarıçapı
+  izgara: { nx: 6, nz: 4, ara: 192, yol: 10, serit: [3.5, 7.2], medyan: 1.3, kose: 46 }, kivrim: { boy: 1150, en: 11 },
   // Hatlar gün gün sırayla değişir. yol: gidilen kavşaklar [i, j], sonu başına bağlanır.
   hatlar: [
-    { ad: 'Meydan – Sahil', yol: [[0,0],[1,0],[2,0],[2,1],[3,1],[4,1],[5,1],[5,2],[4,2],[4,3],[4,4],[5,4],[5,5],[4,5],[3,5],[2,5],[2,4],[1,4],[1,3],[0,3],[0,2],[0,1]] },
-    { ad: 'Stadyum – Plaj', yol: [[2,2],[3,2],[3,1],[3,0],[4,0],[5,0],[5,1],[5,2],[5,3],[4,3],[3,3],[3,4],[3,5],[2,5],[1,5],[0,5],[0,4],[1,4],[1,3],[1,2]] }
+    { ad: 'Sahil Yolu', yol: [[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[5,1],[5,2],[5,3],[4,3],[3,3],[2,3],[1,3],[0,3],[0,2],[0,1]] },
+    { ad: 'Çarşı – Üniversite', yol: [[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[5,1],[5,2],[4,2],[3,2],[2,2],[1,2],[0,2],[0,1]] },
+    { ad: 'Hastane – Plaj', yol: [[0,1],[1,1],[2,1],[3,1],[4,1],[5,1],[5,2],[5,3],[4,3],[3,3],[2,3],[1,3],[0,3],[0,2]] }
   ],
   // Durak a'dan b'ye giden yolun sağındadır; o yoldan geçen her hat orada durur.
   duraklar: [
-    { ad: 'Meydan', a: [0,0], b: [1,0] }, { ad: 'Belediye', a: [2,0], b: [2,1] }, { ad: 'Çarşı', a: [3,1], b: [4,1] },
-    { ad: 'Hastane', a: [5,1], b: [5,2] }, { ad: 'Sanayi', a: [4,3], b: [4,4] }, { ad: 'Sahil', a: [5,5], b: [4,5] },
-    { ad: 'Okul', a: [2,4], b: [1,4] }, { ad: 'Pazar yeri', a: [1,3], b: [0,3] }, { ad: 'Cami önü', a: [0,2], b: [0,1] },
-    { ad: 'Stadyum', a: [2,2], b: [3,2] }, { ad: 'Üniversite', a: [3,1], b: [3,0] }, { ad: 'Terminal', a: [4,0], b: [5,0] },
-    { ad: 'Adliye', a: [5,3], b: [4,3] }, { ad: 'Kütüphane', a: [3,3], b: [3,4] }, { ad: 'İskele', a: [3,5], b: [2,5] },
-    { ad: 'Plaj', a: [1,5], b: [0,5] }, { ad: 'Kültür merkezi', a: [1,3], b: [1,2] }
+    { ad: 'Meydan', a: [0,0], b: [1,0] }, { ad: 'Üniversite', a: [2,0], b: [3,0] }, { ad: 'Tepebaşı', a: [4,0], b: [5,0] },
+    { ad: 'Sanayi', a: [5,0], b: [5,1] }, { ad: 'Terminal', a: [5,2], b: [5,3] }, { ad: 'İskele', a: [5,3], b: [4,3] },
+    { ad: 'Sahil', a: [3,3], b: [2,3] }, { ad: 'Plaj', a: [1,3], b: [0,3] }, { ad: 'Stadyum', a: [0,3], b: [0,2] },
+    { ad: 'Pazar yeri', a: [0,2], b: [0,1] }, { ad: 'Okul', a: [0,1], b: [0,0] }, { ad: 'Adliye', a: [5,2], b: [4,2] },
+    { ad: 'Çarşı', a: [3,2], b: [2,2] }, { ad: 'Belediye', a: [2,2], b: [1,2] }, { ad: 'Cami önü', a: [1,2], b: [0,2] },
+    { ad: 'Kültür merkezi', a: [1,1], b: [2,1] }, { ad: 'Hastane', a: [3,1], b: [4,1] }, { ad: 'Alışveriş merkezi', a: [4,1], b: [5,1] }
   ],
-  isikli: [[1,0],[2,1],[4,1],[5,2],[4,3],[4,5],[2,5],[1,4],[0,2],[3,1],[3,3],[1,2],[3,4]],
+  isikli: [[1,1],[3,1],[2,2],[4,2],[5,2],[2,0],[3,3],[0,2],[1,3]],
   dukkanlar: ['BAKKAL','KASAP','BERBER','ÇAY OCAĞI','KURUYEMİŞ','FIRIN','TERZİ','ECZANE','TUHAFİYE','LOKANTA','NALBUR','EMLAK'],
 
   /* Araç sınıfları. ariza: günlük arıza eğilimi (bakımsızlıkla artar), takas: satınca ele geçen. */
@@ -55,6 +58,17 @@ G.ayar = {
     { ad: 'Akü bitti', soz: 'usta.aku', tutar: 200 },
     { ad: 'Kayış koptu', soz: 'usta.kayis', tutar: 280, duman: true }
   ],
+  /* Şoför: enerji 0-100. harcama: saniyede. geceEnerji: uyumadan çalışmaya devam etmenin bedeli */
+  sofor: {
+    harcama: .27, geceEnerji: 35,
+    yemek: [{ ad: 'Simit, çay', fiyat: 35, enerji: 18, sure: 2 }, { ad: 'Tost, ayran', fiyat: 80, enerji: 38, sure: 3 }, { ad: 'Döner', fiyat: 150, enerji: 65, sure: 4 }, { ad: 'Biraz kestir', fiyat: 0, enerji: 20, sure: 24 }],
+    beceri: {
+      dayan: { ad: 'Dayanıklılık', aciklama: 'Enerjin daha yavaş biter', fiyat: [200, 450, 900, 1600, 2800] },
+      dil: { ad: 'Tatlı dil', aciklama: 'İnen yolcu bazen bahşiş bırakır', fiyat: [200, 450, 900, 1600, 2800] },
+      usta: { ad: 'Araçtan anlama', aciklama: 'Yakıt ve tamir masrafı azalır', fiyat: [250, 550, 1100, 1900, 3200] },
+      cevre: { ad: 'Esnaf çevresi', aciklama: 'Durakta yolcu artar, yemek ucuzlar', fiyat: [250, 550, 1100, 1900, 3200] }
+    }
+  },
   icecekler: [{ ad: 'Çay', soz: 'garson.cay', fiyat: 0, renk: 0x8a2a08 }, { ad: 'Kahve', soz: 'garson.kahve', fiyat: 20, renk: 0x2a1408 }, { ad: 'Ayran', soz: 'garson.ayran', fiyat: 15, renk: 0xf2f0ea }],
   sus: {
     alt: { ad: 'Boya', fiyat: 450, sec: [['Petrol mavisi', 0x0d5f78], ['Kırmızı', 0x9c1c16], ['Zeytin', 0x4a5a2a], ['Gece mavisi', 0x14264d], ['Turuncu', 0xc2560f], ['Mor', 0x46235e]] },
