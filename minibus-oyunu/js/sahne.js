@@ -163,7 +163,7 @@
     ana = new T.WebGLRenderTarget(c.x, c.y, { ...oz, samples: 4 }); k1 = new T.WebGLRenderTarget(c.x >> 2, c.y >> 2, { ...oz, depthBuffer: false }); k2 = k1.clone(); yan = new T.WebGLRenderTarget(c.x * .4 | 0, c.y * .4 | 0, oz);
   };
 
-  /* --- kalite: cihaz zorlanırsa kendiliğinden düşer --- */
+  /* --- kalite: cihazın hızına göre kendiliğinden düşer veya çıkar --- */
   D.kalite = {
     SEVIYE: [{ ad: 'Düşük', oran: 1, golge: 0, efekt: false, uzak: 140, agac: 45 }, { ad: 'Orta', oran: 1.25, golge: 1024, efekt: true, uzak: 200, agac: 70 }, { ad: 'Yüksek', oran: 1.75, golge: 2048, efekt: true, uzak: 290, agac: 105 }],
     seviye: G.dokunmatik ? 1 : 2, oto: true, sure: 0, kare: 0,
@@ -175,7 +175,12 @@
     olc(dt) {
       if (!this.oto || G.durum.mod !== 'oyun' || dt > .5) { this.sure = this.kare = 0; return; }
       this.sure += dt; this.kare++;
-      if (this.sure > 4) { if (this.kare / this.sure < 36 && this.seviye > 0) this.uygula(this.seviye - 1); this.sure = this.kare = 0; }
+      if (this.sure > 4) {
+        const hz = this.kare / this.sure; this.rahat = hz > 56 ? (this.rahat || 0) + 1 : 0;
+        if (hz < (this.cikti ? 48 : 36) && this.seviye > 0) { this.dustu = true; this.cikti = false; this.uygula(this.seviye - 1); }
+        else if (this.rahat > 3 && this.seviye < 2 && !this.dustu) { this.rahat = 0; this.cikti = true; this.uygula(this.seviye + 1); }      // cihaz rahatsa bir üst düzey denenir, düşerse geri iner
+        this.sure = this.kare = 0;
+      }
     }
   };
 }

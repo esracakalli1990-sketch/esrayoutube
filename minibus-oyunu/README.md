@@ -11,11 +11,13 @@ Tarayıcıda çalışan 3D minibüs oyunu. Derleme adımı yok.
 | `js/ayarlar.js` | Fiyatlar, duraklar, günlük hatlar, geliştirmeler, son sefer saati |
 | `js/cekirdek.js` | Ortak durum, olaylar, kayıt (localStorage) |
 | `js/sahne.js` | Çizici, malzemeler, ıslak zemin yansıması, sinema efektleri, kalite düzeyi |
+| `js/harita.js` | Yol ağı kuralları: ızgara, şeritler, refüj, köşe virajları |
+| `js/sofor.js` | Şoför enerjisi, yemek, uyku, tecrübe ve beceriler |
 | `js/cevre.js` | Gökyüzü, güneş, deniz, yağmur, gece-gündüz |
 | `js/dunya.js` | Yollar, apartmanlar, dükkânlar, ağaçlar, duraklar, trafik ışıkları |
 | `js/araclar.js` | Araba ve insan modelleri |
 | `js/minibus.js` | Minibüs modeli, sürüş, çarpışma, kamera |
-| `js/trafik.js` | Diğer arabalar |
+| `js/trafik.js` | Diğer arabalar, şerit değiştirme, aynı hattaki rakip minibüsler |
 | `js/yolcu.js` | Biniş (ücret otomatik), iniş |
 | `js/rota.js` | Yol bulma ve mavi oklar (otopark çıkışı, benzinlik, yıkama) |
 | `js/bakim.js` | Km, yakıt, benzinlik, arıza ve yol yardımı |

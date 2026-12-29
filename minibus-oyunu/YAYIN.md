@@ -19,4 +19,4 @@ Oyun internetsiz çalışır; bütün dosyalar klasörün içindedir. Android pa
 
 ## Kullanılan dış parçalar
 
-Three.js (MIT), Baloo 2 yazı tipi (SIL OFL 1.1, `yazi/OFL.txt`). Modeller ve dokular oyunun kendi koduyla üretilir. Radyo şarkıları (`ses/r-*.mp3`) kodla bestelendi, dış kaynak içermez. `ses/` içindeki konuşma ve efektler ElevenLabs hesabıyla üretildi: mağazaya çıkmadan önce üretim anındaki planın ticari kullanım hakkını kapsadığını kontrol edin.
+Three.js (MIT), Baloo 2 yazı tipi (SIL OFL 1.1, `yazi/OFL.txt`). Yaprak ve kabuk dokuları (`doku/agac.webp`, `doku/cim.webp`) ez-tree paketinden (MIT) alınıp birleştirildi; palmiye ve toprak bölümü kendi üretimimiz. Kabuk ve zemin dokularının ilk kaynağı Poly Haven ile texturecan: mağazaya çıkmadan önce texturecan kullanım koşullarını bir kez kontrol edin. Diğer modeller ve dokular oyunun kendi koduyla üretilir. Radyo şarkıları (`ses/r-*.mp3`) kodla bestelendi, dış kaynak içermez. `ses/` içindeki konuşma ve efektler ElevenLabs hesabıyla üretildi: mağazaya çıkmadan önce üretim anındaki planın ticari kullanım hakkını kapsadığını kontrol edin.
