@@ -1,7 +1,6 @@
 /* Trafik: ızgarada şeridini izleyen, ışıkta duran arabalar. */
 {
-  const { T, sahne, mat, kutu, SON, isikBul } = G.dunya, { n, ara } = G.ayar.izgara, YON = [[1, 0], [0, 1], [-1, 0], [0, -1]];
-  const renk = [0xe8452c, 0xf2f0ea, 0x2b6cb0, 0x3a3f45, 0xffc93c, 0x7d9b76, 0xb7bcc2].map(c => mat(c)), cam = mat(0x27414b), koyu = mat(0x22282c);
+  const { SON, isikBul } = G.dunya, { n, ara } = G.ayar.izgara, YON = [[1, 0], [0, 1], [-1, 0], [0, -1]];
   const arabalar = [];
   const icinde = (i, j) => i >= 0 && j >= 0 && i < n && j < n;
   const duz = (i, j, y) => { const [dx, dz] = YON[y], x = i * ara - dz * 3, z = j * ara + dx * 3; return { x0: x + dx * 9, z0: z + dz * 9, x1: x + dx * (ara - 9), z1: z + dz * (ara - 9), boy: ara - 18 }; };
@@ -22,14 +21,7 @@
     } else { const t = a.s / a.yol.boy; a.x = a.yol.x0 + (a.yol.x1 - a.yol.x0) * t; a.z = a.yol.z0 + (a.yol.z1 - a.yol.z0) * t; [a.fx, a.fz] = YON[a.y]; }
     a.g.position.set(a.x, 0, a.z); a.g.rotation.y = Math.atan2(a.fx, a.fz);
   }
-  function model() {
-    const g = new T.Group(), m = G.sec(renk); sahne.add(g);
-    kutu(1.8, .65, 4, m, 0, .7, 0, g).castShadow = true; kutu(1.55, .6, 2.1, cam, 0, 1.3, -.2, g).castShadow = true; kutu(1.58, .1, 1.9, m, 0, 1.62, -.2, g);
-    for (const x of [-.8, .8]) for (const z of [-1.25, 1.25]) kutu(.3, .6, .6, koyu, x, .32, z, g);
-    for (const x of [-.6, .6]) { kutu(.35, .18, .06, G.trafik.far, x, .8, 2, g); kutu(.35, .18, .06, G.trafik.stop, x, .8, -2, g); }
-    return g;
-  }
-  G.trafik = { arabalar, far: new T.MeshBasicMaterial({ color: 0xfff6d0 }), stop: new T.MeshBasicMaterial({ color: 0xb02318 }) };
+  G.trafik = { arabalar };
 
   function yerlestir() {
     arabalar.forEach(a => {
@@ -41,7 +33,7 @@
     });
   }
   G.sistem({
-    kur() { for (let k = 0; k < G.ayar.trafik; k++) arabalar.push({ g: model(), azami: G.rast(6.5, 9.5) }); yerlestir(); },
+    kur() { for (let k = 0; k < G.ayar.trafik; k++) arabalar.push({ g: G.dunya.arac.araba(), azami: G.rast(6.5, 9.5) }); yerlestir(); },
     gunBasi: yerlestir,
     guncelle(dt) {
       const bf = G.bus.ileri(), bp = G.bus.poz;

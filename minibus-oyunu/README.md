@@ -1,17 +1,20 @@
-# Müsait Bir Yerde (minibüs oyunu, ilk sürüm)
+# Müsait Bir Yerde (minibüs oyunu)
 
 Tarayıcıda çalışan 3D minibüs oyunu. Derleme adımı yok.
 
     cd minibus-oyunu && python3 -m http.server 8000   # sonra http://localhost:8000
 
-İnternet gerekir: Three.js 0.150.1 ve yazı tipi CDN'den gelir.
+İnternet gerekmez. Mağaza hazırlığı için `YAYIN.md`.
 
 | Dosya | Görevi |
 |---|---|
 | `js/ayarlar.js` | Fiyatlar, duraklar, hat, geliştirmeler, yolcu sözleri |
 | `js/cekirdek.js` | Ortak durum, olaylar, kayıt (localStorage) |
-| `js/dunya.js` | Yollar, binalar, duraklar, ışıklar, gece-gündüz |
-| `js/minibus.js` | Model, sürüş, çarpışma, kamera |
+| `js/sahne.js` | Çizici, malzemeler, ıslak zemin yansıması, sinema efektleri, kalite düzeyi |
+| `js/cevre.js` | Gökyüzü, güneş, deniz, yağmur, gece-gündüz |
+| `js/dunya.js` | Yollar, apartmanlar, dükkânlar, ağaçlar, duraklar, trafik ışıkları |
+| `js/araclar.js` | Araba ve insan modelleri |
+| `js/minibus.js` | Minibüs modeli, sürüş, çarpışma, kamera |
 | `js/trafik.js` | Diğer arabalar |
 | `js/yolcu.js` | Biniş (ücret otomatik), iniş |
 | `js/arayuz.js` | Göstergeler, direksiyon ve klavye, menüler |
@@ -28,4 +31,4 @@ Telefonda oyun hep yan durur: destekleyen tarayıcıda tam ekran ve yön kilidi,
 
 ## Sıradaki fikirler
 
-Rakip minibüs, yayalar, yakıt istasyonu, hava durumu, yeni hatlar, araç rengi ve süsleri, öğrenci ve 65 yaş tarifesi, çevirme, görevler.
+Rakip minibüs, yayalar, yakıt istasyonu, yeni hatlar, araç rengi ve süsleri, öğrenci ve 65 yaş tarifesi, çevirme, görevler.

@@ -3,10 +3,11 @@
 <head>
 <meta charset="utf-8">
 <title>Müsait Bir Yerde</title>
-<meta name="claude:search" content="Tarayıcıda oynanan 3D minibüs (dolmuş) simülasyon oyunu. Oyuncu küçük bir mahallede hat boyunca sürer, duraktan yolcu alır, ücretler otomatik toplanır, inmek isteyeni indirir, gün sonunda minibüsünü geliştirir. Renkli low-poly görünüm; klavye, telefonda yan ekranda dokunmatik direksiyon ve pedallar. Minibus driving simulator game.">
+<meta name="claude:search" content="Tarayıcıda oynanan 3D minibüs (dolmuş) simülasyon oyunu. Oyuncu küçük bir mahallede hat boyunca sürer, duraktan yolcu alır, ücretler otomatik toplanır, inmek isteyeni indirir, gün sonunda minibüsünü geliştirir. Gerçekçi ışık, ıslak asfalt ve akşam yağmuru; klavye, telefonda yan ekranda dokunmatik direksiyon ve pedallar. Minibus driving simulator game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
 <link rel="stylesheet" href="style.css">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="simge/simge-192.png">
 </head>
 <body>
 <div id="oyun">
@@ -26,6 +27,7 @@
     <div class="dugmeler">
       <button id="bDur" aria-label="Duraklat">Dur</button>
       <button id="bKamera" aria-label="Kamerayı değiştir">Kamera</button>
+      <button id="bKalite" aria-label="Grafik kalitesi">Grafik</button>
       <button id="bTam" aria-label="Tam ekran">Tam ekran</button>
       <button id="bSes" aria-label="Sesi aç veya kapat">Ses</button>
     </div>
@@ -54,11 +56,14 @@
 </div></div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/three@0.150.1/build/three.min.js"></script>
+<script src="kutuphane/three.min.js"></script>
 <script src="js/ayarlar.js"></script>
 <script src="js/cekirdek.js"></script>
 <script src="js/ses.js"></script>
+<script src="js/sahne.js"></script>
+<script src="js/cevre.js"></script>
 <script src="js/dunya.js"></script>
+<script src="js/araclar.js"></script>
 <script src="js/minibus.js"></script>
 <script src="js/trafik.js"></script>
 <script src="js/yolcu.js"></script>

@@ -1,8 +1,14 @@
-:root{--koyu:#0d3b45;--krem:#fff3d9;--sari:#ffc93c;--kirmizi:#e8452c;--mavi:#1593a5}
+@font-face{font-family:"Baloo 2";font-weight:500;font-display:swap;src:url(yazi/baloo-2-latin-ext-500-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+1E00-1E9F,U+20A0-20C0}
+@font-face{font-family:"Baloo 2";font-weight:500;font-display:swap;src:url(yazi/baloo-2-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+2212}
+@font-face{font-family:"Baloo 2";font-weight:700;font-display:swap;src:url(yazi/baloo-2-latin-ext-700-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+1E00-1E9F,U+20A0-20C0}
+@font-face{font-family:"Baloo 2";font-weight:700;font-display:swap;src:url(yazi/baloo-2-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+2212}
+@font-face{font-family:"Baloo 2";font-weight:800;font-display:swap;src:url(yazi/baloo-2-latin-ext-800-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+1E00-1E9F,U+20A0-20C0}
+@font-face{font-family:"Baloo 2";font-weight:800;font-display:swap;src:url(yazi/baloo-2-latin-800-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+2212}
+:root{--koyu:#11161a;--krem:#f4f5f3;--sari:#ffb52e;--kirmizi:#e23a24;--mavi:#1593a5;--cam:#0b0f12b8}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{height:100%}
-body{margin:0;overflow:hidden;background:#8fd0dd;color:var(--krem);color-scheme:light;font:500 16px/1.35 "Baloo 2",system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+body{margin:0;overflow:hidden;background:#0c1115;color:var(--krem);color-scheme:light;font:500 16px/1.35 "Baloo 2",system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
 #oyun{position:fixed;top:0;left:0;width:100%;height:100%;overflow:hidden;transform-origin:0 0}
 #sahne{position:fixed;inset:0;width:100%;height:100%;display:block}
 button{font:700 16px/1 "Baloo 2",system-ui,sans-serif;min-height:44px;border:0;border-radius:10px;padding:0 14px;color:var(--koyu);background:var(--krem);cursor:pointer;touch-action:manipulation}
@@ -11,21 +17,21 @@ button:focus-visible{outline:3px solid var(--kirmizi);outline-offset:2px}
 button:disabled{opacity:.5;cursor:default}
 #hud{position:fixed;inset:0;pointer-events:none}
 #hud button{pointer-events:auto}
-#durum{position:absolute;top:12px;left:12px;width:186px;padding:10px 14px 14px;border-radius:14px;background:var(--koyu)}
+#durum{position:absolute;top:12px;left:12px;width:186px;padding:10px 14px 14px;border-radius:14px;background:var(--cam)}
 .buyuk{display:flex;justify-content:space-between;align-items:baseline;font:800 32px/1 "Baloo 2",sans-serif;font-variant-numeric:tabular-nums}
 .buyuk small{font-size:15px}
 .satir{display:flex;justify-content:space-between;font-size:15px}
 #memnun{height:8px;border-radius:4px;background:#ffffff30;overflow:hidden}
 #memnun i{display:block;height:100%;background:var(--sari)}
 #sag{position:absolute;top:12px;right:12px;width:170px}
-#harita{display:block;width:170px;height:170px;border-radius:14px;background:var(--koyu)}
+#harita{display:block;width:170px;height:170px;border-radius:14px;background:var(--cam)}
 .dugmeler{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
-.dugmeler button{white-space:nowrap;padding:0 6px;font-size:14px}
+.dugmeler button{background:var(--cam);color:var(--krem);white-space:nowrap;padding:0 6px;font-size:14px}
 #sesler{position:absolute;left:12px;top:190px;width:min(300px,60vw);display:flex;flex-direction:column;align-items:flex-start;gap:6px}
 #sesler p{margin:0;padding:6px 12px;border-radius:12px 12px 12px 2px;background:var(--krem);color:var(--koyu);font-weight:700;line-height:1.2}
 #sesler .kotu{background:var(--kirmizi);color:#fff}
 #sesler .iyi{background:var(--sari)}
-#alt{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;align-items:baseline;gap:6px;padding:4px 18px;border-radius:14px;background:var(--koyu);white-space:nowrap}
+#alt{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;align-items:baseline;gap:6px;padding:4px 18px;border-radius:14px;background:var(--cam);white-space:nowrap}
 #hiz{font-size:34px;font-weight:800;line-height:1.2;min-width:1.2em;text-align:right;font-variant-numeric:tabular-nums}
 #siradaki{margin-left:12px;font-weight:700}
 #ipucu{position:absolute;left:50%;bottom:82px;transform:translateX(-50%);padding:8px 18px;border-radius:12px;background:var(--sari);color:var(--koyu);font-weight:800;font-size:18px;text-align:center}
@@ -34,7 +40,7 @@ button:disabled{opacity:.5;cursor:default}
 #kazanc b{position:absolute;white-space:nowrap;font-size:24px;font-weight:800;color:var(--koyu);background:var(--sari);border-radius:10px;padding:0 10px;animation:uc 1.1s ease-out forwards}
 @keyframes uc{0%{transform:translateY(16px)}70%{opacity:1}100%{transform:translateY(-22px);opacity:0}}
 @media(prefers-reduced-motion:reduce){#kazanc b{animation:none}}
-#perde{position:fixed;inset:0;overflow:auto;display:flex;padding:20px;touch-action:pan-y;background:linear-gradient(90deg,#0d3b45 0,#0d3b45e6 34%,#0d3b4500 75%)}
+#perde{position:fixed;inset:0;overflow:auto;display:flex;padding:20px;touch-action:pan-y;background:linear-gradient(90deg,#0c1115 0,#0c1115e6 34%,#0c111500 75%)}
 #pano{width:min(470px,100%);margin:auto 0 auto min(5vw,70px)}
 #pano h1{margin:0 0 10px;font-size:clamp(40px,8vw,64px);font-weight:800;line-height:.95;color:var(--sari)}
 #pano h2{margin:18px 0 6px;font-size:22px;line-height:1.1}
@@ -55,12 +61,12 @@ button:disabled{opacity:.5;cursor:default}
 /* dokunmatik: solda direksiyon, sağda pedallar */
 .dokunmatik #dokun{display:block}
 .dokunmatik #dokun *{touch-action:none}
-#direksiyon{position:absolute;left:22px;bottom:16px;width:168px;height:168px;border-radius:50%;background:#fff3d940;pointer-events:auto;touch-action:none}
+#direksiyon{position:absolute;left:22px;bottom:16px;width:168px;height:168px;border-radius:50%;background:#0b0f1255;pointer-events:auto;touch-action:none}
 #direksiyon svg{display:block;width:100%;height:100%;will-change:transform}
 #pedallar{position:absolute;right:18px;bottom:16px;display:grid;grid-template-columns:78px 78px;gap:10px;align-items:end}
-#pedallar button{height:52px;padding:0;background:#fff3d9e6}
+#pedallar button{height:52px;padding:0;background:var(--cam);color:var(--krem)}
 #pedallar [data-t]{height:104px;font-size:20px;border-radius:14px}
-#pedallar [data-t=gaz]{background:var(--sari)}#pedallar [data-t=fren]{background:var(--kirmizi);color:#fff}
+#pedallar [data-t]{background:repeating-linear-gradient(#2b3136e0 0 9px,#161a1de0 9px 14px);text-shadow:0 1px 3px #000}#pedallar [data-t=gaz]{border-bottom:5px solid var(--sari)}#pedallar [data-t=fren]{border-bottom:5px solid var(--kirmizi)}
 #pedallar [data-t]:active{transform:translateY(4px) scaleY(.96)}
 .dokunmatik #siradaki{font-size:15px}
 
@@ -68,12 +74,12 @@ button:disabled{opacity:.5;cursor:default}
 .alcak #durum{width:168px;padding:6px 12px 9px}.alcak .buyuk{font-size:25px}.alcak .satir{font-size:14px;line-height:1.25}
 .alcak #kazanc{left:188px;top:30px}
 .alcak #sag{width:auto;display:flex;flex-direction:row-reverse;gap:8px;align-items:flex-start}
-.alcak #harita{width:118px;height:118px}.alcak .dugmeler{display:flex;margin:0}.alcak .dugmeler button{font-size:13px;padding:0 9px}
+.alcak #harita{width:118px;height:118px}.alcak .dugmeler{display:flex;margin:0}.alcak .dugmeler button{background:var(--cam);color:var(--krem);font-size:13px;padding:0 9px}
 .alcak #sesler{top:12px;left:192px;width:210px}.alcak #sesler p{font-size:14px;padding:4px 10px}.alcak #sesler p:nth-child(n+3){display:none}
 .alcak #kazanc{top:124px;left:14px}
 .alcak #hiz{font-size:26px}.alcak #alt{bottom:10px;padding:2px 14px}.alcak #ipucu{bottom:58px;font-size:16px;padding:5px 14px}
 .alcak #perde{padding:12px 20px}.alcak #pano{width:min(400px,100%)}.alcak #pano h1{font-size:38px;margin-bottom:6px}
-.alcak #pano:has(.sonuc){width:min(780px,100%);margin:auto}.alcak #perde:has(.sonuc){background:#0d3b45e6}
+.alcak #pano:has(.sonuc){width:min(780px,100%);margin:auto}.alcak #perde:has(.sonuc){background:#0c1115e6}
 .alcak .sonuc{display:grid;grid-template-columns:1fr 1fr;gap:26px}.alcak .sonuc h2{margin-top:2px}.alcak .sonuc h1{font-size:32px}
 .alcak .dukkan{gap:4px;margin-bottom:8px}.alcak .dukkan small{font-size:13px;line-height:1.15}.alcak .sonuc .ana{min-height:46px;width:100%}
-.dar #perde{background:#0d3b45d9}
+.dar #perde{background:#0c1115d9}

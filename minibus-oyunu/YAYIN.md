@@ -1,0 +1,22 @@
+# Google Play'e giden yol
+
+Oyun internetsiz çalışır; bütün dosyalar klasörün içindedir. Android paketi Capacitor ile yapılır.
+
+1. `capacitor.config.json` içindeki `appId` değerini kendi adresinizle değiştirin. Yayından sonra değiştirilemez.
+2. Android Studio kurulu bilgisayarda: `npm install`, `npm run android:ekle`, `npx cap open android`.
+3. `AndroidManifest.xml` içinde ana etkinliğe `android:screenOrientation="sensorLandscape"` ekleyin.
+4. Oyun değiştikçe: `npm run android:guncelle`.
+5. İmzalı `.aab` üretip Play Console'a yükleyin.
+
+## Yayından önce yapılacaklar
+
+- [ ] En az üç gerçek telefonda deneme (biri zayıf bir model)
+- [ ] Android geri tuşu: duraklat menüsünü açsın
+- [ ] Kaydın telefonda kalıcı depoya taşınması
+- [ ] Uygulama simgesinin son hali, mağaza ekran görüntüleri, tanıtım görseli
+- [ ] Gizlilik politikası sayfası, içerik derecelendirme anketi
+- [ ] Play Console geliştirici hesabı ve kapalı test
+
+## Kullanılan dış parçalar
+
+Three.js (MIT), Baloo 2 yazı tipi (SIL OFL 1.1, `yazi/OFL.txt`). Modeller, dokular ve sesler oyunun kendi koduyla üretilir.

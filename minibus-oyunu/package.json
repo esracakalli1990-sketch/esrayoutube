@@ -1,0 +1,13 @@
+{
+  "name": "musait-bir-yerde",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "hazirla": "node hazirla.js",
+    "android:ekle": "npm run hazirla && cap add android",
+    "android:guncelle": "npm run hazirla && cap sync android"
+  },
+  "dependencies": { "@capacitor/android": "^7.0.0", "@capacitor/core": "^7.0.0" },
+  "devDependencies": { "@capacitor/cli": "^7.0.0" }
+}

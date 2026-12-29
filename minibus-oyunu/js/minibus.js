@@ -1,31 +1,48 @@
 /* Minibüs: model, sürüş, çarpışma, kırmızı ışık cezası, kamera. */
 {
-  const { T, sahne, kamera, mat, kutu, yazi, engeller, duraklar, kenarlar } = G.dunya, A = G.ayar;
+  const D = G.dunya, { T, sahne, kamera, engeller, duraklar } = D, A = G.ayar, R = D.arac, PI = Math.PI;
   const g = new T.Group(); sahne.add(g);
-  const krem = mat(0xfff3d9), serit = mat(0x1593a5), cam = mat(0x27414b), koyu = mat(0x22282c);
-  const p = (...a) => { const k = kutu(...a, g); k.castShadow = true; return k; };
-  // yerel eksen: +z ileri, -x sağ (kapı tarafı)
-  p(2.2, 1, 6, krem, 0, .95, 0); p(2.24, .3, 6.04, serit, 0, 1.15, 0);
-  p(2.1, 1.05, 5.1, cam, 0, 1.95, -.35); p(2.2, .22, 5.5, krem, 0, 2.55, -.3);
-  for (const z of [-2.85, -1.55, -.2, 1.1]) p(2.16, 1.05, .16, krem, 0, 1.95, z);
-  const on = p(2, 1.15, .1, cam, 0, 1.93, 2.4); on.rotation.x = -.38;
-  p(1.7, .1, 4.6, krem, 0, 2.7, -.3); p(2.26, .28, .3, koyu, 0, .55, 2.95); p(2.26, .28, .3, koyu, 0, .55, -2.95);
-  const far = new T.MeshBasicMaterial({ color: 0xfff6d0 }), stop = new T.MeshBasicMaterial({ color: 0x7a1810 });
-  for (const s of [-.8, .8]) { p(.36, .28, .08, far, s, 1, 3.02); p(.24, .4, .08, stop, s, 1.05, -3.02); p(.12, .34, .22, koyu, s * 1.55, 1.9, 2.3); }
-  const tb = (w, h, s, x, y, z, r) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map: yazi(s, '#ffc93c', '#0d3b45') })); m.position.set(x, y, z); m.rotation.y = r; g.add(m); };
-  tb(1.9, .36, 'MEYDAN – SAHİL', 0, 2.72, 2.45, 0); tb(1.9, .34, 'HATALIYSAM KORNA ÇAL', 0, 1.36, -3.04, Math.PI);
-  p(.05, 1.8, 1.1, koyu, -1.1, 1.4, .72);                         // kapı boşluğu
-  const kapi = new T.Group(); kapi.position.set(-1.13, 1.4, .72); g.add(kapi);
-  kutu(.08, 1.8, 1.05, krem, 0, 0, 0, kapi); kutu(.1, .85, .75, cam, 0, .38, 0, kapi); kutu(.1, .3, 1.06, serit, 0, -.25, 0, kapi);
-  const tekerGeo = new T.CylinderGeometry(.44, .44, .3, 14); tekerGeo.rotateZ(Math.PI / 2);
-  const teker = [[-.98, 1.95], [.98, 1.95], [-.98, -1.95], [.98, -1.95]].map(([x, z]) => {
-    const y = new T.Group(); y.position.set(x, .44, z); const m = new T.Mesh(tekerGeo, koyu); y.add(m); kutu(.32, .4, .12, krem, 0, 0, 0, m); g.add(y); return y;
-  });
-  const lamba = new T.SpotLight(0xffe9b0, 0, 45, .55, .6, 1); lamba.position.set(0, 1.4, 3); lamba.target.position.set(0, 0, 16); g.add(lamba, lamba.target);
+  /* model — yerel eksen: +z ileri, -x sağ (kapı tarafı) */
+  const KREM = 0xf1ede2, MAVI = 0x0d5f78, W = 2.08, B = new D.Yigin(), C = new D.Yigin(), P = new D.Yigin();
+  const kemer = z => Array.from({ length: 13 }, (_, k) => { const a = PI - .06 - (PI - .12) * k / 12; return [z + Math.cos(a) * .5, .42 + Math.sin(a) * .5]; });
+  B.geo(R.uzat([[-2.98, .4, .05], ...kemer(-1.95), ...kemer(1.95), [3, .4, .05], [3.1, .75, .12], [3.02, 1.12, .1], [-3.06, 1.12], [-3.08, .75, .1]], W + .012, .12), MAVI);
+  B.geo(R.uzat([[-3.04, 1], [3, 1.02], [2.98, 1.16, .1], [2.66, 1.32, .12], [1.98, 2.42, .22], [1.6, 2.64, .3], [-2.8, 2.7, .25], [-3.04, 2.45, .2]], W, .13, .955), KREM);
+  for (const s of [-1, 1]) B.kutu(.012, .05, 5.7, 0xe08a1a, s * (W / 2 + .003), 1.17, -.08);
+  // camlar
+  const yan = (w, h, r, x, y, z) => C.geo(R.panel(w, h, r), 0xffffff, x, y, z, x > 0 ? PI / 2 : -PI / 2, 1, 1, 1, -.028);
+  for (const s of [-1, 1]) { const x = s * (W / 2 - .008); for (const z of [-2.35, -1.2, ...(s > 0 ? [-.05] : [])]) yan(1.02, .82, .1, x, 1.88, z); yan(.95, .78, .16, x, 1.86, s > 0 ? 1.18 : 1.62); }
+  C.geo(R.panel(1.74, 1.1, .14), 0xffffff, 0, 1.882, 2.345, 0, 1, 1, 1, -.555); C.geo(R.panel(1.5, .78, .12), 0xffffff, 0, 1.94, -3.056, PI, 1, 1, 1, .0);
+  // ön, arka, ayrıntılar
+  P.kutu(W - .1, .24, 5.4, 0x0b0c0d, 0, .42, 0); P.kutu(1.1, .26, .05, 0x101214, 0, .86, 3.075); for (let k = 0; k < 4; k++) P.kutu(1.06, .018, .03, 0x8d9296, 0, .76 + k * .065, 3.105);
+  P.kutu(W - .06, .26, .22, 0x1a1c1f, 0, .5, 3.03); P.kutu(W - .06, .24, .2, 0x1a1c1f, 0, .5, -3.02); P.kutu(1.5, .03, .05, 0x111, 0, 1.36, 2.7, 0, -.55);
+  for (const s of [-1, 1]) {
+    P.geo(R.panel(.4, .27, .07), 0xfff6e0, s * .77, .9, 3.095, 0, 1, 1, 1, 0, 0, 1); P.kutu(.12, .24, .03, 0xe07a10, s * 1, .9, 3.02, s * .5, 0, 0, .3);
+    P.kutu(.1, .16, .02, 0xe07a10, s * .92, 1.12, -3.075, 0, 0, 0, .3); P.kutu(.1, .1, .02, 0xe8e6e0, s * .92, .8, -3.095, 0, 0, 0, .2);
+    P.kutu(.05, .05, .34, 0x15171a, s * 1.1, 1.55, 2.3, s * .7); P.kutu(.1, .4, .24, 0x15171a, s * 1.24, 1.62, 2.32); P.kutu(.17, .33, .01, 0x5d6b74, s * 1.24, 1.62, 2.195);
+    P.kutu(.01, 1.2, .014, 0x060606, s * (W / 2 + .007), .98, s > 0 ? .62 : 1.08); P.kutu(.01, 1.2, .014, 0x060606, s * (W / 2 + .007), .98, s > 0 ? 1.74 : 2.1); P.kutu(.03, .04, .18, 0x17191b, s * (W / 2 + .01), 1.26, s > 0 ? .78 : 1.24);
+    P.kutu(.03, .05, 3.6, 0x9a9ea2, s * .78, 2.76, -.9);
+  }
+  P.kutu(1.1, .16, 1, 0xd8d6ce, 0, 2.76, -.6); for (let k = 0; k < 4; k++) P.kutu(1.15, .03, .04, 0x9a9ea2, 0, 2.77, -2.3 + k * 1.1 + (k > 1 ? .5 : 0)); P.kutu(.55, .05, .3, 0x1a1c1f, 0, .34, -3.1);
+  const ekle = (Y, m, golge = true) => Y.bitir(g, m, golge), boya = R.boya(0xffffff, { roughness: .24, metalness: .12 });
+  ekle(B, boya); ekle(C, R.cam, false); ekle(P, R.parca);
+  const lev = (t, w, h, x, y, z, r, e = 0) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshStandardMaterial({ map: t, roughness: .5, emissiveMap: t, emissive: 0xffffff, emissiveIntensity: e })); m.position.set(x, y, z); m.rotation.set(r === 0 ? -.555 : 0, r, 0); g.add(m); return m; };
+  lev(D.yazi('MEYDAN – SAHİL', '#120d04', '#ffb52e', 512, 88), 1.35, .22, 0, 2.31, 2.09, 0, 1.1); lev(D.yazi('HATALIYSAM KORNA ÇAL', '#0d5f78', '#f6e3b0', 640, 72), 1.5, .16, 0, 1.33, -3.062, PI);
+  const pl = R.plaka('34 MBY 2027'); lev(pl, .56, .125, 0, .72, -3.12, PI); { const p = lev(pl, .56, .125, 0, .55, 3.15, 0); p.rotation.x = 0; }
+  const stop = new T.MeshStandardMaterial({ color: 0x5a0a08, roughness: .25, emissive: 0xff1a0a, emissiveIntensity: 0 });
+  for (const s of [-1, 1]) { const m = new T.Mesh(new T.BoxGeometry(.12, .26, .03), stop); m.position.set(s * .92, .97, -3.075); g.add(m); }
+  // sürgülü kapı ve boşluğu
+  const bosluk = new T.Mesh(new T.PlaneGeometry(1.06, 1.86), new T.MeshStandardMaterial({ color: 0x14110d, roughness: 1, emissive: 0xffc67a, emissiveIntensity: 0 })); bosluk.position.set(-W / 2 - .001, 1.42, .3); bosluk.rotation.y = -PI / 2; g.add(bosluk);
+  const kapi = new T.Group(); kapi.position.set(-W / 2 - .012, 0, .3); g.add(kapi);
+  { const b = new D.Yigin(), c = new D.Yigin(), p = new D.Yigin(); b.kutu(.035, .66, 1.08, MAVI, 0, .8, 0); b.kutu(.035, 1.26, 1.08, KREM, .004, 1.76, 0, 0, 0, -.022); b.kutu(.04, .05, 1.08, 0xe08a1a, -.001, 1.17, 0); c.geo(R.panel(.86, .82, .1), 0xffffff, -.016, 1.88, 0, -PI / 2, 1, 1, 1, -.022); p.kutu(.04, .05, .2, 0x17191b, -.02, 1.3, .36); b.bitir(kapi, boya); c.bitir(kapi, R.cam, false); p.bitir(kapi, R.parca); }
+  const teker = [[-.93, 1.95], [.93, 1.95], [-.93, -1.95], [.93, -1.95]].map(([x, z]) => { const y = new T.Group(), m = new T.Group(); y.position.set(x, .42, z); y.add(m); const t = new D.Yigin(); R.teker(t, Math.sign(x) * .001, 0, 0, 1.26, 1.1); t.bitir(m, R.parca); g.add(y); return y; });
+  const hale = new T.Mesh(R.isik(3.1, .77, 5).bitir(new T.Scene(), R.isikMat).geometry, R.isikMat); hale.renderOrder = 2; hale.layers.enable(1); g.add(hale);
+  const lamba = new T.SpotLight(0xfff0d4, 0, 60, .5, .7, 1.1); lamba.position.set(0, 1, 3.2); lamba.target.position.set(0, -.6, 18); g.add(lamba, lamba.target);
+  // gölgeyi yere oturtan yumuşak karartı
+  const kar = new T.Mesh(new T.PlaneGeometry(3.6, 8), new T.MeshBasicMaterial({ map: D.doku(D.tuval(64, 64, x => { x.filter = 'blur(7px)'; x.fillRect(14, 10, 36, 44); }), false, false), transparent: true, opacity: .75, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 })); kar.rotation.x = -PI / 2; kar.position.y = .02; g.add(kar);
 
   const bus = G.bus = { poz: g.position, yon: 0, hiz: 0, dir: 0, kapi: false, kamera: 0, kazaBekle: 0, girdi: { gaz: 0, fren: 0, sol: 0, sag: 0 }, grup: g };
   bus.ileri = () => ({ x: Math.sin(bus.yon), z: Math.cos(bus.yon) });
-  bus.kapiYeri = () => { const f = bus.ileri(); return { x: bus.poz.x + f.x * .72 - f.z * 1.6, z: bus.poz.z + f.z * .72 + f.x * 1.6 }; };
+  bus.kapiYeri = () => { const f = bus.ileri(); return { x: bus.poz.x + f.x * .3 - f.z * 1.6, z: bus.poz.z + f.z * .3 + f.x * 1.6 }; };
   bus.kapiDegistir = () => {
     if (!bus.kapi && Math.abs(bus.hiz) > .8) { G.yay('ipucu', 'Kapı için önce dur'); return; }
     bus.kapi = !bus.kapi; G.ses.kapi(); G.yay('kapi', bus.kapi);
@@ -94,9 +111,9 @@
         isikBak(f);
       }
       g.rotation.y = bus.yon; g.rotation.z = -bus.dir * bus.hiz * .008;
-      aci += bus.hiz * dt / .44; teker.forEach((t, k) => { t.children[0].rotation.x = aci; if (k < 2) t.rotation.y = bus.dir; });
-      kapi.position.z += ((bus.kapi ? -.38 : .72) - kapi.position.z) * Math.min(1, dt * 8); kapi.position.x = kapi.position.z < .68 ? -1.2 : -1.13;
-      stop.color.set(i.fren && oyun ? 0xff2a18 : 0x7a1810); lamba.intensity = G.dunya.gece * 1.6;
+      aci += bus.hiz * dt / .42; teker.forEach((t, k) => { t.children[0].rotation.x = aci; if (k < 2) t.rotation.y = bus.dir; });
+      kapi.position.z += ((bus.kapi ? -.82 : .3) - kapi.position.z) * Math.min(1, dt * 8); kapi.position.x = -W / 2 - .012 - Math.min(.07, (.3 - kapi.position.z) * .5); bosluk.material.emissiveIntensity = .12 + D.gece * .7;
+      stop.emissiveIntensity = i.fren && oyun ? 5 : D.gece * 1.1; lamba.intensity = Math.max(D.gece, D.yagmur * .5) * 5;
       kameraGuncelle(dt);
     }
   });
@@ -105,21 +122,22 @@
   const sakin = matchMedia('(prefers-reduced-motion:reduce)').matches;
   bus.kameraSifirla = () => { ilk = true; };
   function kameraGuncelle(dt) {
-    const f = bus.ileri(), b = bus.poz, dik = G.ekran.h > G.ekran.w;
+    const f = bus.ileri(), b = bus.poz;
     if (G.durum.mod === 'menu' || G.durum.mod === 'sonuc') {
       if (!sakin) menuAci += dt * .07;
       const s = G.ekran.w > 700 ? 3.2 : 0, cx = Math.sin(menuAci), cz = Math.cos(menuAci);   // panonun yanında kalsın
-      kamera.position.set(b.x + cx * 9.3, 3.4, b.z + Math.abs(cz) * 4 + 3);
+      kamera.position.set(b.x + cx * 8.6, 1.9, b.z + Math.abs(cz) * 4 + 3);
       bak.set(b.x, 1.5, b.z); const v = bak.clone().sub(kamera.position).normalize(); bak.x += v.z * s; bak.z -= v.x * s;
       kamera.lookAt(bak); ilk = true; return;
     }
     if (bus.kamera === 1) {          // sürücü gözü
-      kamera.position.set(b.x + f.x * 2.75 + f.z * .45, 2.05, b.z + f.z * 2.75 - f.x * .45);
-      kamera.lookAt(b.x + f.x * 20, 1.4, b.z + f.z * 20); return;
+      kamera.position.set(b.x + f.x * 2.9 + f.z * .4, 1.95, b.z + f.z * 2.9 - f.x * .4);
+      kamera.lookAt(b.x + f.x * 20, 1.2, b.z + f.z * 20); return;
     }
-    const u = dik ? 10.5 : 9.5;
-    hedef.set(b.x - f.x * u, dik ? 6 : 4.9, b.z - f.z * u);
+    const u = 8.6 + Math.abs(bus.hiz) * .05;
+    hedef.set(b.x - f.x * u, 3.75, b.z - f.z * u); hedef.x = G.sinir(hedef.x, -10.5, D.SON + 10.5); hedef.z = G.sinir(hedef.z, -10.5, D.SON + 13);
     if (ilk) { kamera.position.copy(hedef); ilk = false; } else kamera.position.lerp(hedef, 1 - Math.exp(-dt * 5));
-    kamera.lookAt(b.x + f.x * 5, 1.6, b.z + f.z * 5);
+    kamera.lookAt(b.x + f.x * 6, 1.75, b.z + f.z * 6);
+    const fov = (kamera.aspect < 1 ? 72 : 54) + Math.abs(bus.hiz) * .7; if (Math.abs(fov - kamera.fov) > .05) { kamera.fov = fov; kamera.updateProjectionMatrix(); }
   }
 }

@@ -52,6 +52,7 @@
   });
   addEventListener('contextmenu', e => e.preventDefault());
   const bas = (id, f) => $(id).addEventListener('click', e => { f(); e.currentTarget.blur(); });
+  const KD = D.kalite; bas('bKalite', () => { KD.uygula((KD.seviye + 1) % 3, true); G.yay('ipucu', 'Grafik kalitesi: ' + KD.SEVIYE[KD.seviye].ad); });
   bas('tKapi', eylem.KeyE); bas('tKorna', eylem.KeyH); bas('bKamera', eylem.KeyC); bas('bSes', eylem.KeyM); bas('bDur', () => duraklat()); bas('bTam', () => document.fullscreenElement ? document.exitFullscreen() : G.tamEkran());
   $('bTam').hidden = !document.fullscreenEnabled;
 
@@ -80,14 +81,14 @@
   const h = $('harita').getContext('2d'), olc = v => 22 + v / D.SON * 216;
   function harita() {
     h.clearRect(0, 0, 260, 260); h.lineCap = h.lineJoin = 'round';
-    h.strokeStyle = '#2e6470'; h.lineWidth = 11; h.beginPath();
+    h.strokeStyle = '#59636b'; h.lineWidth = 11; h.beginPath();
     for (let k = 0; k < A.izgara.n; k++) { const v = olc(k * A.izgara.ara); h.moveTo(22, v); h.lineTo(238, v); h.moveTo(v, 22); h.lineTo(v, 238); } h.stroke();
-    h.strokeStyle = '#ffc93c'; h.lineWidth = 5; h.beginPath(); D.kenarlar.forEach(k => h.lineTo(olc(k.p.x), olc(k.p.z))); h.closePath(); h.stroke();
+    h.strokeStyle = '#ffb52e'; h.lineWidth = 5; h.beginPath(); D.kenarlar.forEach(k => h.lineTo(olc(k.p.x), olc(k.p.z))); h.closePath(); h.stroke();
     for (const l of D.isiklar) { h.fillStyle = '#8fb0b5'; h.beginPath(); h.arc(olc(l.x), olc(l.z), 3.5, 0, 7); h.fill(); }
     D.duraklar.forEach(d => {
-      const s = d.no === Y.siradaki; h.fillStyle = s ? '#e8452c' : '#fff3d9'; h.beginPath(); h.arc(olc(d.x), olc(d.z), s ? 11 : 7, 0, 7); h.fill();
+      const s = d.no === Y.siradaki; h.fillStyle = s ? '#e23a24' : '#f4f5f3'; h.beginPath(); h.arc(olc(d.x), olc(d.z), s ? 11 : 7, 0, 7); h.fill();
     });
-    h.save(); h.translate(olc(bus.poz.x), olc(bus.poz.z)); h.rotate(-bus.yon); h.fillStyle = '#fff'; h.strokeStyle = '#0d3b45'; h.lineWidth = 3;
+    h.save(); h.translate(olc(bus.poz.x), olc(bus.poz.z)); h.rotate(-bus.yon); h.fillStyle = '#fff'; h.strokeStyle = '#11161a'; h.lineWidth = 3;
     h.beginPath(); h.moveTo(0, 14); h.lineTo(9, -9); h.lineTo(-9, -9); h.closePath(); h.stroke(); h.fill(); h.restore();
   }
 

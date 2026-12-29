@@ -1,14 +1,8 @@
 /* Yolcular: durakta bekleme, biniş (ücret otomatik), iniş istekleri. */
 {
-  const { T, sahne, mat, duraklar, SON } = G.dunya, A = G.ayar, ara = A.izgara.ara, N = duraklar.length;
-  const govde = new T.CylinderGeometry(.2, .3, 1.05, 8), bas = new T.SphereGeometry(.2, 10, 8);
-  const ust = [0xe8452c, 0x1593a5, 0xffc93c, 0x7a2e5d, 0x3d8b4f, 0x34495e, 0xd98d7a].map(c => mat(c)), ten = [0xe8b98f, 0xd09a6c, 0xf0cba8].map(c => mat(c)), sac = [0x2b1d14, 0x5b3a22, 0x9a9a9a].map(c => mat(c));
+  const { sahne, duraklar, arac } = G.dunya, A = G.ayar, ara = A.izgara.ara, N = duraklar.length;
   const Y = G.yolcu = { icerde: [], bekleyen: duraklar.map(() => []), siradaki: 0, kapasite: () => A.kapasite + 4 * G.kayit.seviye.koltuk };
-  const kisi = (x, z) => {
-    const g = new T.Group(), v = new T.Mesh(govde, G.sec(ust)), b = new T.Mesh(bas, G.sec(ten)), s = new T.Mesh(bas, G.sec(sac));
-    v.position.y = .72; b.position.y = 1.42; s.position.set(0, 1.5, -.04); s.scale.set(1.05, .8, 1.05); v.castShadow = true;
-    g.add(v, b, s); g.position.set(x, .14, z); g.scale.setScalar(G.rast(.95, 1.12)); sahne.add(g); return g;
-  };
+  const kisi = (x, z) => { const g = arac.insan(); g.position.set(x, .15, z); return g; };
   let yuruyen = [], yakin = null, sayac = 0, dogum = [];
   const yurut = (g, x, z, son) => yuruyen.push({ g, x, z, son, t: 0 });
   const soyle = (m, t) => G.yay('soz', { m, t });
@@ -55,7 +49,7 @@
       yuruyen = yuruyen.filter(y => {
         const p = y.g.position, dx = y.x - p.x, dz = y.z - p.z, u = Math.hypot(dx, dz); y.t += dt;
         if (u < .15 || y.t > 5) { y.son ? y.son() : sahne.remove(y.g); return false; }
-        const a = Math.min(u, 3 * dt); p.x += dx / u * a; p.z += dz / u * a; p.y = .14 + Math.abs(Math.sin(y.t * 11)) * .07; y.g.rotation.y = Math.atan2(dx, dz); return true;
+        const a = Math.min(u, 3 * dt); p.x += dx / u * a; p.z += dz / u * a; p.y = .15 + Math.abs(Math.sin(y.t * 10)) * .025; y.g.rotation.y = Math.atan2(dx, dz); y.g.bacak.forEach((b, i) => b.rotation.x = Math.sin(y.t * 10 + i * Math.PI) * .55); return true;
       });
       if (G.durum.mod !== 'oyun') return;
       const p = G.bus.poz, d = durakta();
