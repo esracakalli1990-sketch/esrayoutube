@@ -39,7 +39,6 @@ public class MarketPlugin extends Plugin implements PurchasesUpdatedListener {
     @Override
     public void load() {
         getBridge().getWebView().addJavascriptInterface(new KayitDefteri(getContext()), "KayitDefteri");
-        if (BuildConfig.DENEME) return;
         play = BillingClient.newBuilder(getContext())
             .setListener(this)
             .enablePendingPurchases(PendingPurchasesParams.newBuilder().enableOneTimeProducts().build())
@@ -71,10 +70,6 @@ public class MarketPlugin extends Plugin implements PurchasesUpdatedListener {
 
     @PluginMethod
     public void urunler(PluginCall call) {
-        if (BuildConfig.DENEME) {
-            call.resolve(new JSObject().put("deneme", true).put("urunler", new JSArray()));
-            return;
-        }
         List<QueryProductDetailsParams.Product> liste = new ArrayList<>();
         try {
             for (Object id : call.getArray("idler").toList())

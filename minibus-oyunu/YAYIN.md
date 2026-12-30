@@ -5,14 +5,14 @@ Oyun internetsiz çalışır; bütün dosyalar klasörün içindedir. Android pr
 ## Paketleme
 
 - Hazırlık: `npm install`. Oyun değiştikçe: `npm run android:guncelle`.
-- Elle kurulan deneme APK'sı: `android/` içinde `./gradlew assembleDenemeRelease`. Markette para çekilmez, paket doğrudan eklenir. Paket adı `…oyun.deneme` olduğu için mağaza sürümüyle yan yana kurulabilir.
+- Elle kurulan deneme APK'sı: `android/` içinde `./gradlew assembleDenemeRelease`. Markette para çekilmez, paket doğrudan eklenir. Ödeme kütüphanesi içermez (`src/deneme`; gerçeği `src/magaza`). Paket adı `com.musaitbiryerde.deneme` olduğu için mağaza sürümüyle yan yana kurulabilir.
 - Mağaza paketi: `./gradlew bundleMagazaRelease`. İmza bilgisi `android/imza.properties` dosyasından okunur (`dosya`, `sifre`, `ad`, `adSifre`); bu dosya ve anahtar depoya girmez. Anahtarın yedeğini saklayın.
 - Deneme APK'sı, üretildiği bilgisayarın deneme anahtarıyla imzalanır. Başka bilgisayarda üretilen yenisi eskisinin üstüne kurulmaz; önce eskisi silinir, kayıt da onunla gider.
 - Her yeni yüklemede `android/app/build.gradle` içindeki `versionCode` bir artırılır.
 
 ## Market (gerçek parayla oyun parası)
 
-Kod hazır: `js/market.js` ve `android/app/src/main/java/com/musaitbiryerde/oyun/MarketPlugin.java` (Google Play Billing). Gerçek satış yalnız Play üzerinden kurulan mağaza sürümünde çalışır. Açmak için:
+Kod hazır: `js/market.js` ve `android/app/src/magaza/java/com/musaitbiryerde/oyun/MarketPlugin.java` (Google Play Billing). Gerçek satış yalnız Play üzerinden kurulan mağaza sürümünde çalışır. Açmak için:
 
 1. Play Console'da geliştirici ve ödeme (satıcı) hesabını tamamlayın.
 2. Mağaza paketini kapalı teste yükleyin.
