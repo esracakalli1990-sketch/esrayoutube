@@ -1,4 +1,4 @@
-/* Araç ve insan modelleri. Hepsi kodla üretilir; dosya yok, telif yok. */
+/* Araç ve insan modelleri. Araçlar hazır model (modeller.js, kaynaklar YAYIN.md), insanlar kodla üretilir. */
 {
   const D = G.dunya, { T, Yigin, malzeme } = D, PI = Math.PI;
   const A = D.arac = {};
@@ -6,75 +6,57 @@
   A.cam = new T.MeshStandardMaterial({ color: 0x0a0f12, roughness: .04, metalness: .35, envMapIntensity: 1.5 });
   A.parca = malzeme({ roughness: .5, metalness: .15 });
 
-  // köşeleri yuvarlatılmış çokgen: [z, y, yarıçap]
-  const yuvarla = nok => {
-    const s = []; nok.forEach((p, i) => {
-      const r = p[2] || 0; if (!r) { s.push(new T.Vector2(p[0], p[1])); return; }
-      const a = nok[(i + nok.length - 1) % nok.length], b = nok[(i + 1) % nok.length], yon = q => { const x = q[0] - p[0], y = q[1] - p[1], l = Math.hypot(x, y), k = Math.min(r, l * .48) / l; return [p[0] + x * k, p[1] + y * k]; }, u = yon(a), v = yon(b);
-      for (let k = 0; k <= 5; k++) { const t = k / 5, e = 1 - t; s.push(new T.Vector2(e * e * u[0] + 2 * e * t * p[0] + t * t * v[0], e * e * u[1] + 2 * e * t * p[1] + t * t * v[1])); }
-    }); return s;
-  };
-  const kemer = (z, r, y) => { const s = [], a0 = Math.asin((y - .33) / r); for (let k = 0; k <= 12; k++) { const a = PI - a0 - (PI - 2 * a0) * k / 12; s.push([z + Math.cos(a) * r, .33 + Math.sin(a) * r]); } return s; };
-  // yandan görünüşü genişliğe uzat; ust: üst kenarın daralma oranı
-  A.uzat = (nok, W, bev = .1, ust = 1) => {
-    const g = new T.ExtrudeGeometry(new T.Shape(yuvarla(nok)), { depth: W - 2 * bev, bevelEnabled: bev > 0, bevelSize: bev, bevelOffset: -bev, bevelThickness: bev, bevelSegments: 4, steps: 1 }), p = g.attributes.position;
-    const ys = nok.map(q => q[1]), y0 = Math.min(...ys), y1 = Math.max(...ys);
-    for (let i = 0; i < p.count; i++) { const a = p.getX(i), b = p.getY(i), c = p.getZ(i), k = 1 - (1 - ust) * (b - y0) / (y1 - y0); p.setXYZ(i, -(c - W / 2 + bev) * k, b, a); }
-    return kirisik(g);
-  };
-  // 40 dereceden yumuşak kenarlarda normalleri birleştir: boyada düzgün yansıma
-  function kirisik(g) {
-    g.computeVertexNormals(); const p = g.attributes.position, n = g.attributes.normal, h = new Map(), a = i => [p.getX(i), p.getY(i), p.getZ(i)].map(v => Math.round(v * 2000)).join(), y = new Float32Array(p.count * 3), al = new Float32Array(p.count);
-    for (let i = 0; i < p.count; i += 3) { const u = new T.Vector3().fromBufferAttribute(p, i), v = new T.Vector3().fromBufferAttribute(p, i + 1).sub(u), w = new T.Vector3().fromBufferAttribute(p, i + 2).sub(u); al[i] = al[i + 1] = al[i + 2] = v.cross(w).length(); }
-    for (let i = 0; i < p.count; i++) { const k = a(i); h.has(k) ? h.get(k).push(i) : h.set(k, [i]); }
-    for (const l of h.values()) for (const i of l) { let x = 0, q = 0, z = 0; for (const j of l) if (n.getX(i) * n.getX(j) + n.getY(i) * n.getY(j) + n.getZ(i) * n.getZ(j) > .76) { x += n.getX(j) * al[j]; q += n.getY(j) * al[j]; z += n.getZ(j) * al[j]; } const u = Math.hypot(x, q, z) || 1; y.set([x / u, q / u, z / u], i * 3); }
-    g.setAttribute('normal', new T.BufferAttribute(y, 3)); return g;
-  }
-  const yuvKutu = (w, h, r) => { const s = new T.Shape(yuvarla([[-w / 2, -h / 2, r], [w / 2, -h / 2, r], [w / 2, h / 2, r], [-w / 2, h / 2, r]])); return new T.ShapeGeometry(s); };
-  A.panel = yuvKutu;
-  const lst = new T.TorusGeometry(.235, .1, 7, 18).rotateY(PI / 2), jant = new T.CylinderGeometry(.21, .21, .16, 20).rotateZ(PI / 2), gob = new T.CylinderGeometry(.05, .05, .2, 10).rotateZ(PI / 2);
-  A.teker = (Y, x, y, z, s = 1, w = 1, jr = 0x8d9295) => {
-    const d = Math.sign(x); Y.geo(lst, 0x101112, x, y, z, 0, w * s * 1.05, s, s); Y.geo(jant, jr, x + d * .01, y, z, 0, w * s, s, s);
-    for (let k = 0; k < 8; k++) { const a = k / 8 * PI * 2; Y.kutu(.03, .05 * s, .065 * s, 0x0e0f10, x + d * .075 * w * s, y + Math.cos(a) * .145 * s, z + Math.sin(a) * .145 * s, 0, a); } Y.geo(gob, 0xc6cacd, x, y, z, 0, w * s, s, s);
-  };
   A.plaka = (s) => D.yazi(s, '#f4f4f0', '#111', 256, 56);
 
-  /* --- trafik arabaları --- */
-  const TIP = {
-    sedan: { L: 2.18, tz: 1.32, w: 1.76, govde: [[2.14, .56, .1], [2.02, .76, .16], [1.02, .93, .2], [-1.5, .97, .2], [-2.08, .94, .1], [-2.17, .6, .1]], cam: [[1.12, .9], [.3, 1.4, .25], [-.75, 1.42, .3], [-1.62, .94]], tavan: [[.42, 1.36], [.22, 1.44, .2], [-.72, 1.46, .25], [-1.02, 1.36]], orta: -.22 },
-    hatch: { L: 1.98, tz: 1.24, w: 1.72, govde: [[1.95, .56, .1], [1.84, .78, .16], [1, .97, .2], [-1.75, 1.02, .2], [-1.96, .6, .1]], cam: [[1.1, .94], [.36, 1.46, .25], [-1.25, 1.47, .3], [-1.78, 1]], tavan: [[.48, 1.42], [.25, 1.5, .2], [-1.2, 1.52, .2], [-1.52, 1.42]], orta: -.3 },
-    suv: { L: 2.15, tz: 1.34, w: 1.86, govde: [[2.12, .62, .1], [2.02, .96, .16], [1.05, 1.1, .2], [-1.95, 1.13, .16], [-2.14, .7, .1]], cam: [[1.14, 1.07], [.45, 1.6, .25], [-1.6, 1.62, .25], [-1.98, 1.1]], tavan: [[.56, 1.56], [.35, 1.65, .2], [-1.5, 1.68, .2], [-1.8, 1.56]], orta: -.35 },
-    van: { L: 2.3, tz: 1.45, w: 1.88, govde: [[2.27, .62, .1], [2.17, .95, .16], [1.5, 1.14, .2], [-2.18, 1.14, .1], [-2.29, .7, .1]], cam: [[1.62, 1.1], [1, 1.78, .25], [.05, 1.8], [.05, 1.12]], tavan: [[1.12, 1.74], [.9, 1.86, .2], [-2.1, 1.9, .16], [-2.22, 1.1], [.02, 1.1], [.02, 1.74]], orta: 9 }
+  /* --- hazır modeller (modeller.js): tek doku, boya maskesi, üç ayrıntı düzeyi --- */
+  const ham = Uint8Array.from(atob(G.model.veri), c => c.charCodeAt(0)).buffer, BL = G.model.bilgi; G.model.veri = '';
+  const geoYap = ([o, n, i, m, e]) => {
+    const g = new T.BufferGeometry(), a = new T.InterleavedBuffer(new Int16Array(ham, o, n * 10), 10), f = (T_, k, s, z) => new T.InterleavedBufferAttribute(new T.InterleavedBuffer(new T_(ham, o, n * 20 / T_.BYTES_PER_ELEMENT), 20 / T_.BYTES_PER_ELEMENT), k, s, z);
+    g.setAttribute('position', new T.InterleavedBufferAttribute(a, 3, 0, true)); g.setAttribute('isik', new T.InterleavedBufferAttribute(a, 1, 3)); g.setAttribute('normal', f(Int8Array, 3, 8, true)); g.setAttribute('uv', f(Uint16Array, 2, 6, true)); g.setAttribute('boya', f(Uint8Array, 4, 16, true));
+    g.setIndex(new T.BufferAttribute(new Uint16Array(ham, i, m), 1)); g.userData = { ortak: true, e }; g.boundingSphere = new T.Sphere(new T.Vector3(), 1.75); return g;
   };
+  const M = A.model = {}; for (const [ad, b] of Object.entries(BL)) M[ad] = { ad, b: b.b, g: b.g.map(geoYap), c: b.c?.map(geoYap), kapi: b.kapi && geoYap(b.kapi), ic: b.ic && geoYap(b.ic), t: b.t && { ...b.t, v: geoYap(b.t.v), d: geoYap(b.t.d) }, kz: b.kz };
+  const beyazDoku = D.doku(D.tuval(4, 4, x => { x.fillStyle = '#fff'; x.fillRect(0, 0, 4, 4); }), true, false), yukle = new T.TextureLoader(), dokular = { ducato: beyazDoku };
+  const doku = ad => dokular[ad] ||= (() => { const t = yukle.load(`doku/arac-${ad}.webp`); t.flipY = false; t.encoding = T.sRGBEncoding; t.anisotropy = 4; return t; })();
+  /* Araç kaplaması. renk: boya; kusak > 0 ise o yüksekliğin üstü ust, altı renk, arası serit.
+     yan: gövdeye çizilen yan camlar [z, y, yarı en, yarı boy], arka: arka cam [x, y, yarı en, yarı boy] */
+  A.kaplama = (ad, renk, { ust = renk, serit = renk, kusak = 0, yan = [], arka = null } = {}) => {
+    const c = h => ({ value: new T.Color(h) }), u = { renk: c(renk), ust: c(ust), serit: c(serit), kusak: { value: kusak }, fren: { value: 0 }, yan: { value: [0, 1, 2, 3].map(i => new T.Vector4(...(yan[i] || [0, -9, 0, 0]))) }, arka: { value: new T.Vector4(...(arka || [0, -9, 0, 0])) }, ic: { value: null }, gece: D.u.gece, kar: D.u.kar };
+    const m = new T.MeshStandardMaterial({ map: doku(ad), roughness: .5, envMapIntensity: 1.15 }); m.u = u;
+    m.onBeforeCompile = s => {
+      Object.assign(s.uniforms, u); u.ic.value = A.icMat?.map || beyazDoku;
+      s.vertexShader = 'attribute float isik; attribute vec4 boya; varying float vIsik; varying vec4 vB; varying vec3 vP, vN;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vIsik = isik / 4096.; vB = boya; vP = mat3(modelMatrix) * position; vP = position * length(modelMatrix[0].xyz); vN = normal;');
+      s.fragmentShader = 'uniform vec3 renk, ust, serit; uniform float kusak, fren, gece, kar; uniform vec4 yan[4], arka; uniform sampler2D ic; varying float vIsik; varying vec4 vB; varying vec3 vP, vN;\nfloat kutuU(vec2 p, vec2 b){ vec2 q = abs(p) - b + .07; return length(max(q, 0.)) + min(max(q.x, q.y), 0.) - .07; }\n' + s.fragmentShader
+        .replace('#include <map_fragment>', `vec4 dk = texture2D(map, vUv); diffuseColor.rgb = dk.rgb * vB.rgb; float bm = vB.a < .25 ? 0. : vB.a > .75 ? 1. : clamp(dk.a * 2. - 1., 0., 1.); float kirmizi = (1. - bm) * smoothstep(.18, .4, diffuseColor.r - diffuseColor.g) * step(vP.z, -1.4);
+          vec3 br = renk; if (kusak > 0.) { float d = vP.y - kusak, a = fwidth(vP.y) + .002; br = mix(renk, ust, smoothstep(-a, a, d)); br = mix(br, serit, 1. - smoothstep(.05 - a, .05 + a, abs(d - .02))); }
+          diffuseColor.rgb *= mix(vec3(1.), br, bm);
+          float cm = 0., lst = 0.; vec3 icR = vec3(0.); if (abs(vN.x) > .5 && abs(vP.x) > .6) for (int i = 0; i < 4; i++) { float d = kutuU(vP.zy - yan[i].xy, yan[i].zw); cm = max(cm, (1. - smoothstep(-.006, .006, d))); lst = max(lst, (1. - smoothstep(.03, .04, d))); }
+          if (vN.z < -.5 && vP.z < -1.8) { vec2 q = (vP.xy - arka.xy) / arka.zw; float d = kutuU(vP.xy - arka.xy, arka.zw); cm = max(cm, (1. - smoothstep(-.006, .006, d))); lst = max(lst, (1. - smoothstep(.03, .04, d))); icR = texture2D(ic, vec2(.5 - q.x * .5, q.y * .5 + .5)).rgb * cm; }
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.012), lst); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.01, .014, .017) + icR, cm); bm *= 1. - lst;
+          diffuseColor.rgb *= mix(.7, 1., smoothstep(-.1, 1.3, vP.y)); float kr = kar * smoothstep(.55, .85, vN.y) * smoothstep(.5, .9, vP.y) * (1. - cm); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.66, .71, .78), kr);`)
+        .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(mix(mix(.58, .27, bm), .05, cm), .9, kr);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = (.3 * bm + .3 * cm) * (1. - kr);')
+        .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += diffuseColor.rgb * (vIsik * mix(.15, 3.2, gece) + kirmizi * (gece * 1.2 + fren * 7.)) + cm * gece * vec3(.32, .2, .09) * (icR.r > 0. ? icR * 6. : vec3(.7));');
+    };
+    m.customProgramCacheKey = () => 'arac'; return m;
+  };
+  const parcaMesh = (ge, m, ust, golge = true) => { const x = new T.Mesh(ge, m); x.scale.setScalar(ge.userData.e); x.castShadow = golge; x.receiveShadow = true; ust.add(x); return x; }; A.parcaMesh = parcaMesh;
+  // gövdenin ön ya da arka yüzü: |x| < .3 ve y çevresindeki en uç z (plaka, yazı buraya oturur)
+  A.yuz = (q, y, s, en = .3, pay = .12) => { const p = q.g[0].attributes.position, e = q.g[0].userData.e; let b = 0; for (let i = 0; i < p.count; i++) if (Math.abs(p.getX(i) * e) < en && Math.abs(p.getY(i) * e - y) < pay) b = Math.max(b, p.getZ(i) * e * s); return s * (b || q.b[1][2]); };
+
+  /* --- trafik arabaları --- */
   const isikMat = new T.MeshBasicMaterial({ map: D.haleDoku, transparent: true, depthWrite: false, blending: T.AdditiveBlending, vertexColors: true }), dz = new T.PlaneGeometry(1, 1);
   A.isikMat = isikMat; A.isik = (L, w, gen = 3.4) => { const Y = new Yigin(), uv = (i, u, v) => [u, v]; for (const s of [-1, 1]) { Y.geo(dz, 0xc0b090, s * w, .68, L + .06, 0, 1, 1, 1, 0, 0, 0, uv); Y.geo(dz, 0x7a0c05, s * w, .85, -L - .08, PI, .75, .75, 1, 0, 0, 0, uv); } Y.geo(dz, 0x9a8258, 0, .05, L + 5.5, 0, gen, 11, 1, -PI / 2, 0, 0, uv); Y.geo(dz, 0x5a0d06, 0, .05, -L - 1.4, 0, 3, 3.4, 1, -PI / 2, 0, 0, uv); return Y; };
-  const plk = A.plaka('34 KRM 07'), plkMat = new T.MeshStandardMaterial({ map: plk, roughness: .5 });
-  const geo = {}, gec = new T.Scene();
-  for (const [ad, t] of Object.entries(TIP)) {
-    const { L, tz, w } = t, B = new Yigin(), C = new Yigin(), P = new Yigin(), alt = .27;
-    B.geo(A.uzat([[-L + .08, alt, .05], ...kemer(-tz, .4, alt), ...kemer(tz, .4, alt), [L - .08, alt, .05], ...t.govde], w, .13), 0xffffff);
-    C.geo(A.uzat(t.cam, w - .1, .05, .8), 0xffffff); B.geo(A.uzat(t.tavan, w - .28, .07, ad === 'van' ? .96 : .97), 0xffffff);
-    const [c0, c1] = t.cam, son = t.cam.at(-1), arka = t.cam.at(-2);
-    const direk = (p, q, k = .09) => { const dy = q[1] - p[1], dZ = q[0] - p[0], l = Math.hypot(dy, dZ) * .93; for (const s of [-1, 1]) B.kutu(.05, l, k, 0xffffff, s * (w - .1) * .447, (p[1] + q[1]) / 2, (p[0] + q[0]) / 2, 0, Math.atan2(dZ, dy), s * .16); };
-    direk([c0[0] - .04, c0[1]], [c1[0] - .02, c1[1]]); if (ad !== 'van') { direk([son[0] + .1, son[1]], [arka[0] - .02, arka[1]], .2); direk([t.orta, c0[1]], [t.orta - .03, c1[1]]); }
-    P.kutu(w - .3, .24, L * 2 - .5, 0x0c0d0e, 0, .32, 0);
-    for (const s of [-1, 1]) {
-      for (const z of [-tz, tz]) A.teker(P, s * (w / 2 - .13), .33, z);
-      P.kutu(.46, .17, .1, 0x101214, s * (w / 2 - .27), .69, L - .06, s * .12, -.2); P.kutu(.2, .12, .1, 0xffffff, s * (w / 2 - .36), .69, L - .045, s * .12, -.2, 0, 1); P.kutu(.13, .1, .1, 0xdfe6ea, s * (w / 2 - .17), .69, L - .055, s * .12, -.2, 0, .5); P.kutu(.04, .1, .3, 0xe8902a, s * (w / 2 - .02), .69, L - .28, 0, 0, 0, .2); { const y = t.L > 2.1 && t.L < 2.2 && t.w < 1.8 ? .82 : .9, W2 = ad === 'van' ? .13 : .36; P.kutu(W2 + .03, ad === 'van' ? .5 : .16, .07, 0x14090a, s * (w / 2 - W2 / 2 - .07), y, -L + .06); P.kutu(W2, ad === 'van' ? .3 : .085, .08, 0xb80e08, s * (w / 2 - W2 / 2 - .07), y + .02, -L + .05, 0, 0, 0, .7); P.kutu(W2 * .35, .035, .082, 0xe8e6e0, s * (w / 2 - W2 * .75 - .07), y - (ad === 'van' ? .19 : .05), -L + .05); P.kutu(.03, .12, .26, 0xa00c08, s * (w / 2 - .025), y + .02, -L + .2, 0, 0, 0, .4); } P.kutu(.2, .13, .1, 0x17191b, s * (w / 2 + .05), c0[1] + .08, c0[0] - .28);
-      for (const z of [t.orta === 9 ? .45 : t.orta, c0[0] - .28, ad === 'van' ? -.6 : son[0] + .5]) P.kutu(.006, .52, .012, 0x050505, s * (w / 2 + .001), .66, z); for (const z of [t.orta === 9 ? .1 : t.orta - .22, t.orta === 9 ? .62 : t.orta + .22]) P.kutu(.02, .03, .15, 0x9da1a4, s * (w / 2 + .005), .84, z);
-      P.kutu(.04, .1, tz * 2 - .84, 0x15171a, s * (w / 2 - .02), .32, 0);
-    }
-    P.kutu(w - .86, .15, .05, 0x111315, 0, .66, L - .03, 0, -.2); for (let k = 0; k < 3; k++) P.kutu(w - .88, .012, .02, 0x9da1a4, 0, .61 + k * .045, L + .005 - k * .01); P.kutu(w - .9, .02, .03, 0xc9cccd, 0, .75, -L + .03); P.kutu(w - .2, .02, .03, 0x0c0d0e, 0, .52, -L + .0); for (const s of [-1, 1]) P.kutu(.16, .06, .03, 0xfff4dc, s * (w / 2 - .35), .42, L - .01, 0, 0, 0, .4); P.kutu(w - .5, .1, .06, 0x141618, 0, .4, L - .05); P.kutu(w - .5, .12, .06, 0x141618, 0, .4, -L + .05);
-    geo[ad] = { B: B.bitir(gec, A.parca).geometry, C: C.bitir(gec, A.parca).geometry, P: P.bitir(gec, A.parca).geometry, I: A.isik(L, w / 2 - .3).bitir(gec, isikMat).geometry, L };
-  }
-  const renkler = [0xb8bcc0, 0xe9e9e6, 0x17191c, 0x4c5156, 0x7a1412, 0x1c3557, 0x2f4a3a, 0x8c7a5e].map(c => A.boya(c, { metalness: .45 })), sari = A.boya(0xf2a900), beyaz = A.boya(0xe9e9e6); let no = 0;
-  const pg = new T.PlaneGeometry(.52, .115), taksi = (() => { const Y = new Yigin(); Y.kutu(.5, .15, .16, 0xffe9a8, 0, 1.53, -.2, 0, 0, 0, .9); return Y.bitir(gec, A.parca).geometry; })();
-  A.araba = () => { const k = no++, tx = k % 4 === 0, ad = tx ? 'sedan' : ['hatch', 'suv', 'van', 'sedan', 'hatch'][k % 5]; return A.arabaYap(ad, tx ? sari : ad === 'van' ? beyaz : renkler[k * 3 % renkler.length], tx); };
-  A.arabaYap = (ad, b, tx) => {
-    const q = geo[ad], g = new T.Group();
-    for (const [ge, m] of [[q.B, b], [q.C, A.cam], [q.P, A.parca], ...(tx ? [[taksi, A.parca]] : [])]) { const x = new T.Mesh(ge, m); x.castShadow = ge !== q.C; x.receiveShadow = true; g.add(x); }
-    for (const s of [-1, 1]) { const p = new T.Mesh(pg, plkMat); p.position.set(0, s > 0 ? .5 : .62, s * (q.L + .012)); p.rotation.y = s > 0 ? 0 : PI; g.add(p); }
-    const i = g.isik = new T.Mesh(q.I, isikMat); i.renderOrder = 2; i.layers.enable(1); g.add(i); D.sahne.add(g); return g;
+  const plk = A.plaka('34 KRM 07'), plkMat = new T.MeshStandardMaterial({ map: plk, roughness: .5 }), gec = new T.Scene(), PY = { sedan: [.36, .72], suv: [.52, .78], hatch: [.42, .72], logan: [.5, .53], murat: [.46, .7], kamyonet: [.5, .62] };
+  const plGeo = (yo, zo, ya, za) => { const g = new T.PlaneGeometry(.52, .115, 1, 2), p = g.attributes.position, u = g.attributes.uv; g.setIndex([0, 2, 1, 2, 3, 1, 4, 5, 6, 5, 7, 6]); const N = [], P = [], U = []; for (const [s, y, z] of [[1, yo, zo], [-1, ya, za]]) for (const [a, b] of [[-1, 1], [1, 1], [-1, -1], [1, -1]]) { P.push(a * .26 * s, y + b * .0575, z); N.push(0, 0, s); U.push((a + 1) / 2, (b + 1) / 2); } g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(U, 2)); g.setIndex([0, 2, 1, 2, 3, 1, 4, 6, 5, 6, 7, 5]); g.computeBoundingSphere(); return g; };
+  const TIP = {}; for (const ad in PY) { const q = M[ad], [a, b] = PY[ad]; TIP[ad] = { q, L: q.b[1][2], w: q.b[1][0], pl: plGeo(a, A.yuz(q, a, 1) + .015, b, A.yuz(q, b, -1) - .015), I: A.isik(q.b[1][2], Math.min(.62, q.b[1][0] - .3)).bitir(gec, isikMat).geometry }; }
+  const RENK = [0xc4c8cb, 0xe9e9e6, 0x17191c, 0x4c5156, 0x8a1512, 0x1c3557, 0x2f4a3a, 0x9a8a6c, 0x5d7f99], ESKI = [0xb9b29a, 0x8a1512, 0x2c4d74, 0xe4e0d2, 0x4d6a45, 0xc8862a], kapl = {}, boyali = (ad, r) => kapl[ad + r] ||= A.kaplama(ad, r); let no = 0;
+  const taksi = (() => { const Y = new Yigin(); Y.kutu(.5, .15, .16, 0xffe9a8, 0, M.sedan.b[1][1] + .06, -.15, 0, 0, 0, .9); return Y.bitir(gec, A.parca).geometry; })(), SIRA = ['hatch', 'logan', 'suv', 'murat', 'sedan', 'kamyonet', 'logan', 'hatch', 'murat', 'suv'];
+  A.araba = () => { const k = no++, tx = k % 4 === 0, ad = tx ? 'sedan' : SIRA[k % 10]; return A.arabaYap(ad, tx ? 0xf2a900 : ad === 'kamyonet' ? [0xe9e9e6, 0x2c5f94, 0xb8301e][k % 3] : ad === 'murat' ? ESKI[k % 6] : RENK[k * 4 % 9], tx); };
+  // ayrıntı düzeyi: yakında tam model, uzaklaştıkça sade kopyası (trafik.js her karede uzaklığı verir)
+  const duzey = (g, x, c, q, ince = []) => { let d = -1; g.ince = u => { const y = u < (D.kalite?.seviye > 1 ? 42 : 26) ? 0 : u < 95 ? 1 : 2; if (y === d) return; d = y; x.geometry = q.g[y]; x.scale.setScalar(q.g[y].userData.e); x.castShadow = y < 2; if (c) { const w = q.c[Math.min(1, y)]; c.geometry = w; c.scale.setScalar(w.userData.e); } for (const p of ince) p.visible = y < 2; }; g.ince(0); }; A.duzey = duzey;
+  A.arabaYap = (ad, renk, tx) => {
+    const t = TIP[ad], g = new T.Group(), x = parcaMesh(t.q.g[0], boyali(ad, renk), g), c = parcaMesh(t.q.c[0], A.cam, g, false), p = new T.Mesh(t.pl, plkMat); g.add(p); if (tx) { const y = new T.Mesh(taksi, A.parca); g.add(y); }
+    duzey(g, x, c, t.q, [p]); g.uzun = Math.max(0, t.L - 2.2); const i = g.isik = new T.Mesh(t.I, isikMat); i.renderOrder = 2; i.layers.enable(1); g.add(i); D.sahne.add(g); return g;
   };
   G.sistem({ guncelle() { const o = .12 + D.gece * .88; isikMat.opacity = o; isikMat.visible = D.gece > .04; } });
 

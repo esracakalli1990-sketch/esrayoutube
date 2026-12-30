@@ -103,6 +103,10 @@
     return '';
   }
 
+  const svg = s => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">${s}</svg>`, BU = '<path d="M7 15a4 4 0 0 1 .4-8A5 5 0 0 1 17 8a3.5 3.5 0 0 1 0 7z" fill="currentColor"/>';
+  const HAVA = { gunes: svg('<circle cx="12" cy="12" r="4.4" fill="currentColor"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6 19 19M19 5l-1.4 1.4M6.4 17.6 5 19"/>'), bulut: svg(BU), yagmur: svg(BU + '<path d="M8 18l-1 3M12.5 18l-1 3M17 18l-1 3"/>'), kar: svg(BU + '<path d="M7 19h.01M12 22h.01M17 19h.01" stroke-width="4"/>') };
+  const yarin = () => { const h = D.havasi(G.kayit.gun), l = G.kayit.lastik; return `Yarın hava ${A.hava[h].ad.toLocaleLowerCase('tr')}.${h === 'kar' && l !== 'kis' ? G.kayit.lastikler.includes('kis') ? ' Modifiyeden kış lastiğini tak.' : ' Kış lastiği iyi gider.' : ''}`; };
+
   /* harita */
   const h = ($('harita').height = 34 + (G.dunya.SZ + 60) * 226 / (G.dunya.SX + 60) | 0, $('harita').getContext('2d')), { SX, SZ } = D, OL = 226 / (SX + 60), ox = v => 17 + (v + 30) * OL, oz = v => 17 + (v + 30) * OL, HY = 34 + (SZ + 60) * OL | 0, zemin = document.createElement('canvas'); zemin.width = zemin.height = 260; let cizili = null;
   const cizgi = (c, x0, z0, x1, z1) => { for (let q = 0; q <= 8; q++) { const w = D.W(x0 + (x1 - x0) * q / 8, z0 + (z1 - z0) * q / 8); c[q ? 'lineTo' : 'moveTo'](ox(w.x), oz(w.z)); } };
@@ -141,7 +145,7 @@
     if (G.durum.mod !== 'oyun') return;
     const s = G.saat(), m = Math.round(G.kayit.memnuniyet);
     yaz('saat', `${String(Math.floor(s)).padStart(2, '0')}:${String(Math.floor(s % 1 * 6) * 10).padStart(2, '0')}`);
-    yaz('gun', `${G.kayit.gun}. gün`); yaz('hasilat', tl(G.durum.hasilat)); yaz('yolcu', `${Y.icerde.length}/${Y.kapasite()}`);
+    yaz('gun', `${G.kayit.gun}. gün`); if ($('hava').dataset.h !== D.hava) { $('hava').dataset.h = D.hava; $('hava').innerHTML = HAVA[D.hava]; $('hava').style.color = { gunes: '', bulut: '#c9d2d8', yagmur: '#7fc4f0', kar: '#fff' }[D.hava]; $('hava').title = A.hava[D.hava].ad; } yaz('hasilat', tl(G.durum.hasilat)); yaz('yolcu', `${Y.icerde.length}/${Y.kapasite()}`);
     yaz('memnunYazi', String(m)); $('memnun').firstChild.style.width = m + '%';
     yaz('hiz', String(Math.round(Math.abs(bus.hiz) * 3.6))); yaz('siradaki', G.rota.tarif() || tarif()); $('mesai').firstChild.style.width = Math.min(100, G.durum.gecen / A.gunSuresi * 100) + '%';
     const c = G.kayit, g = G.sehir.gorev; yaz('km', Math.floor(c.arac.km).toLocaleString('tr-TR') + ' km'); $('depo').firstElementChild.style.width = c.yakit * 100 + '%'; $('depo').classList.toggle('az', c.yakit < .2); $('bBenzin').hidden = c.yakit > .35 || G.durum.asama !== 'hat';
@@ -154,6 +158,22 @@
 
   /* menüler */
   const pano = (html, dugme) => { $('perde').hidden = false; $('perde').className = ''; $('pano').innerHTML = html; for (const id in dugme) $(id).onclick = dugme[id]; $('perde').scrollTop = 0; };
+  /* kaydırma: ekran CSS ile çevrilmişken tarayıcının kendi kaydırması ters eksende kaldığı için parmağı kendimiz izleriz */
+  {
+    const e = $('perde'), cubuk = $('kaydirac'), cevrik = () => dokunmatik && innerHeight > innerWidth, yer = ev => cevrik() ? -ev.clientX : ev.clientY; let p = null, hiz = 0, son = 0, t0 = 0, surdu = 0;
+    e.addEventListener('pointerdown', ev => { hiz = 0; if (ev.pointerType === 'mouse' || ev.target.closest('input[type=range]')) return; p = { id: ev.pointerId, bas: yer(ev), y: e.scrollTop, k: false }; son = p.bas; t0 = ev.timeStamp; });
+    e.addEventListener('pointermove', ev => {
+      if (!p || ev.pointerId !== p.id) return; const y = yer(ev); if (!p.k && Math.abs(y - p.bas) > 9) { p.k = true; p.bas = y; try { e.setPointerCapture(p.id); } catch {} } if (!p.k) return;
+      e.scrollTop = p.y - (y - p.bas); const dt = Math.max(1, ev.timeStamp - t0); hiz = hiz * .6 + (son - y) / dt * .4; son = y; t0 = ev.timeStamp;
+    });
+    const birak = ev => { if (!p || ev.pointerId !== p.id) return; if (p.k) { surdu = performance.now(); if (ev.timeStamp - t0 < 60) sur(); } p = null; };
+    for (const o of ['pointerup', 'pointercancel']) e.addEventListener(o, birak);
+    e.addEventListener('click', ev => { if (performance.now() - surdu < 120) { ev.stopPropagation(); ev.preventDefault(); } }, true);      // kaydırırken düğmeye basılmış sayılmasın
+    let once = 0; const sur = (t = 0) => { if (p || Math.abs(hiz) < .02 || e.hidden) return; const dt = once && t ? Math.min(40, t - once) : 16; once = t; e.scrollTop += hiz * dt; hiz *= Math.exp(-dt * .0045); requestAnimationFrame(sur); };
+    // sağda ince çubuk: aşağıda devamı olduğunu gösterir
+    const goster = () => { const h = e.clientHeight, H = e.scrollHeight, v = !e.hidden && H > h + 6; cubuk.hidden = !v; if (v) { const b = $('pano').getBoundingClientRect ? $('pano').offsetLeft + $('pano').offsetWidth + 7 : 0; cubuk.style.left = b + 'px'; cubuk.style.height = h * h / H * .9 + 'px'; cubuk.style.top = h * .05 + e.scrollTop / H * h * .9 + 'px'; } };
+    e.addEventListener('scroll', goster); new MutationObserver(goster).observe(e, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'class'] }); addEventListener('resize', () => setTimeout(goster, 60));
+  }
   const nasil = dokunmatik
     ? '<dt>Sol el</dt><dd>Sol ve sağ tuşu: basılı tuttukça daha çok döner</dd><dt>Sağ el</dt><dd>Gaz ve fren pedalı</dd><dt>Durak</dt><dd>Dur, kapıyı aç, yolcuları bekle</dd>'
     : '<dt>W A S D</dt><dd>Sürüş (ok tuşları da olur), Boşluk fren</dd><dt>E</dt><dd>Kapı; benzinlikte depo doldurur</dd><dt>R, B</dt><dd>Radyo kanalı, benzinlik tarifi</dd><dt>H, C, P</dt><dd>Korna, kamera, duraklat</dd>';
@@ -170,7 +190,8 @@
       pano(`<div class="baslik"><h1>Ayarlar</h1><button class="yan" id="pGeri">Geri</button></div><h2>Sürüş</h2><label class="kaydir">Dönüş hassasiyeti <input type="range" id="aHassas" min=".5" max="1.6" step=".1" value="${T.hassas}"><b id="aHassasY"></b></label>
         ${dokunmatik ? sec('Yön kontrolü', 'yon', [['tus', 'Sol, sağ tuşu'], ['direksiyon', 'Direksiyon']]) + sec('Tuş boyutu', 'boy', [[.85, 'Küçük'], [1, 'Orta'], [1.2, 'Büyük']]) : ''}${sec('Şeritte tutma yardımı', 'serit', AK, 'Düz yolda, sen dönmüyorken minibüsü şeridin ortasında tutar.')}${sec('Öndeki tehlike uyarısı', 'uyari', AK)}
         ${G.titreVar ? sec('Titreşim', 'titre', AK) : ''}${sec('Kamera', 'kamera', A.kamera.map((k, i) => [i, k.ad]))}${sec('Grafik', 'kalite', [[-1, 'Otomatik'], [0, 'Düşük'], [1, 'Orta'], [2, 'Yüksek']])}
-        <h2>Ses</h2><div class="uclu"><button id="aSes" aria-pressed="${G.ses.acik}">Oyun sesi ${G.ses.acik ? 'açık' : 'kapalı'}</button></div><label class="kaydir">Radyo sesi <input type="range" id="aRadyo" min="0" max="1" step=".05" value="${G.kayit.radyo.ses}"></label>`,
+        <h2>Ses</h2><div class="uclu"><button id="aSes" aria-pressed="${G.ses.acik}">Oyun sesi ${G.ses.acik ? 'açık' : 'kapalı'}</button></div><label class="kaydir">Radyo sesi <input type="range" id="aRadyo" min="0" max="1" step=".05" value="${G.kayit.radyo.ses}"></label>
+        <h2>Emeği geçenler</h2><p class="kunye">Araç modelleri (Sketchfab, CC BY 4.0: creativecommons.org/licenses/by/4.0, düzenlenerek kullanıldı): razor24: 2014 Fiat Ducato; BlueMesh: Renault Master Minibus 2005; Karol Miklas: (FREE) Żuk 3D model; Daniel Zhabotinsky: Modern Hatchback - Low Poly model, Generic sedan 2010 - Low poly model, Generic SUV - Low poly model, Light Commercial Truck ’07- Low poly model; Denis Petrushin: Renault Logan 2004; Arkady Gribachev: Old Car - VAZ 2107. Ağaç dokuları: ez-tree. Çizim: three.js.</p>`,
         { pGeri: geri, aSes: () => { eylem.KeyM(); ciz(); } }); $('perde').scrollTop = y;
       const yazi = () => $('aHassasY').textContent = `%${Math.round(T.hassas * 100)}`; yazi();
       $('aHassas').oninput = e => { T.hassas = +e.target.value; yazi(); G.tercihKaydet(); }; $('aRadyo').oninput = e => G.radyo.ses(+e.target.value);
@@ -205,13 +226,14 @@
 
   /* akşam: solda pano, sağda yıkama ve çay masası */
   let rapor, sekme = 'hesap', icti = '';
-  const SEKME = [['hesap', 'Hesap'], ['sofor', 'Şoför'], ['sanayi', 'Sanayi'], ['galeri', 'Galeri'], ['sus', 'Süsleme']];
+  const SEKME = [['hesap', 'Hesap'], ['sofor', 'Şoför'], ['sanayi', 'Sanayi'], ['modifiye', 'Modifiye'], ['galeri', 'Galeri'], ['sus', 'Süsleme']];
   const satir = (ad, v) => v ? `<div><span>${ad}</span><b>${tl(v)}</b></div>` : '';
+  const dukkan = L => `<div class="dukkan">${Object.entries(L).map(([k, g]) => { const d = G.kayit, sv = d.seviye[k], f = g.fiyat[sv]; return `<div><span><b>${g.ad}</b>${g.fiyat.length > 1 ? ` ${sv}/${g.fiyat.length}` : ''}<small>${g.aciklama}</small></span><button data-al="${k}" ${f && d.para >= f ? '' : 'disabled'}>${f ? tl(f) : 'Tamam'}</button></div>`; }).join('')}</div>`;
   const IC = {
     hesap() {
       const r = rapor, d = G.kayit;
       return `<div class="fis"><div><span>Hasılat (${r.tasinan} yolcu)</span><b>${tl(r.hasilat)}</b></div>${satir('Görev ödülü', r.gorev)}${satir('Yakıt', -r.yakit)}${satir('Arıza ve tamir', -r.tamir)}${satir('Cezalar', -r.ceza)}${satir('Kaporta', -r.hasar)}${satir('Yemek', -r.yemek)}${satir('Yıkama', -r.yikama)}<div class="top"><span>Günün kârı</span><span>${tl(r.kar)}</span></div>${r.borc ? satir(r.borc.ad, -r.borc.tutar) : ''}</div>
-        <p>${r.rekor && r.gun > 1 ? 'Yeni kâr rekoru! ' : ''}${r.gorevOk ? '' : `Görev olmadı: ${r.gorevAd}. `}${r.borc?.mesaj ? `<b>${r.borc.mesaj}</b> ` : ''}Memnuniyet ${Math.round(d.memnuniyet)}. Yarınki hat: ${D.hatlar[(d.gun - 1) % D.hatlar.length].ad}.</p>
+        <p>${r.rekor && r.gun > 1 ? 'Yeni kâr rekoru! ' : ''}${r.gorevOk ? '' : `Görev olmadı: ${r.gorevAd}. `}${r.borc?.mesaj ? `<b>${r.borc.mesaj}</b> ` : ''}Memnuniyet ${Math.round(d.memnuniyet)}. Yarınki hat: ${D.hatlar[(d.gun - 1) % D.hatlar.length].ad}. <b>${yarin()}</b></p>
         <h2>Ne içersin?</h2><div class="uclu">${A.icecekler.map((c, i) => `<button data-ic="${i}" aria-pressed="${icti === c.ad}">${c.ad}<small>${c.fiyat ? tl(c.fiyat) : 'ikram'}</small></button>`).join('')}</div>`;
     },
     sofor() {
@@ -222,8 +244,11 @@
     },
     sanayi() {
       const d = G.kayit, B = G.bakim, y = B.yipranma(), bt = B.bakimTutar();
-      return `<p>${G.tip().ad}: ${Math.floor(d.arac.km).toLocaleString('tr-TR')} km. Bakım durumu: ${y < .35 ? 'iyi' : y < .75 ? 'zamanı yaklaşıyor' : 'geçti, arıza riski yüksek'}.</p><div class="dukkan"><div><span><b>Bakım</b><small>Yağ, filtre, kayış. Arızayı seyrekleştirir</small></span><button data-bakim ${y > .1 && d.para >= bt ? '' : 'disabled'}>${y > .1 ? tl(bt) : 'Yeni yapıldı'}</button></div>${Object.entries(A.gelistirme).map(([k, g]) => {
-        const sv = d.seviye[k], f = g.fiyat[sv]; return `<div><span><b>${g.ad}</b>${g.fiyat.length > 1 ? ` ${sv}/${g.fiyat.length}` : ''}<small>${g.aciklama}</small></span><button data-al="${k}" ${f && d.para >= f ? '' : 'disabled'}>${f ? tl(f) : 'Tamam'}</button></div>`; }).join('')}</div>`;
+      return `<p>${G.tip().ad}: ${Math.floor(d.arac.km).toLocaleString('tr-TR')} km. Bakım durumu: ${y < .35 ? 'iyi' : y < .75 ? 'zamanı yaklaşıyor' : 'geçti, arıza riski yüksek'}.</p><div class="dukkan"><div><span><b>Bakım</b><small>Yağ, filtre, kayış. Arızayı seyrekleştirir</small></span><button data-bakim ${y > .1 && d.para >= bt ? '' : 'disabled'}>${y > .1 ? tl(bt) : 'Yeni yapıldı'}</button></div></div>${dukkan(A.gelistirme)}`;
+    },
+    modifiye() {
+      const d = G.kayit;
+      return `<p>${yarin()}</p><h2>Lastik</h2><div class="dukkan">${Object.entries(A.lastik).map(([k, l]) => { const s = d.lastikler.includes(k), t = d.lastik === k; return `<div><span><b>${l.ad}</b><small>${l.aciklama}</small></span><button data-lastik="${k}" ${t || (!s && d.para < l.fiyat) ? 'disabled' : ''}>${t ? 'Takılı' : s ? 'Tak' : tl(l.fiyat)}</button></div>`; }).join('')}</div><h2>Parçalar</h2>${dukkan(A.modifiye)}`;
     },
     galeri() {
       const d = G.kayit, t = A.araclar[tip], sahibi = d.arac.tip === tip, P = G.para;
@@ -240,12 +265,13 @@
       <div class="altta"><button class="ana" id="pUyu">Eve git, uyu</button><button class="yan" id="pCalis">Çalışmaya devam<small>${G.sofor.devamOlur() ? `${A.sofor.geceEnerji} enerji gider` : 'enerjin yetmiyor, yemek ye'}</small></button></div>`, { pUyu: uyu, pCalis: calis });
     $('perde').className = 'aksam'; $('perde').scrollTop = y;
     const hep = (s, f) => $('pano').querySelectorAll(s).forEach(b => b.onclick = () => { f(b.dataset, b); aksamCiz(); });
-    hep('[data-sekme]', q => { sekme = q.sekme; emin = ''; G.aksam.sekme(sekme); y0(); });
+    hep('[data-sekme]', q => { sekme = q.sekme; emin = ''; G.aksam.arka = false; G.aksam.sekme(sekme); y0(); });
     hep('[data-ic]', q => { if (G.aksam.iste(+q.ic)) icti = A.icecekler[q.ic].ad; });
     hep('[data-ye]', q => { G.sofor.ye(+q.ye); });
     hep('[data-beceri]', q => { if (G.sofor.ogren(q.beceri)) G.ses.para(); });
     hep('[data-bakim]', () => { G.bakim.bakimYap(); G.ses.bir('tamir', .5); });
-    hep('[data-al]', q => { const k = q.al, f = A.gelistirme[k].fiyat[d.seviye[k]]; if (f && d.para >= f) { d.para -= f; d.seviye[k]++; G.kaydet(); G.ses.para(); } });
+    hep('[data-al]', q => { const k = q.al, f = (A.modifiye[k] || A.gelistirme[k]).fiyat[d.seviye[k]]; if (f && d.para >= f) { d.para -= f; d.seviye[k]++; G.kaydet(); G.ses.para(); if (A.modifiye[k]) { G.aksam.arka = k === 'turbo'; bus.modelKur(); } } });
+    hep('[data-lastik]', q => { const l = q.lastik, f = A.lastik[l].fiyat; if (!d.lastikler.includes(l)) { if (d.para < f) return; d.para -= f; d.lastikler.push(l); G.ses.para(); } d.lastik = l; G.kaydet(); G.aksam.arka = false; G.ses.bir('tamir', .5); bus.modelKur(); });
     hep('[data-tip]', q => { tip = q.tip; emin = ''; G.aksam.sec(tip); });
     hep('[data-oku]', q => { if (emin !== tip + q.oku) { emin = tip + q.oku; return; } emin = ''; if (G.para.al(tip, q.oku)) { G.ses.para(); G.aksam.soyle(q.oku === 'kredi' ? 'banka.onay' : 'galeri.hayirli'); } });
     hep('[data-sus]', q => { G.aksam.arka = q.sus === 'yazi'; G.para.sus(q.sus, +q.i); });

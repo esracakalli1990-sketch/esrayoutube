@@ -79,8 +79,27 @@ G.ayar = {
     yazi: { ad: 'Arka yazı', fiyat: 150, sec: ['HATALIYSAM KORNA ÇAL', 'RAKİBİM KENDİM', 'KISMETSE GELİR', 'ANAM DUA EDER', 'SOLLA AMA SELAM VER', 'BU DA GEÇER'].map(y => [y, y]) }
   },
 
+  /* Modifiye: seviye G.kayit.seviye içinde durur; görünen parçaları minibus.js çizer */
+  modifiye: {
+    motor:   { ad: 'Motor ayarı', aciklama: 'Daha çabuk kalkar, daha hızlı gider', fiyat: [900, 1800, 3200] },
+    turbo:   { ad: 'Turbo, çift egzoz', aciklama: 'Belirgin hız artışı, biraz çok yakar', fiyat: [2200, 4200] },
+    fren:    { ad: 'Fren takımı', aciklama: 'Daha kısa mesafede durur', fiyat: [600, 1300, 2400] },
+    kaporta: { ad: 'Koruma demiri', aciklama: 'Kazada masraf azalır', fiyat: [500, 1100, 2100] },
+    sase:    { ad: 'Güçlü şasi, amortisör', aciklama: 'Daha seyrek arıza yapar', fiyat: [800, 1700, 3000] }
+  },
+  // tutus: yol kuru, ıslak ve karlıyken yere tutunma (1: normal)
+  lastik: {
+    normal: { ad: 'Dört mevsim', aciklama: 'Her havada idare eder, karda kayar', fiyat: 0, tutus: [1, .8, .52] },
+    kis:    { ad: 'Kış lastiği', aciklama: 'Karda ve yağmurda sağlam basar', fiyat: 850, tutus: [.96, .92, .88] },
+    spor:   { ad: 'Spor lastik', aciklama: 'Kuruda en iyisi, karda çok kayar', fiyat: 1300, tutus: [1.15, .76, .42] }
+  },
+  // Hava on günde bir başa döner. yolcu: durağa gelen yolcu çarpanı, trafik: diğer araçların hızı
+  hava: {
+    sira: ['gunes', 'yagmur', 'gunes', 'kar', 'bulut', 'yagmur', 'gunes', 'kar', 'kar', 'gunes'],
+    gunes: { ad: 'Güneşli', yolcu: 1, trafik: 1 }, bulut: { ad: 'Bulutlu', yolcu: 1, trafik: 1 }, yagmur: { ad: 'Yağmurlu', yolcu: 1.25, trafik: .9 }, kar: { ad: 'Karlı', yolcu: 1.35, trafik: .75 }
+  },
+
   gelistirme: {
-    motor:  { ad: 'Motor bakımı', aciklama: 'Daha çabuk kalkar, biraz daha hızlı gider', fiyat: [900,1800,3200] },
     koltuk: { ad: 'Ek koltuk', aciklama: 'Dört yolcu daha alır', fiyat: [700,1500,2800] },
     klima:  { ad: 'Klima', aciklama: 'İnmek isteyen daha sabırlı bekler', fiyat: [1200,2400] },
     muavin: { ad: 'Muavin', aciklama: 'Yolcular iki kat hızlı binip iner', fiyat: [4500] }

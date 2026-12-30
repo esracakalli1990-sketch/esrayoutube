@@ -7,15 +7,15 @@
     bakimTutar: () => Math.round(A.bakimUcret * B.masraf() / 10) * 10,
     bakimYap() { G.kayit.para -= B.bakimTutar(); k().bakim = k().km; G.kaydet(); },
     depoTutar: () => Math.ceil((1 - G.kayit.yakit) * A.depoFiyat / 5) * 5,
-    ihtimal() { const c = G.kayit, g = c.gun - (k().ariza || 0), t = G.tip(); if (c.gun <= 2 || (k().ariza && g < 2)) return 0; if (c.gun - Math.max(2, k().ariza || k().gun0 || 0) >= t.enGec) return 1; return t.ariza * (.6 + B.yipranma()); },
+    ihtimal() { const c = G.kayit, g = c.gun - (k().ariza || 0), t = G.tip(); if (c.gun <= 2 || (k().ariza && g < 2)) return 0; if (c.gun - Math.max(2, k().ariza || k().gun0 || 0) >= t.enGec + 4 * c.seviye.sase) return 1; return t.ariza * (.6 + B.yipranma()) * (1 - .24 * G.kayit.seviye.sase); },
     ariza: null, plan: 0
   };
   G.ode = (tur, tutar) => { G.durum.gider[tur] += tutar; G.yay('gider', tutar); };
 
   /* yol yardım aracı ve ustası */
   let van, usta, lamba; const vanKur = () => {
-    van = R.arabaYap('van', R.boya(0xe08a1a)); const Y = new D.Yigin(); Y.kutu(1.1, .16, .3, 0xffb020, 0, 1.98, .2, 0, 0, 0, 1.4); lamba = Y.bitir(van, R.parca); const y = new T.Mesh(new T.PlaneGeometry(2, .3), new T.MeshStandardMaterial({ map: D.yazi('YOL YARDIM', '#c2660a', '#ffffff', 512, 76), roughness: .5 }));
-    for (const s of [-1, 1]) { const l = y.clone(); l.position.set(s * .955, 1.02, -.9); l.rotation.y = s * Math.PI / 2; van.add(l); } van.visible = false; usta = R.insan(0); usta.visible = false;
+    const m = R.minibus({ alt: 0xe08a1a, ust: 0xe08a1a, serit: 0xf4f5f3, yazi: 'YOL YARDIM', plaka: '34 YOL 155' }); van = m.g; sahne.add(van); const Y = new D.Yigin(); Y.kutu(1.1, .16, .3, 0xffb020, 0, m.cati + .12, .8, 0, 0, 0, 1.4); lamba = Y.bitir(van, R.parca); const y = new T.Mesh(new T.PlaneGeometry(1.7, .26), new T.MeshStandardMaterial({ map: D.yazi('YOL YARDIM', '#f4f5f3', '#c2430a', 512, 76), roughness: .5 }));
+    for (const s of [-1, 1]) { const l = y.clone(); l.position.set(s * 1.05, 1.0, -.3); l.rotation.y = s * Math.PI / 2; van.add(l); } van.visible = false; usta = R.insan(0); usta.visible = false;
   };
   const yerles = (g, x, z, dx, dz) => { const w = D.W(x, z), f = D.yonW(x, z, dx, dz); g.position.set(w.x, D.zemin(x, z), w.z); g.rotation.y = Math.atan2(f.x, f.z); };
 
@@ -75,7 +75,7 @@
     guncelle(dt) {
       G.trafik.engel.length = 0; const c = D.kamera.position, w = pompaci.position; pompaci.visible = Math.hypot(w.x - c.x, w.z - c.z) < 90;
       if (G.durum.mod !== 'oyun') return;
-      const yol = Math.abs(bus.hiz) * dt, d = G.durum; k().km += yol * A.kmOlcek / 1000; G.kayit.yakit = Math.max(0, G.kayit.yakit - yol / A.depoMetre * G.tip().yakit * (1 - .04 * G.kayit.sofor.beceri.usta) * (1 + B.yipranma() * .15));
+      const yol = Math.abs(bus.hiz) * dt, d = G.durum; k().km += yol * A.kmOlcek / 1000; G.kayit.yakit = Math.max(0, G.kayit.yakit - yol / A.depoMetre * G.tip().yakit * (1 - .04 * G.kayit.sofor.beceri.usta) * (1 + B.yipranma() * .15) * (1 + .05 * G.kayit.seviye.turbo));
       if (B.plan && d.asama === 'hat' && d.gecen > B.plan && !B.ariza && !G.yolcu.durakta()) { B.plan = 0; baslat(G.sec(A.arizalar)); }
       if (G.kayit.yakit <= 0 && !B.ariza && !dol) baslat({ ad: 'Yakıt bitti', yakit: true, tutar: 230 });
       if (B.ariza) arizaYurut(dt);

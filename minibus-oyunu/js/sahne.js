@@ -7,7 +7,7 @@
   cizici.outputEncoding = T.sRGBEncoding; cizici.toneMapping = T.ACESFilmicToneMapping;
   cizici.shadowMap.enabled = true; cizici.shadowMap.type = T.PCFSoftShadowMap;
   const kamera = new T.PerspectiveCamera(60, 1, .3, 2200);
-  const D = G.dunya = { T, sahne, cizici, kamera, gece: 0, yagmur: 0, u: { gece: { value: 0 }, islak: { value: 0 }, yanT: { value: null }, yanM: { value: new T.Matrix4() }, yanG: { value: 0 }, zaman: { value: 0 } } };
+  const D = G.dunya = { T, sahne, cizici, kamera, gece: 0, yagmur: 0, karYagis: 0, hava: 'gunes', u: { gece: { value: 0 }, islak: { value: 0 }, kar: { value: 0 }, yanT: { value: null }, yanM: { value: new T.Matrix4() }, yanG: { value: 0 }, zaman: { value: 0 } } };
 
   /* Kıvrım: oyun kuralları düz ızgarada işler, dünya kıvrılmış hâlde çizilir.
      W: ızgara -> dünya, L: dünya -> ızgara, yonW/yonL: aynısı yönler için,
@@ -100,9 +100,9 @@
   D.malzeme = (oz = {}, { zemin = false, cephe = false } = {}) => {
     const m = new T.MeshStandardMaterial({ vertexColors: true, roughness: .85, ...oz });
     m.onBeforeCompile = s => {
-      Object.assign(s.uniforms, { gece: D.u.gece, islak: D.u.islak, yanT: D.u.yanT, yanM: D.u.yanM, yanG: D.u.yanG });
-      s.vertexShader = 'attribute float isik; varying float vIsik; varying vec3 vYer;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vIsik = isik; vYer = (modelMatrix * vec4(position, 1.)).xyz;');
-      let f = 'uniform float gece, islak, yanG; uniform sampler2D yanT; uniform mat4 yanM; varying float vIsik; varying vec3 vYer;\n' + s.fragmentShader;
+      Object.assign(s.uniforms, { gece: D.u.gece, islak: D.u.islak, yanT: D.u.yanT, yanM: D.u.yanM, yanG: D.u.yanG, kar: D.u.kar });
+      s.vertexShader = 'attribute float isik; varying float vIsik; varying vec3 vYer, vNw;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vIsik = isik; vYer = (modelMatrix * vec4(position, 1.)).xyz; vNw = mat3(modelMatrix) * normal;');
+      let f = 'uniform float gece, islak, yanG, kar; uniform sampler2D yanT; uniform mat4 yanM; varying float vIsik; varying vec3 vYer, vNw;\n' + s.fragmentShader;
       f = f.replace('#include <color_fragment>', cephe
         ? 'vec4 mk = texture2D(roughnessMap, vUv); diffuseColor.rgb *= mix(vec3(1.), vColor, mk.b); diffuseColor.rgb *= mix(.5, 1., smoothstep(-.5, 7., vYer.y));'
         : '#include <color_fragment>\n' + (zemin ? '' : 'diffuseColor.rgb *= mix(.62, 1., smoothstep(-.2, 2.2, vYer.y));'));
@@ -114,6 +114,9 @@
           for (int i = -2; i <= 2; i++) y += texture2D(yanT, r + vec2(0., float(i) * yay)).rgb;
           float fr = pow(1. - clamp(dot(geometryNormal, normalize(vViewPosition)), 0., 1.), 3.); totalEmissiveRadiance += min(y * .2, vec3(3.)) * yanG * mix(.1 + .5 * fr, .22 + .75 * fr, su);
         }`));
+      // kar: yukarı bakan yüzeyler beyazlar; asfaltta tekerlekler dağıttığı için parça parça kalır
+      const kr = zemin ? `float yolda = step(vYer.y, .08), ky = texture2D(roughnessMap, vYer.xz * .013).r + texture2D(roughnessMap, vYer.zx * .11).g * .35; float krM = kar * mix(.93, smoothstep(.74, 1., ky) * .6 + .06, yolda);` : `float krM = kar * smoothstep(${cephe ? '.7, .9' : '.25, .8'}, normalize(vNw).y) * .93 * (1. - min(1., vIsik * 2.));`;
+      f = f.replace('#include <roughnessmap_fragment>', kr + ' if (kar > 0.) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.6, .65, .73), krM);\n#include <roughnessmap_fragment>\n roughnessFactor = mix(roughnessFactor, .92, krM);');
       s.fragmentShader = f;
     };
     m.customProgramCacheKey = () => 'm' + zemin + cephe; return m;

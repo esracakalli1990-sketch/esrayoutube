@@ -9,6 +9,8 @@
   const K = G.aksam = { su: false, AD };
   let kisiler, garson, bardak, galeri = {}, arkadas = [], yikik = [], t = 0, evre = '', bas, yon = -1, sekme = 'hesap', secili = 'orta', sira = [], bekle = 0, gSoz = null, konusan = '', susma = 0, istek = null, gt = 9, kasik = 4, cks = 0, rapor, bakis = new T.Vector3(), kam = new T.Vector3(), kes = true;
 
+  const susVar = () => sekme === 'sus' || sekme === 'modifiye';      // minibüsün yakından görüldüğü sekmeler
+
   /* sohbet: güne göre seçilir, bitince yenisi başlar */
   const HEP = [['mustafa.mazot1', 'dede.mazot2', 'mustafa.mazot3'], ['mustafa.musait1', 'cem.eyvallah', 'mustafa.musait3'], ['cem.mac1', 'mustafa.mac2', 'cem.isik'], ['dede.eski1', 'cem.at1', 'dede.at2', 'dede.eski2'], ['dede.temiz1', 'mustafa.temiz2'], ['dede.bu', 'dede.sabir']]; let torba = [];
   HEP[1] = ['mustafa.musait1', 'mustafa.musait3'];
@@ -41,7 +43,7 @@
   };
   function sahneAc(a) { kisiler.forEach(k => k.g.visible = a); garson.visible = a; arkadas.forEach(m => m.g.visible = a); if (a) koy(garson, 217.2, .2, 376.4, -Math.PI / 2); }
   K.cik = () => { sahneAc(false); bus.ozelKamera = bus.sahneIsik = null; K.su = false; evre = ''; };
-  K.sekme = s => { sekme = s; if (s === 'galeri') { if (!K.gorustu) { K.gorustu = true; K.soyle('galeri.hosgeldin'); if (G.kayit.para < A.araclar.orta.fiyat) sira = ['galeri.senet']; } } if (s === 'sus' && evre !== 'bitti') { evre = 'cik'; t = 0; yikik.length = 0; } };
+  K.sekme = s => { sekme = s; if (s === 'galeri') { if (!K.gorustu) { K.gorustu = true; K.soyle('galeri.hosgeldin'); if (G.kayit.para < A.araclar.orta.fiyat) sira = ['galeri.senet']; } } if ((s === 'sus' || s === 'modifiye') && evre !== 'bitti') { evre = 'cik'; t = 0; yikik.length = 0; } };
   K.sec = tip => { secili = tip; };
   K.iste = i => { if (istek || gt < 6) return false; istek = A.icecekler[i]; if (G.kayit.para < istek.fiyat) { istek = null; return false; } G.kayit.para -= istek.fiyat; G.kaydet(); gt = 0; return true; };
   K.veda = () => K.soyle(G.sec(['dede.haydi', 'mustafa.yarin', 'cem.gece']));
@@ -50,7 +52,7 @@
   function hedefKam() {
     const orta = evre === 'cik' || evre === 'bitti', X = 200 + (orta ? yon * 13.5 : 0);
     if (sekme === 'galeri') { const x = secili === 'luks' ? 216 : 184; return [x + 4.6, 2.3, 346.5, x, 1.35, 338]; }
-    if (sekme === 'sus') return K.arka ? [X - yon * 7.4, 2, 363.4, X - yon * 2, 1.2, 360] : [X + yon * 6.6, 1.9, 364.6, X + yon * .6, 1.15, 360];
+    if (susVar()) return K.arka ? [X - yon * 7.4, 2, 363.4, X - yon * 2, 1.2, 360] : [X + yon * 6.6, 1.9, 364.6, X + yon * .6, 1.15, 360];
     if (t < 6.5 && evre !== 'bitti' && evre !== 'cik') return [200 - yon * 1, 2.5, 369.4, 200 - yon * 1, 1.6, 360];
     return [207.3, 1.95, 381.2, 205.4, 1.05, 375.4];
   }
@@ -58,8 +60,8 @@
     const h = hedefKam(), g = nokta(h[0], h[1], h[2]), b = nokta(h[3], h[4], h[5]), hiz = 1 - Math.exp(-dt * 2.6);
     const y = b.clone().sub(g), u = y.length(), dar = G.ekran.w < 700; y.normalize(); const s = dar ? 0 : u * .3; b.x += y.z * s; b.z -= y.x * s;       // pano solda: sahne sağda kalsın
     if (kes) { kam.copy(g); bakis.copy(b); kes = false; } else { if (kam.distanceTo(g) > 30) { kam.copy(g); bakis.copy(b); } kam.lerp(g, hiz); bakis.lerp(b, hiz); }
-    const gal = sekme === 'galeri', x = secili === 'luks' ? 216 : 184, masa = !gal && sekme !== 'sus' && h[0] > 207;
-    bus.sahneIsik = gal ? { p: nokta(x + 5, 5, 348), h: nokta(x, 1, 338), aci: .75, uzak: 30, guc: 4, renk: 0xfff3e0 } : masa ? { p: nokta(207.1, 2.62, 378.9), h: nokta(205.7, .8, 376.2), aci: 1.25, uzak: 12, guc: 3.2, renk: 0xffc98a } : { p: nokta(200 - yon * 3, 4.2, 368), h: nokta(200 + (sekme === 'sus' ? yon * 13 : 0), 1, 360), aci: .9, uzak: 30, guc: 2.4, renk: 0xeaf4ff };
+    const gal = sekme === 'galeri', x = secili === 'luks' ? 216 : 184, masa = !gal && !susVar() && h[0] > 207;
+    bus.sahneIsik = gal ? { p: nokta(x + 5, 5, 348), h: nokta(x, 1, 338), aci: .75, uzak: 30, guc: 4, renk: 0xfff3e0 } : masa ? { p: nokta(207.1, 2.62, 378.9), h: nokta(205.7, .8, 376.2), aci: 1.25, uzak: 12, guc: 3.2, renk: 0xffc98a } : { p: nokta(200 - yon * 3, 4.2, 368), h: nokta(200 + (susVar() ? yon * 13 : 0), 1, 360), aci: .9, uzak: 30, guc: 2.4, renk: 0xeaf4ff };
     kamera.position.copy(kam); kamera.lookAt(bakis); const f = kamera.aspect < 1 ? 72 : 52; if (Math.abs(kamera.fov - f) > .1) { kamera.fov = f; kamera.updateProjectionMatrix(); }
   }
 
@@ -77,17 +79,17 @@
       const Yer = [['dede', 6, 205.13, 376.13], ['mustafa', 0, 206.87, 376.13], ['cem', 4, 205.13, 377.87]];
       kisiler = Yer.map(([ad, no, x, z]) => { const g = R.oturan(no); koy(g, x, .2, z, Math.atan2(206 - x, 377 - z)); return { ad, g }; });
       garson = R.insan(5); bardak = new T.Group(); sahne.add(bardak); const Y = new D.Yigin(), s = new T.CylinderGeometry(.038, .028, .1, 10), tb = new T.CylinderGeometry(.075, .06, .012, 14); kisiler.forEach(({ g }, i) => { const x = 206 + [-.42, .42, -.42][i], z = 377 + [-.42, -.42, .42][i]; Y.geo(tb, 0xe9e6df, x, .955, z); Y.geo(s, 0x8a2a08, x, 1.01, z, 0, 1, 1, 1, 0, 0, .15); }); const c = Y.bitir(sahne, R.parca); c.applyMatrix4(mat);
-      arkadas = [[177, 356, 0xe08a1a, 0x4a5a2a, 'KISMETSE GELİR'], [172.5, 356, 0xf2f2f2, 0x14264d, 'BU DA GEÇER']].map(([x, z, serit, alt, yazi]) => { const m = R.minibus({ alt, serit, yazi }); koy(m.g, x, .17, z - 8, 0); sahne.add(m.g); return m; });
+      arkadas = [[177, 356, 0xe08a1a, 0x4a5a2a, 'KISMETSE GELİR'], [172.5, 356, 0xf2f2f2, 0x14264d, 'BU DA GEÇER']].map(([x, z, serit, alt, yazi]) => { const m = R.minibus({ model: z === 356 && x < 175 ? 'master' : 'emektar', alt, serit, yazi }); koy(m.g, x, .17, z - 8, 0); sahne.add(m.g); return m; });
       for (const [tip, i, ust, alt] of [['orta', 0, 0xf3f4f4, 0x1c4f9c], ['luks', 2, 0x14171b, 0x14171b]]) { const m = galeri[tip] = R.minibus({ tip: tip === 'orta' ? 1 : 2, ust, alt, jant: tip === 'luks' ? 0xc99a2e : 0xb9bfc4, yazi: 'YILDIZ OTO', plaka: 'SATILIK' }), [x, z] = M.galeri[i]; koy(m.g, x, .3, z, -.25); sahne.add(m.g); }
       // otoparktaki sabah ekibi ve park etmiş minibüsler
       const P = D.mekan.otopark, om = P.mat, oa = Math.atan2(om.elements[8], om.elements[10]), ok = (g, x, y, z, r) => { g.position.set(x, y, z).applyMatrix4(om); g.rotation.y = r + oa; };
-      K.park = [[P.dolu[0], 0x8c231c, 0, 'KISMETSE GELİR', '34 HSN 53'], [P.dolu[1], 0x4a5a2a, 0, 'BU DA GEÇER', '34 MST 28'], [P.dolu[4], 0x14264d, 1, 'ANAM DUA EDER', '34 CEM 07']].map(([x, alt, tip, yazi, plaka]) => { const m = R.minibus({ tip, alt, yazi, plaka }); ok(m.g, x, .17, 190.6, 0); sahne.add(m.g); return m.g; });
+      K.park = [[P.dolu[0], 0x8c231c, 0, 'KISMETSE GELİR', '34 HSN 53'], [P.dolu[1], 0x4a5a2a, 0, 'BU DA GEÇER', '34 MST 28'], [P.dolu[4], 0x14264d, 1, 'ANAM DUA EDER', '34 CEM 07']].map(([x, alt, tip, yazi, plaka]) => { const m = R.minibus({ model: tip ? 'master' : 'emektar', tip, alt, yazi, plaka }); ok(m.g, x, .17, 190.6, 0); sahne.add(m.g); return m.g; });
       K.sabah = [[6, 273.6, 196.6], [0, 275, 196.4], [4, 274.4, 197.9]].map(([no, x, z]) => { const g = R.insan(no); ok(g, x, .2, z, Math.atan2(274.35 - x, 196.95 - z)); return g; });
       sahneAc(false);
     },
     gunBasi() { K.cik(); K.gorustu = false; sabahSoz = 1.6; },
     guncelle(dt) {
-      const c = kamera.position, uzak = (g, m) => Math.hypot(g.position.x - c.x, g.position.z - c.z) < m; for (const g of K.park) g.visible = uzak(g, 95); for (const g of K.sabah) g.visible = uzak(g, 70); for (const a in galeri) galeri[a].g.visible = uzak(galeri[a].g, 80);
+      const c = kamera.position, uzak = (g, m) => Math.hypot(g.position.x - c.x, g.position.z - c.z) < m; for (const g of K.park) { g.visible = uzak(g, 95); g.ince(g.visible ? Math.hypot(g.position.x - c.x, g.position.z - c.z) : 99); } for (const g of K.sabah) g.visible = uzak(g, 70); for (const a in galeri) galeri[a].g.visible = uzak(galeri[a].g, 80);
       if (G.durum.mod === 'oyun') {
         if (sabahSoz > 0 && (sabahSoz -= dt) <= 0) G.soyle(['dede.sabah', 'mustafa.sabah', 'cem.sabah'][(G.kayit.gun - 1) % 3], { t: 'iyi' });
         const l = bus.l; if (G.durum.asama === 'yikama' && l.x > 171 + M.kx && l.x < 229 + M.kx && l.z > 348 + M.kz && l.z < 368.5 + M.kz) K.gir(); return;
@@ -103,7 +105,7 @@
         K.su = false; const u = Math.min(1, t / 3), o = bus.poz.x, z = bus.poz.z; bus.poz.copy(nokta(200 + yon * 13.5 * yumus(u), .17, 360)); bus.yon = hy; bus.hiz = Math.hypot(bus.poz.x - o, bus.poz.z - z) / Math.max(dt, .001); if (u === 1) { bus.hiz = 0; evre = 'bitti'; t = 7; if (!sira.length && sekme !== 'galeri') sira = ['mustafa.ayna']; }
       }
       // sohbet
-      if ((bekle -= dt) < 0) { if (sira.length) { const id = sira.shift(); konusan = id.split('.')[0]; bekle = G.soyle(id) + G.rast(.35, .8); if (!sira.length) bekle += G.rast(3, 5.5); } else { konusan = ''; if (sekme === 'galeri' || sekme === 'sus') bekle = 3; else sira = sohbet().slice(); } }
+      if ((bekle -= dt) < 0) { if (sira.length) { const id = sira.shift(); konusan = id.split('.')[0]; bekle = G.soyle(id) + G.rast(.35, .8); if (!sira.length) bekle += G.rast(3, 5.5); } else { konusan = ''; if (sekme === 'galeri' || susVar()) bekle = 3; else sira = sohbet().slice(); } }
       kisiler.forEach(({ ad, g }, i) => { const k = konusan === ad && bekle > .6; g.rotation.x = Math.sin(performance.now() / (k ? 190 : 900) + i * 2) * (k ? .045 : .012); g.rotation.z = k ? Math.sin(performance.now() / 310) * .03 : 0; });
       if ((kasik -= dt) < 0) { kasik = G.rast(6, 13); G.ses.bir('kasik', .22); }
       // garson

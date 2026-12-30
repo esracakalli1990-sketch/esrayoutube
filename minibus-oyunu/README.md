@@ -13,11 +13,13 @@ Tarayıcıda çalışan 3D minibüs oyunu. Derleme adımı yok.
 | `js/sahne.js` | Çizici, malzemeler, ıslak zemin yansıması, sinema efektleri, kalite düzeyi |
 | `js/harita.js` | Yol ağı kuralları: ızgara, şeritler, refüj, köşe virajları |
 | `js/sofor.js` | Şoför enerjisi, yemek, uyku, tecrübe ve beceriler |
-| `js/cevre.js` | Gökyüzü, güneş, deniz, yağmur, gece-gündüz |
+| `js/cevre.js` | Gökyüzü, güneş, deniz, hava durumu (yağmur, kar, yol tutuşu), gece-gündüz |
 | `js/dunya.js` | Yollar, apartmanlar, dükkânlar, ağaçlar, duraklar, trafik ışıkları |
-| `js/araclar.js` | Araba ve insan modelleri |
+| `js/modeller.js` | Hazır araç modelleri (üretilmiş dosya, elle düzenlenmez) |
+| `uret/` | `modeller.js` ve `doku/arac-*.webp` üreten betikler: `python yap.py <çıktı> <glb klasörü>` (numpy, pillow, meshoptimizer); kaynaklar YAYIN.md içinde, dosya adı model kimliğinin ilk 8 harfi |
+| `js/araclar.js` | Araç kaplaması ve ayrıntı düzeyleri, trafik arabaları, insan modelleri |
 | `js/minibus.js` | Minibüs modeli, sürüş, çarpışma, kamera |
-| `js/trafik.js` | Diğer arabalar, şerit değiştirme, aynı hattaki rakip minibüsler |
+| `js/trafik.js` | Diğer arabalar, şerit değiştirme, kornaya yol verme, aynı hattaki rakip minibüsler |
 | `js/yolcu.js` | Biniş (ücret otomatik), iniş |
 | `js/rota.js` | Yol bulma ve mavi oklar (otopark çıkışı, benzinlik, yıkama) |
 | `js/bakim.js` | Km, yakıt, benzinlik, arıza ve yol yardımı |
@@ -40,6 +42,7 @@ Telefonda oyun hep yan durur: destekleyen tarayıcıda tam ekran ve yön kilidi,
 - Harita düz bir ızgarada hesaplanır, `D.W` onu kıvırıp dünyaya taşır (`sahne.js`). Oyun kuralları `G.bus.l` ızgara konumunu kullanır.
 - Yeni hat: `ayarlar.js` içindeki `hatlar` listesine kavşak sırası eklenir. Yeni durak adı için replik kaydı da gerekir.
 - Durak, fiyat, geliştirme: `ayarlar.js`. Yeni bir geliştirmenin etkisi, ilgili sistemde `G.kayit.seviye.<ad>` okunarak yazılır.
+- Modifiye parçası, lastik, hava sırası: `ayarlar.js` (`modifiye`, `lastik`, `hava`); görünen parçaları `minibus.js` çizer.
 - Yeni araç, arıza, süs, içecek: `ayarlar.js`. Yeni radyo şarkısı: `ses/` klasörüne dosya, `radyo.js` içindeki `KANAL` listesine adı.
 - Yeni mekân: `dunya.js` içinde `D.mekan` ve `OZEL`; `rota.js` kapılarını kullanarak yol gösterir.
 - Yeni sistem: yeni bir dosyada `G.sistem({ kur(){}, gunBasi(){}, guncelle(dt){} })`, sonra `index.html` içinde `oyun.js` öncesine eklenir.

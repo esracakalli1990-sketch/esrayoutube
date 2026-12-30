@@ -42,7 +42,7 @@ button:disabled{opacity:.5;cursor:default}
 #kazanc b{position:absolute;white-space:nowrap;font-size:24px;font-weight:800;color:var(--koyu);background:var(--sari);border-radius:10px;padding:0 10px;animation:uc 1.1s ease-out forwards}
 @keyframes uc{0%{transform:translateY(16px)}70%{opacity:1}100%{transform:translateY(-22px);opacity:0}}
 @media(prefers-reduced-motion:reduce){#kazanc b{animation:none}}
-#perde{position:fixed;inset:0;overflow:auto;display:flex;padding:20px;touch-action:pan-y;background:linear-gradient(90deg,#0c1115 0,#0c1115e6 34%,#0c111500 75%)}
+#perde{position:fixed;inset:0;overflow:auto;display:flex;padding:20px;touch-action:none;background:linear-gradient(90deg,#0c1115 0,#0c1115e6 34%,#0c111500 75%)}
 #pano{width:min(470px,100%);margin:auto 0 auto min(5vw,70px)}
 #pano h1{margin:0 0 10px;font-size:clamp(40px,8vw,64px);font-weight:800;line-height:.95;color:var(--sari)}
 #pano h2{margin:18px 0 6px;font-size:22px;line-height:1.1}
@@ -115,17 +115,17 @@ button:disabled{opacity:.5;cursor:default}
 .aksam #pano{width:min(440px,46vw);min-width:320px;margin:0 0 0 min(3vw,40px);min-height:100%;display:flex;flex-direction:column}
 .baslik{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:8px}
 .baslik h1{font-size:34px!important;margin:0!important}.baslik b{white-space:nowrap;font-size:18px;font-variant-numeric:tabular-nums}
-.sekmeler{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-bottom:12px}
-.sekmeler button{padding:0 4px;background:#ffffff1c;color:var(--krem);font-size:15px}.sekmeler [aria-selected=true]{background:var(--krem);color:var(--koyu)}
+.sekmeler{display:grid;grid-template-columns:repeat(6,auto);gap:4px;margin-bottom:12px}
+.sekmeler button{padding:0 2px;background:#ffffff1c;color:var(--krem);font-size:15px}.sekmeler [aria-selected=true]{background:var(--krem);color:var(--koyu)}
 .ic{flex:1}.ic p{font-size:15px}.ic h2{margin-top:10px!important}.ic h2 small{font-size:14px;font-weight:500;opacity:.8}.ic em{font-style:normal;color:#ff9d8c}
-.altta{position:sticky;bottom:-14px;display:flex;gap:8px;margin:10px -4px 0;padding:8px 4px 14px;background:linear-gradient(#0c111500,#0c1115f2 30%)}
+.altta{position:sticky;bottom:-14px;display:flex;gap:8px;margin:10px -4px 0;padding:8px 4px 14px;background:linear-gradient(#0c111500,#0c1115 26%)}
 .altta .ana{flex:1;padding:0 12px!important}.altta .yan{background:#3b4349!important;padding:0 12px}
 .uclu{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;margin-bottom:12px}.uclu button,.kanallar button{padding:8px 6px}
 [aria-pressed=true]{background:var(--sari)}
 .renkler,.yazilar{display:flex;flex-wrap:wrap;gap:8px}.renkler button{width:48px;height:44px;padding:0;background:var(--r);border:2px solid #ffffff55;color:var(--krem);font-size:14px}.renkler [aria-pressed=true]{outline:3px solid var(--sari);outline-offset:2px}
 .yazilar button{font-size:13px;padding:0 10px;background:#ffffff1c;color:var(--krem)}.yazilar [aria-pressed=true]{background:var(--sari);color:var(--koyu)}
 .kanallar{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:8px;margin-bottom:12px}
-.kaydir{display:flex;align-items:center;gap:12px;margin-bottom:10px}.kaydir input{flex:1;height:44px;accent-color:var(--sari);touch-action:pan-x}
+.kaydir{display:flex;align-items:center;gap:12px;margin-bottom:10px}.kaydir input{flex:1;height:44px;accent-color:var(--sari);touch-action:none}
 .dosya{display:inline-flex;align-items:center;min-height:44px!important;padding:0 16px;border-radius:10px;font-weight:700;cursor:pointer}.dosya input{position:absolute;opacity:0;width:1px;height:1px}
 .dosya:focus-within{outline:3px solid var(--kirmizi);outline-offset:2px}
 #altyazi{position:fixed;right:3vw;bottom:26px;width:max-content;max-width:min(46vw,560px);padding:9px 18px;border-radius:12px;background:#0b0f12d9;font-size:19px;line-height:1.25}
@@ -138,3 +138,7 @@ button:disabled{opacity:.5;cursor:default}
 .dar .aksam #pano{width:100%}.dar #altyazi{bottom:auto;top:10px;max-width:94vw}
 #pano .altta small{display:block;font-weight:500;font-size:12px;margin-top:2px}
 .alcak #uyari{top:66px;font-size:18px}.kaydir b{min-width:3.2em;text-align:right;font-variant-numeric:tabular-nums}
+
+#kaydirac{position:fixed;width:5px;border-radius:3px;background:var(--sari);opacity:.85;pointer-events:none}
+#hava svg{width:22px;height:22px;vertical-align:-5px}#hava{color:var(--sari)}.kunye{font-size:14px;opacity:.85}
+.alcak .sekmeler button{font-size:13px}

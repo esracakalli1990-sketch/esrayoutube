@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Müsait Bir Yerde</title>
-<meta name="claude:search" content="Tarayıcıda oynanan 3D minibüs (dolmuş) simülasyon oyunu. Oyuncu geniş, uzun bulvarları olan bir sahil şehrinde, her gün değişen hatta sürer, duraktan yolcu alır, ücretler otomatik toplanır, inmek isteyeni indirir, sesli yolcuları dinler, radyo açar, yakıt alır, arızayla uğraşır, rakip minibüslerle yolcu kapışır, yemek yiyip enerji toplar, akşam minibüsünü yıkatıp şoför arkadaşlarıyla çay içer, kredi ya da senetle yeni minibüs alır. Gerçekçi ışık, ıslak asfalt ve akşam yağmuru; klavye, telefonda yan ekranda dokunmatik sol, sağ tuşları ve pedallar. Minibus driving simulator game.">
+<meta name="claude:search" content="Tarayıcıda oynanan 3D minibüs (dolmuş) simülasyon oyunu. Oyuncu geniş, uzun bulvarları olan bir sahil şehrinde, her gün değişen hatta sürer, duraktan yolcu alır, ücretler otomatik toplanır, inmek isteyeni indirir, sesli yolcuları dinler, radyo açar, yakıt alır, arızayla uğraşır, rakip minibüslerle yolcu kapışır, yemek yiyip enerji toplar, akşam minibüsünü yıkatıp şoför arkadaşlarıyla çay içer, kredi ya da senetle yeni minibüs alır. Gerçekçi ışık, ıslak asfalt ve yağmur, kar; klavye, telefonda yan ekranda dokunmatik sol, sağ tuşları ve pedallar. Minibus driving simulator game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <link rel="stylesheet" href="style.css">
 <link rel="manifest" href="manifest.json">
@@ -15,7 +15,7 @@
 
 <div id="hud" hidden>
   <div id="durum">
-    <div class="buyuk"><span id="saat">07:00</span><small id="gun">1. gün</small></div>
+    <div class="buyuk"><span id="saat">07:00</span><small><span id="gun">1. gün</span> <i id="hava"></i></small></div>
     <div id="mesai" title="Mesai"><i></i></div>
     <div class="satir"><span>Hasılat</span><b id="hasilat">0 ₺</b></div>
     <div class="satir"><span>Yolcu</span><b id="yolcu">0/14</b></div>
@@ -70,6 +70,7 @@
   <h1>Müsait Bir Yerde</h1>
   <p>Oyun yükleniyor…</p>
 </div></div>
+<div id="kaydirac" hidden></div>
 <div id="karart" aria-live="polite"></div>
 </div>
 
@@ -84,6 +85,7 @@
 <script src="js/harita.js"></script>
 <script src="js/cevre.js"></script>
 <script src="js/dunya.js"></script>
+<script src="js/modeller.js"></script>
 <script src="js/araclar.js"></script>
 <script src="js/minibus.js"></script>
 <script src="js/efekt.js"></script>

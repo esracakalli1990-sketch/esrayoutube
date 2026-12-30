@@ -65,7 +65,7 @@
       if (d_.asama === 'cikis' && d) d_.asama = 'hat';
       if (d_.asama === 'cikis' && Math.abs(p.x - D.mekan.otopark.park.x) + Math.abs(p.z - D.mekan.otopark.park.z) > 60) d_.asama = 'hat';
       if (d_.son && !Y.icerde.length && d_.asama !== 'yikama' && (bitis += dt) > 2) G.yikamayaGit();
-      if (!G.durum.son) D.hat.duraklar.forEach(i => { const k = duraklar[i]; if ((dogum[i] -= dt) < 0) { gelen(k); dogum[i] = G.rast(8, 18) * (1 - .06 * G.kayit.sofor.beceri.cevre) * (G.tip().ucret > 40 ? .75 : G.tip().ucret > 30 ? .87 : 1) * (1.6 - G.kayit.memnuniyet / 100); } });
+      if (!G.durum.son) D.hat.duraklar.forEach(i => { const k = duraklar[i]; if ((dogum[i] -= dt) < 0) { gelen(k); dogum[i] = G.rast(8, 18) / A.hava[D.hava].yolcu * (1 - .06 * G.kayit.sofor.beceri.cevre) * (G.tip().ucret > 40 ? .75 : G.tip().ucret > 30 ? .87 : 1) * (1.6 - G.kayit.memnuniyet / 100); } });
 
       // durağa geliş ve ayrılış
       if (d) yakin = d;
