@@ -1,21 +1,35 @@
 # Google Play'e giden yol
 
-Oyun internetsiz çalışır; bütün dosyalar klasörün içindedir. Android paketi Capacitor ile yapılır.
+Oyun internetsiz çalışır; bütün dosyalar klasörün içindedir. Android projesi `android/` klasöründedir (Capacitor 9, Node 24, Java 21, Android SDK 37).
 
-1. `capacitor.config.json` içindeki `appId` değerini kendi adresinizle değiştirin. Yayından sonra değiştirilemez.
-2. Android Studio kurulu bilgisayarda: `npm install`, `npm run android:ekle`, `npx cap open android`.
-3. `AndroidManifest.xml` içinde ana etkinliğe `android:screenOrientation="sensorLandscape"` ekleyin.
-4. Oyun değiştikçe: `npm run android:guncelle`.
-5. İmzalı `.aab` üretip Play Console'a yükleyin.
+## Paketleme
+
+- Hazırlık: `npm install`. Oyun değiştikçe: `npm run android:guncelle`.
+- Elle kurulan deneme APK'sı: `android/` içinde `./gradlew assembleDenemeRelease`. Markette para çekilmez, paket doğrudan eklenir. Paket adı `…oyun.deneme` olduğu için mağaza sürümüyle yan yana kurulabilir.
+- Mağaza paketi: `./gradlew bundleMagazaRelease`. İmza bilgisi `android/imza.properties` dosyasından okunur (`dosya`, `sifre`, `ad`, `adSifre`); bu dosya ve anahtar depoya girmez. Anahtarın yedeğini saklayın.
+- Deneme APK'sı, üretildiği bilgisayarın deneme anahtarıyla imzalanır. Başka bilgisayarda üretilen yenisi eskisinin üstüne kurulmaz; önce eskisi silinir, kayıt da onunla gider.
+- Her yeni yüklemede `android/app/build.gradle` içindeki `versionCode` bir artırılır.
+
+## Market (gerçek parayla oyun parası)
+
+Kod hazır: `js/market.js` ve `android/app/src/main/java/com/musaitbiryerde/oyun/MarketPlugin.java` (Google Play Billing). Gerçek satış yalnız Play üzerinden kurulan mağaza sürümünde çalışır. Açmak için:
+
+1. Play Console'da geliştirici ve ödeme (satıcı) hesabını tamamlayın.
+2. Mağaza paketini kapalı teste yükleyin.
+3. "Tek seferlik ürünler" bölümünde `js/ayarlar.js` içindeki kimliklerle üç ürün açın: `para_3000`, `para_10000`, `para_30000`. Fiyatı orada siz belirlersiniz; oyun Play'den gelen fiyatı gösterir.
+4. Lisans denemesi hesabıyla satın almayı, iptali ve bekleyen ödemeyi deneyin.
+
+Bilinen sınır: ödemeler telefonda işlenir, sunucu doğrulaması yoktur. Kırılmış telefonda bedava para alınabilir; oyun çevrimdışı ve tek kişilik olduğu için bu yalnız o oyuncunun kaydını etkiler. İade edilen satın almada verilen oyun parası geri alınmaz.
 
 ## Yayından önce yapılacaklar
 
 - [ ] En az üç gerçek telefonda deneme (biri zayıf bir model)
-- [ ] Android geri tuşu: duraklat menüsünü açsın
-- [ ] Kaydın telefonda kalıcı depoya taşınması
-- [ ] Uygulama simgesinin son hali, mağaza ekran görüntüleri, tanıtım görseli
-- [ ] Gizlilik politikası sayfası, içerik derecelendirme anketi
-- [ ] Play Console geliştirici hesabı ve kapalı test
+- [x] Android geri tuşu: duraklat menüsünü açar
+- [x] Kayıt telefonun kalıcı deposunda (`KayitDefteri.java`)
+- [x] Uygulama simgesi
+- [ ] Mağaza ekran görüntüleri, tanıtım görseli
+- [ ] Gizlilik politikası sayfası, içerik derecelendirme anketi (uygulama içi satın alma var diye işaretleyin)
+- [ ] Play Console geliştirici hesabı, ödeme hesabı, market ürünleri ve kapalı test
 
 ## Kullanılan dış parçalar
 

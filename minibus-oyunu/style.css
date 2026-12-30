@@ -1,9 +1,9 @@
-@font-face{font-family:"Baloo 2";font-weight:500;font-display:swap;src:url(yazi/baloo-2-latin-ext-500-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+1E00-1E9F,U+20A0-20C0}
-@font-face{font-family:"Baloo 2";font-weight:500;font-display:swap;src:url(yazi/baloo-2-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+2212}
-@font-face{font-family:"Baloo 2";font-weight:700;font-display:swap;src:url(yazi/baloo-2-latin-ext-700-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+1E00-1E9F,U+20A0-20C0}
-@font-face{font-family:"Baloo 2";font-weight:700;font-display:swap;src:url(yazi/baloo-2-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+2212}
-@font-face{font-family:"Baloo 2";font-weight:800;font-display:swap;src:url(yazi/baloo-2-latin-ext-800-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+1E00-1E9F,U+20A0-20C0}
-@font-face{font-family:"Baloo 2";font-weight:800;font-display:swap;src:url(yazi/baloo-2-latin-800-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+2212}
+@font-face{font-family:"Baloo 2";font-weight:500;font-display:swap;src:url(yazi/baloo-2-latin-ext-500-normal.woff2) format("woff2");unicode-range:U+0100-0130,U+0132-02BA,U+1E00-1E9F,U+20A0-20C0}
+@font-face{font-family:"Baloo 2";font-weight:500;font-display:swap;src:url(yazi/baloo-2-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+2000-206F,U+2212}
+@font-face{font-family:"Baloo 2";font-weight:700;font-display:swap;src:url(yazi/baloo-2-latin-ext-700-normal.woff2) format("woff2");unicode-range:U+0100-0130,U+0132-02BA,U+1E00-1E9F,U+20A0-20C0}
+@font-face{font-family:"Baloo 2";font-weight:700;font-display:swap;src:url(yazi/baloo-2-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+2000-206F,U+2212}
+@font-face{font-family:"Baloo 2";font-weight:800;font-display:swap;src:url(yazi/baloo-2-latin-ext-800-normal.woff2) format("woff2");unicode-range:U+0100-0130,U+0132-02BA,U+1E00-1E9F,U+20A0-20C0}
+@font-face{font-family:"Baloo 2";font-weight:800;font-display:swap;src:url(yazi/baloo-2-latin-800-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+2000-206F,U+2212}
 :root{--koyu:#11161a;--krem:#f4f5f3;--sari:#ffb52e;--kirmizi:#e23a24;--mavi:#1593a5;--cam:#0b0f12b8}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -17,6 +17,8 @@ button:focus-visible{outline:3px solid var(--kirmizi);outline-offset:2px}
 button:disabled{opacity:.5;cursor:default}
 #hud{position:fixed;inset:0;pointer-events:none}
 #hud button{pointer-events:auto}
+/* kurulu uygulama: kamera çentiği yan tarafta kalır */
+.uygulama #hud{left:env(safe-area-inset-left);right:env(safe-area-inset-right)}#oyun.uygulama #perde{padding-left:max(20px,env(safe-area-inset-left))}
 #durum{position:absolute;top:12px;left:12px;width:186px;padding:10px 14px 14px;border-radius:14px;background:var(--cam)}
 .buyuk{display:flex;justify-content:space-between;align-items:baseline;font:800 32px/1 "Baloo 2",sans-serif;font-variant-numeric:tabular-nums}
 .buyuk small{font-size:15px}
@@ -113,6 +115,14 @@ button:disabled{opacity:.5;cursor:default}
 #yardim div{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 #yardim button{padding:9px 8px}#yardim small,.uclu small,.kanallar small{display:block;font-weight:500;font-size:13px;margin-top:3px}
 #sesler{top:284px}
+
+/* market */
+.kasaMarket{display:flex;align-items:center;gap:8px}.kasaMarket button,#pano .marketAc{min-height:36px;padding:0 12px;font-size:15px;background:var(--sari);color:var(--koyu)}
+#pano .marketAc{min-height:56px;font-size:inherit;padding:0 20px}
+.paketler{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.paketler button{display:grid;gap:4px;padding:10px 6px;text-align:center;background:#ffffff1c;color:var(--krem);border:2px solid #ffffff2e}
+.aksam .baslik h1{white-space:nowrap}.paketler b{font-size:21px;line-height:1.1;color:var(--sari)}.paketler small{font-size:13px;font-weight:500;min-height:2.4em;line-height:1.2}.paketler span{padding:7px 0;border-radius:8px;background:var(--sari);color:var(--koyu);font-size:15px;white-space:nowrap}
+.paketler button:disabled{opacity:.55}.not{padding:9px 13px;border-radius:10px;background:#1593a533;border:1px solid #1593a5;font-size:15px}
 
 /* akşam panosu */
 #perde.aksam{padding:14px 20px;background:linear-gradient(90deg,#0c1115f2 0,#0c1115e0 36%,#0c111500 56%)}

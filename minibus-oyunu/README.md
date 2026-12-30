@@ -28,6 +28,8 @@ Tarayıcıda çalışan 3D minibüs oyunu. Derleme adımı yok.
 | `js/rota.js` | Yol bulma ve mavi oklar (otopark çıkışı, benzinlik, yıkama) |
 | `js/bakim.js` | Km, yakıt, benzinlik, arıza ve yol yardımı |
 | `js/para.js` | Galeri, kredi, senet, süsleme kuralları |
+| `js/market.js` | Gerçek parayla oyun parası: Google Play ödemesi ya da deneme kipi; paketler `ayarlar.js` içinde |
+| `android/` | Android uygulaması: tam ekran, kalıcı kayıt, Play ödemesi. Paketleme `YAYIN.md` içinde |
 | `js/sehir.js` | Geçitteki yayalar, kaldırımda yürüyenler, günlük görev |
 | `js/aksam.js` | Yıkama, çay masası sohbeti, günün hesabı |
 | `js/radyo.js` | Radyo kanalları ve oyuncunun kendi müziği |

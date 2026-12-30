@@ -13,23 +13,25 @@
   G.sinir = (v, a, b) => Math.max(a, Math.min(b, v));
 
   // Kalıcı kayıt (bu tarayıcıda). Alan eklerken varsayılanı buraya yaz.
+  // Uygulamada Android'in kalıcı deposu (KayitDefteri), tarayıcıda localStorage.
+  G.depo = window.KayitDefteri ? { oku: a => KayitDefteri.oku(a), yaz: (a, d) => KayitDefteri.yaz(a, d) } : { oku: a => { try { return localStorage.getItem(a); } catch { return null; } }, yaz: (a, d) => { try { localStorage.setItem(a, d); return true; } catch { return false; } } };
   const ANAHTAR = 'musait-kayit';
   const bos = () => ({ gun: 1, para: G.ayar.baslangicPara, seviye: { motor: 0, koltuk: 0, klima: 0, muavin: 0, turbo: 0, fren: 0, kaporta: 0, sase: 0 }, lastik: 'normal', lastikler: ['normal'], memnuniyet: 70, rekor: 0,
     yakit: 1, arac: { tip: 'emektar', km: G.ayar.araclar.emektar.km, alis: G.ayar.araclar.emektar.km, bakim: G.ayar.araclar.emektar.km, ariza: 0 }, yedek: null, borc: null,
     sus: { alt: 0, jant: 0, neon: 0, yazi: 0 }, sahip: [], enerji: 100, sofor: { xp: 0, beceri: { dayan: 0, dil: 0, usta: 0, cevre: 0 } }, radyo: { kanal: 1, ses: .7 } });
   G.kayit = bos();
   try {
-    const k = JSON.parse(localStorage.getItem(ANAHTAR));
+    const k = JSON.parse(G.depo.oku(ANAHTAR));
     if (k) G.kayit = { ...bos(), ...k, seviye: { ...bos().seviye, ...k.seviye }, arac: { ...bos().arac, ...k.arac }, sus: { ...bos().sus, ...k.sus }, radyo: { ...bos().radyo, ...k.radyo }, sofor: { xp: k.sofor?.xp || 0, beceri: { ...bos().sofor.beceri, ...k.sofor?.beceri } } };
   } catch {}
-  G.kaydet = () => { try { localStorage.setItem(ANAHTAR, JSON.stringify(G.kayit)); } catch {} };
+  G.kaydet = () => G.depo.yaz(ANAHTAR, JSON.stringify(G.kayit));
   G.sifirla = () => { G.kayit = bos(); G.kaydet(); };
 
   // Oyuncunun ayarları: kayıttan ayrı durur, "Baştan başla" bunları silmez.
   const TERCIH = 'musait-tercih';
   G.tercih = { yon: 'tus', hassas: 1, boy: 1, serit: true, uyari: true, titre: true, kalite: -1, kare: 60, kamera: 0 };      // kalite -1: otomatik
-  try { Object.assign(G.tercih, JSON.parse(localStorage.getItem(TERCIH))); } catch {}
-  G.tercihKaydet = () => { try { localStorage.setItem(TERCIH, JSON.stringify(G.tercih)); } catch {} };
+  try { Object.assign(G.tercih, JSON.parse(G.depo.oku(TERCIH))); } catch {}
+  G.tercihKaydet = () => G.depo.yaz(TERCIH, JSON.stringify(G.tercih));
 
   G.durum = { mod: 'menu', gecen: 0 };   // mod: menu | oyun | dur | aksam
   G.yeniGun = (gece = false) => Object.assign(G.durum, { gece, kapandi: false, gecen: 0, hasilat: 0, tasinan: 0, ceza: 0, hasar: 0, metre: 0, son: false, asama: gece ? 'hat' : 'cikis', gider: { yakit: 0, tamir: 0, yikama: 0, ikram: 0, yemek: 0 }, yolVerilen: 0 });
@@ -51,10 +53,12 @@
     G.ekran = cevir ? { w: h, h: w } : { w, h };
     k.style.width = G.ekran.w + 'px'; k.style.height = G.ekran.h + 'px';
     k.style.transform = cevir ? `translateX(${w}px) rotate(90deg)` : '';
-    k.classList.toggle('dokunmatik', G.dokunmatik); k.classList.toggle('alcak', G.ekran.h < 520); k.classList.toggle('dar', G.ekran.w < 700);
+    k.classList.toggle('dokunmatik', G.dokunmatik); k.classList.toggle('uygulama', !!G.uygulama); k.classList.toggle('alcak', G.ekran.h < 520); k.classList.toggle('dar', G.ekran.w < 700);
   };
   // Kullanıcı dokunuşundan çağrılmalı. Desteklenmeyen yerde sessizce geçer.
+  G.uygulama = !!window.Capacitor?.isNativePlatform?.();        // telefona kurulu uygulama: tam ekranı ve yönü Android tarafı ayarlar
   G.tamEkran = async () => {
+    if (G.uygulama) return;
     try { if (!document.fullscreenElement) await document.documentElement.requestFullscreen({ navigationUI: 'hide' }); await screen.orientation.lock('landscape'); } catch {}
   };
 

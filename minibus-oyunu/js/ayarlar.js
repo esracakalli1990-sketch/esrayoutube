@@ -10,6 +10,14 @@ G.ayar = {
   },
   ucret: 25,                 // kişi başı
   baslangicPara: 500,
+
+  // Market: gerçek parayla satılan oyun parası. id'ler Play Console'daki ürün adlarıyla aynı olmalı.
+  // Satış fiyatını Google Play belirler ve gönderir; "deneme" yalnız deneme sürümünde gösterilen örnek fiyattır.
+  market: [
+    { id: 'para_3000', ad: 'Harçlık', para: 3000, not: 'Lastik ve bakım', deneme: '39,99 TL' },
+    { id: 'para_10000', ad: 'Esnaf kasası', para: 10000, not: 'İyi bir modifiye', deneme: '99,99 TL' },
+    { id: 'para_30000', ad: 'Filo sermayesi', para: 30000, not: 'Lüks minibüs', deneme: '249,99 TL' }
+  ],
   kapasite: 14,
   depoMetre: 7200,           // dolu depoyla gidilen yol (m, yaklaşık iki gün)
   depoFiyat: 720,            // boş depoyu doldurma

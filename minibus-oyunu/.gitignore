@@ -1,4 +1,8 @@
 node_modules/
 www/
-android/
+android/imza.properties
+*.keystore
+*.jks
+*.apk
+*.aab
 ios/

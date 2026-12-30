@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Müsait Bir Yerde</string>
+    <string name="title_activity_main">Müsait Bir Yerde</string>
+    <string name="package_name">com.musaitbiryerde.oyun</string>
+    <string name="custom_url_scheme">com.musaitbiryerde.oyun</string>
+</resources>

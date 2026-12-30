@@ -54,7 +54,7 @@
   const bas = (id, f) => $(id).addEventListener('click', e => { f(); e.currentTarget.blur(); });
   const KD = D.kalite; bas('bAyar', () => { duraklat(); ayarlar(); });
   bas('bRadyo', eylem.KeyR); bas('bYemek', () => yemek()); bas('bBenzin', () => benzinlik()); bas('tKapi', eylem.KeyE); bas('tKorna', eylem.KeyH); bas('bKamera', eylem.KeyC); bas('bSes', eylem.KeyM); bas('bDur', () => duraklat()); bas('bTam', () => document.fullscreenElement ? document.exitFullscreen() : G.tamEkran());
-  $('bTam').hidden = !document.fullscreenEnabled;
+  $('bTam').hidden = G.uygulama || !document.fullscreenEnabled;
 
   G.on('kazanc', t => {              // hasılatın yanında uçuşan kazanç
     const p = document.createElement('b'); p.textContent = '+' + tl(t); $('kazanc').append(p); setTimeout(() => p.remove(), 1100);
@@ -214,15 +214,36 @@
     if (G.durum.mod !== 'oyun') return; G.durum.mod = 'dur'; $('hud').hidden = true; G.ses.dur(); G.yay('dur'); birak(); molaCiz();
   }
   function molaCiz() {
-    const ciz = () => { pano(`<h1>Mola</h1><p>Gün durdu, yolcular bekliyor.</p><button class="ana" id="pDevam">Devam et</button> <button class="yan" id="pAyar">Ayarlar</button> <button class="yan" id="pBitir">Mesaiyi bitir</button>${radyoHtml()}<h2>Tuşlar</h2><dl>${nasil}</dl>`, { pDevam: devam, pAyar: ayarlar, pBitir: () => { G.ses.baslat(); G.yay('devam'); G.gunBitir(); } }); radyoBagla(ciz); }; ciz();
+    const ciz = () => { pano(`<h1>Mola</h1><p>Gün durdu, yolcular bekliyor.</p><button class="ana" id="pDevam">Devam et</button> <button class="yan" id="pAyar">Ayarlar</button> <button class="yan" id="pBitir">Mesaiyi bitir</button> <button class="marketAc" id="pMarket">Market</button>${radyoHtml()}<h2>Tuşlar</h2><dl>${nasil}</dl>`, { pDevam: devam, pAyar: ayarlar, pMarket: () => market(molaCiz), pBitir: () => { G.ses.baslat(); G.yay('devam'); G.gunBitir(); } }); radyoBagla(ciz); }; ciz();
   }
   function devam() { $('perde').hidden = true; $('hud').hidden = false; G.durum.mod = 'oyun'; G.ses.baslat(); G.yay('devam'); if (dokunmatik) G.tamEkran(); }
   G.anaMenu = () => {
     $('hud').hidden = true; $('altyazi').hidden = true; const k = G.kayit, eski = k.gun > 1;
     pano(`<h1>Müsait Bir Yerde</h1><p>Sabah otoparktan çık, hattında yolcu taşı. Akşam minibüsü yıkamaya çek, çayını iç, hesabını gör, ertesi güne hazırlan.</p>${eski ? `<p><b>${G.tip().ad}</b>, ${Math.floor(k.arac.km).toLocaleString('tr-TR')} km. Kasada <b>${tl(k.para)}</b>.${k.borc ? ' ' + G.para.borcYazi() + '.' : ''}</p>` : ''}<dl>${nasil}</dl>
-      <button class="ana" id="pBasla">${eski ? k.gun + '. güne başla' : 'Kontağı çevir'}</button> <button class="yan" id="pAyar">Ayarlar</button> ${eski ? '<button class="yan" id="pYeni">Baştan başla</button>' : ''}`,
-      { pBasla: basla, pAyar: ayarlar, ...(eski && { pYeni: e => { if (e.target.dataset.emin) { G.sifirla(); G.bus.modelKur(); G.anaMenu(); } else { e.target.dataset.emin = 1; e.target.textContent = 'Kayıt silinsin mi?'; } } }) });
+      <button class="ana" id="pBasla">${eski ? k.gun + '. güne başla' : 'Kontağı çevir'}</button> <button class="yan" id="pAyar">Ayarlar</button> <button class="marketAc" id="pMarket">Market</button> ${eski ? '<button class="yan" id="pYeni">Baştan başla</button>' : ''}`,
+      { pBasla: basla, pAyar: ayarlar, pMarket: () => market(G.anaMenu), ...(eski && { pYeni: e => { if (e.target.dataset.emin) { G.sifirla(); G.bus.modelKur(); G.anaMenu(); } else { e.target.dataset.emin = 1; e.target.textContent = G.market.aldi() ? 'Satın aldığın para da silinsin mi?' : 'Kayıt silinsin mi?'; } } }) });
   };
+
+  /* market: gerçek parayla oyun parası (market.js) */
+  let marketAcik = null;
+  function market(geri) {
+    const M = G.market, ciz = () => {
+      const u = M.urunler;
+      pano(`<div class="baslik"><h1>Market</h1><button class="yan" id="pGeri">Geri</button></div><p>Kasada <b>${tl(G.kasa())}</b> oyun parası var. Oyunun tamamı para vermeden de oynanır.</p>
+        ${u.length && M.durum ? `<p class="not" role="status"><b>${M.durum}</b></p>` : M.deneme ? '<p class="not"><b>Deneme sürümü:</b> gerçek para çekilmez, paket hemen kasaya eklenir. Yazan fiyatlar örnektir.</p>' : ''}
+        ${u.length ? `<div class="paketler">${u.map((p, i) => `<button data-paket="${i}" ${M.mesgul ? 'disabled' : ''}><b>${tl(p.para)}</b><small><strong>${p.ad}</strong><br>${p.not}</small><span>${M.deneme ? 'Dene ' : ''}${p.fiyat}</span></button>`).join('')}</div>` : `<p class="not">${M.durum || 'Mağazaya bağlanılıyor…'}</p>${M.durum ? '<button class="yan" id="pTekrar">Tekrar dene</button>' : ''}`}
+        ${M.deneme ? '' : '<p>Ödemeyi Google Play alır. 18 yaşından küçüksen önce ailene sor. Alınan oyun parası gerçek paraya çevrilemez.</p>'}`, { pGeri: () => { marketAcik = null; geri(); }, ...(!u.length && M.durum && { pTekrar: () => M.baglan() }) });
+      $('pano').querySelectorAll('[data-paket]').forEach(b => b.onclick = () => M.al(u[+b.dataset.paket].id));
+    };
+    M.durum = ''; marketAcik = ciz; if (!M.urunler.length) M.baglan(); ciz();
+  }
+  G.on('market', () => marketAcik?.());
+  /* Android geri tuşu: oyunda durdurur, menülerde bir geri gider */
+  G.geriTus = () => {
+    if (G.durum.mod === 'oyun') return duraklat(); const b = $('pGeri'); if (b && !$('perde').hidden) return b.click();
+    if (G.durum.mod === 'dur') return devam(); if (G.durum.mod === 'menu') window.Capacitor?.Plugins?.App?.exitApp?.();
+  };
+  window.Capacitor?.Plugins?.App?.addListener?.('backButton', G.geriTus);
 
   /* akşam: solda pano, sağda yıkama ve çay masası */
   let rapor, sekme = 'hesap', icti = '';
@@ -261,8 +282,8 @@
   let tip = 'orta', emin = '';
   function aksamCiz() {
     const y = $('perde').scrollTop, d = G.kayit;
-    pano(`<div class="baslik"><h1>${rapor.gun}. ${rapor.gece ? 'gece' : 'gün'} bitti</h1><b>Kasa ${tl(d.para)}</b></div><div class="sekmeler" role="tablist">${SEKME.map(([k, ad]) => `<button role="tab" data-sekme="${k}" aria-selected="${sekme === k}">${ad}</button>`).join('')}</div><div class="ic">${IC[sekme]()}</div>
-      <div class="altta"><button class="ana" id="pUyu">Eve git, uyu</button>${rapor.gece ? '' : `<button class="yan" id="pCalis">Gece vardiyası<small>${G.sofor.geceOlur() ? 'ücret 1,5 kat, yollar tenha' : `${A.vardiya.gece.enerji} enerji ister, yemek ye`}</small></button>`}</div>`, { pUyu: uyu, ...(rapor.gece ? {} : { pCalis: calis }) });
+    pano(`<div class="baslik"><h1>${rapor.gun}. ${rapor.gece ? 'gece' : 'gün'} bitti</h1><div class="kasaMarket"><b>Kasa ${tl(d.para)}</b><button id="pMarket" aria-label="Market: oyun parası al">Market</button></div></div><div class="sekmeler" role="tablist">${SEKME.map(([k, ad]) => `<button role="tab" data-sekme="${k}" aria-selected="${sekme === k}">${ad}</button>`).join('')}</div><div class="ic">${IC[sekme]()}</div>
+      <div class="altta"><button class="ana" id="pUyu">Eve git, uyu</button>${rapor.gece ? '' : `<button class="yan" id="pCalis">Gece vardiyası<small>${G.sofor.geceOlur() ? 'ücret 1,5 kat, yollar tenha' : `${A.vardiya.gece.enerji} enerji ister, yemek ye`}</small></button>`}</div>`, { pUyu: uyu, pMarket: () => market(aksamCiz), ...(rapor.gece ? {} : { pCalis: calis }) });
     $('perde').className = 'aksam'; $('perde').scrollTop = y;
     const hep = (s, f) => $('pano').querySelectorAll(s).forEach(b => b.onclick = () => { f(b.dataset, b); aksamCiz(); });
     hep('[data-sekme]', q => { sekme = q.sekme; emin = ''; G.aksam.arka = false; G.aksam.sekme(sekme); y0(); });
