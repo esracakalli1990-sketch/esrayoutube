@@ -26,7 +26,8 @@ Tarayıcıda çalışan 3D minibüs oyunu. Derleme adımı yok.
 | `js/aksam.js` | Yıkama, çay masası sohbeti, günün hesabı |
 | `js/radyo.js` | Radyo kanalları ve oyuncunun kendi müziği |
 | `js/efekt.js` | Duman, su, köpük parçacıkları |
-| `js/arayuz.js` | Göstergeler, direksiyon ve klavye, menüler |
+| `js/surus.js` | Sol/sağ tuşları, şeritte tutma yardımı, tehlike uyarısı, titreşim |
+| `js/arayuz.js` | Göstergeler, direksiyon ve klavye, menüler, ayarlar ekranı |
 | `js/ses.js` | Kayıtlı sesler, motor, konuşma sırası |
 | `js/replikler.js` | Yolcu replikleri ve `ses/yolcu.mp3` içindeki yerleri |
 | `js/sozler.js` | Şoförler, usta, galerici, spikerler: sözler ve `ses/kisiler.mp3` içindeki yerleri |
@@ -42,6 +43,7 @@ Telefonda oyun hep yan durur: destekleyen tarayıcıda tam ekran ve yön kilidi,
 - Yeni araç, arıza, süs, içecek: `ayarlar.js`. Yeni radyo şarkısı: `ses/` klasörüne dosya, `radyo.js` içindeki `KANAL` listesine adı.
 - Yeni mekân: `dunya.js` içinde `D.mekan` ve `OZEL`; `rota.js` kapılarını kullanarak yol gösterir.
 - Yeni sistem: yeni bir dosyada `G.sistem({ kur(){}, gunBasi(){}, guncelle(dt){} })`, sonra `index.html` içinde `oyun.js` öncesine eklenir.
+- Oyuncu ayarı: varsayılanı `cekirdek.js` içindeki `G.tercih`, düğmesi `arayuz.js` içindeki `ayarlar()`. Kamera açıları: `ayarlar.js`, `kamera`.
 - Olaylar: `G.on(ad, fn)`: `bindi`, `indi`, `kazanc`, `kaza`, `ceza`, `kapi`, `gunSonu`, `aksam`, `ariza`, `gider`, `radyo`, `soz`, `ipucu`.
 
 ## Sıradaki fikirler

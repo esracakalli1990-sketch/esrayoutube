@@ -166,7 +166,7 @@
   /* --- kalite: cihazın hızına göre kendiliğinden düşer veya çıkar --- */
   D.kalite = {
     SEVIYE: [{ ad: 'Düşük', oran: 1, golge: 0, efekt: false, uzak: 140, agac: 45 }, { ad: 'Orta', oran: 1.25, golge: 1024, efekt: true, uzak: 200, agac: 70 }, { ad: 'Yüksek', oran: 1.75, golge: 2048, efekt: true, uzak: 290, agac: 105 }],
-    seviye: G.dokunmatik ? 1 : 2, oto: true, sure: 0, kare: 0,
+    seviye: G.tercih.kalite >= 0 ? G.tercih.kalite : G.dokunmatik ? 1 : 2, oto: G.tercih.kalite < 0, sure: 0, kare: 0,
     uygula(s, elle) {
       this.seviye = s; if (elle) this.oto = false; const k = this.SEVIYE[s], g = D.gunes;
       cizici.setPixelRatio(Math.min(devicePixelRatio, k.oran)); G.boyut?.();

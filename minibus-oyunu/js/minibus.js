@@ -60,7 +60,7 @@
   // gölgeyi yere oturtan yumuşak karartı
   const kar = new T.Mesh(new T.PlaneGeometry(3.6, 8), new T.MeshBasicMaterial({ map: D.doku(D.tuval(64, 64, x => { x.filter = 'blur(7px)'; x.fillRect(14, 10, 36, 44); }), false, false), transparent: true, opacity: .75, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 })); kar.rotation.x = -PI / 2; kar.position.y = .02; g.add(kar);
 
-  const bus = G.bus = { poz: g.position, yon: 0, hiz: 0, dir: 0, kapi: false, kamera: 0, kazaBekle: 0, girdi: { gaz: 0, fren: 0, sol: 0, sag: 0 }, grup: g };
+  const bus = G.bus = { poz: g.position, yon: 0, hiz: 0, dir: 0, kapi: false, kamera: G.tercih.kamera, yardim: 0, kazaBekle: 0, girdi: { gaz: 0, fren: 0, sol: 0, sag: 0 }, grup: g };
   bus.ileri = () => ({ x: Math.sin(bus.yon), z: Math.cos(bus.yon) });
   // sahne ışığı: far lambası akşam çay masasına ya da galeriye taşınır (yeni ışık eklenmez, telefon yorulmaz)
   let tasinan = false; const isikKoy = s => {
@@ -135,7 +135,7 @@
         else bus.hiz -= Math.sign(bus.hiz) * Math.min(Math.abs(bus.hiz), 1.8 * dt);
         if (bus.hiz > azami) bus.hiz = Math.max(azami, bus.hiz - 6 * dt);
         const hedef = (i.sol - i.sag) * (.62 - .4 * Math.min(1, Math.abs(bus.hiz) / azami));
-        bus.dir += (hedef - bus.dir) * Math.min(1, dt * 7);
+        const h2 = hedef + (bus.engelli === 2 ? 0 : bus.yardim); bus.dir += (h2 - bus.dir) * Math.min(1, dt * 7);
         bus.yon += bus.hiz * Math.tan(bus.dir) / 3.9 * dt;
         const f = bus.ileri(), yol = bus.hiz * dt; bus.poz.x += f.x * yol; bus.poz.z += f.z * yol; G.durum.metre += Math.abs(yol);
         bus.kazaBekle -= dt;
@@ -168,14 +168,15 @@
       bak.set(b.x, 1.5, b.z); const v = bak.clone().sub(kamera.position).normalize(); bak.x += v.z * s; bak.z -= v.x * s;
       kamera.lookAt(bak); ilk = true; return;
     }
-    if (bus.kamera === 1) {          // sürücü gözü
+    const K = A.kamera[bus.kamera] || A.kamera[0];
+    if (!K.uzak) {          // sürücü gözü
       kamera.position.set(b.x + f.x * 2.9 + f.z * .4, 1.95, b.z + f.z * 2.9 - f.x * .4);
       kamera.lookAt(b.x + f.x * 20, 1.2, b.z + f.z * 20); return;
     }
-    const u = 8.6 + Math.abs(bus.hiz) * .05;
-    hedef.set(b.x - f.x * u, 3.75, b.z - f.z * u); { const q = D.L(hedef.x, hedef.z), w = D.W(G.sinir(q.x, -16, D.SX + 16), G.sinir(q.z, -16, D.SZ + 26)); hedef.x = w.x; hedef.z = w.z; }
+    const u = K.uzak + Math.abs(bus.hiz) * .05;
+    hedef.set(b.x - f.x * u, K.yuksek, b.z - f.z * u); { const q = D.L(hedef.x, hedef.z), w = D.W(G.sinir(q.x, -16, D.SX + 16), G.sinir(q.z, -16, D.SZ + 26)); hedef.x = w.x; hedef.z = w.z; }
     if (ilk) { kamera.position.copy(hedef); ilk = false; } else kamera.position.lerp(hedef, 1 - Math.exp(-dt * 5));
-    kamera.lookAt(b.x + f.x * 6, 1.75, b.z + f.z * 6);
-    const fov = (kamera.aspect < 1 ? 72 : 54) + Math.abs(bus.hiz) * .7; if (Math.abs(fov - kamera.fov) > .05) { kamera.fov = fov; kamera.updateProjectionMatrix(); }
+    kamera.lookAt(b.x + f.x * K.bak, 1, b.z + f.z * K.bak);
+    const fov = (kamera.aspect < 1 ? 72 : K.acik) + Math.abs(bus.hiz) * .7; if (Math.abs(fov - kamera.fov) > .05) { kamera.fov = fov; kamera.updateProjectionMatrix(); }
   }
 }

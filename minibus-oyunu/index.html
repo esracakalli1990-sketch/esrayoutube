@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Müsait Bir Yerde</title>
-<meta name="claude:search" content="Tarayıcıda oynanan 3D minibüs (dolmuş) simülasyon oyunu. Oyuncu geniş, uzun bulvarları olan bir sahil şehrinde, her gün değişen hatta sürer, duraktan yolcu alır, ücretler otomatik toplanır, inmek isteyeni indirir, sesli yolcuları dinler, radyo açar, yakıt alır, arızayla uğraşır, rakip minibüslerle yolcu kapışır, yemek yiyip enerji toplar, akşam minibüsünü yıkatıp şoför arkadaşlarıyla çay içer, kredi ya da senetle yeni minibüs alır. Gerçekçi ışık, ıslak asfalt ve akşam yağmuru; klavye, telefonda yan ekranda dokunmatik direksiyon ve pedallar. Minibus driving simulator game.">
+<meta name="claude:search" content="Tarayıcıda oynanan 3D minibüs (dolmuş) simülasyon oyunu. Oyuncu geniş, uzun bulvarları olan bir sahil şehrinde, her gün değişen hatta sürer, duraktan yolcu alır, ücretler otomatik toplanır, inmek isteyeni indirir, sesli yolcuları dinler, radyo açar, yakıt alır, arızayla uğraşır, rakip minibüslerle yolcu kapışır, yemek yiyip enerji toplar, akşam minibüsünü yıkatıp şoför arkadaşlarıyla çay içer, kredi ya da senetle yeni minibüs alır. Gerçekçi ışık, ıslak asfalt ve akşam yağmuru; klavye, telefonda yan ekranda dokunmatik sol, sağ tuşları ve pedallar. Minibus driving simulator game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <link rel="stylesheet" href="style.css">
 <link rel="manifest" href="manifest.json">
@@ -35,13 +35,14 @@
     <div class="dugmeler">
       <button id="bDur" aria-label="Duraklat">Dur</button>
       <button id="bKamera" aria-label="Kamerayı değiştir">Kamera</button>
-      <button id="bKalite" aria-label="Grafik kalitesi">Grafik</button>
+      <button id="bAyar" aria-label="Ayarlar">Ayarlar</button>
       <button id="bTam" aria-label="Tam ekran">Tam ekran</button>
       <button id="bSes" aria-label="Sesi aç veya kapat">Ses</button>
     </div>
   </div>
   <div id="sesler" aria-live="polite"></div>
   <div id="alt"><b id="hiz">0</b><small>km/s</small><span id="siradaki"></span></div>
+  <div id="uyari" role="alert" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 23 21H1z" fill="currentColor"/><path d="M11 9h2v6h-2zM11 16.6h2v2h-2z" fill="#e23a24"/></svg><span></span></div>
   <div id="ipucu" hidden></div>
   <div id="yardim" role="dialog" aria-label="Yol yardımı" hidden></div>
   <div id="yemek" role="dialog" aria-label="Yemek molası" hidden></div>
@@ -53,6 +54,9 @@
         <path d="M-76-8H76V14H22L12 78H-12L-22 14H-76Z" fill="#22282c"/><circle r="27" fill="#1593a5"/>
         <path d="M-9-97H9V-71H-9Z" fill="#ffc93c"/><path d="M-13-6H13V6H-13Z" fill="#fff3d9"/>
       </svg>
+    </div>
+    <div id="yonler">
+      <button data-y="sol" aria-label="Sola dön"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M31 8 13 24l18 16z" fill="currentColor"/></svg></button><button data-y="sag" aria-label="Sağa dön"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M17 8l18 16-18 16z" fill="currentColor"/></svg></button>
     </div>
     <div id="pedallar">
       <button id="tKorna">Korna</button><button id="tKapi">Kapı</button>
@@ -91,6 +95,7 @@
 <script src="js/yolcu.js"></script>
 <script src="js/sehir.js"></script>
 <script src="js/aksam.js"></script>
+<script src="js/surus.js"></script>
 <script src="js/arayuz.js"></script>
 <script src="js/oyun.js"></script>
 </body>

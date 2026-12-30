@@ -59,14 +59,20 @@ button:disabled{opacity:.5;cursor:default}
 .dukkan small{display:block;font-size:14px}
 .dukkan button{flex:none;min-width:98px;background:var(--sari)}
 
-/* dokunmatik: solda direksiyon, sağda pedallar */
+/* dokunmatik: solda yön tuşları (istenirse direksiyon), sağda pedallar. --tus: ayarlardaki tuş boyutu */
+#yonler{position:absolute;left:18px;bottom:16px;display:flex;gap:10px;pointer-events:auto;touch-action:none}
+#yonler button{width:calc(98px*var(--tus,1));height:calc(108px*var(--tus,1));padding:0;border-radius:18px;background:#0b0f12a6;color:var(--krem);border:2px solid #ffffff3d}
+#yonler svg{display:block;width:62%;margin:auto;pointer-events:none}#yonler button.basik{background:var(--sari);color:var(--koyu);transform:translateY(3px)}
+#oyun:not(.direksiyonlu) #direksiyon,.direksiyonlu #yonler{display:none}
+#uyari{position:absolute;left:50%;top:78px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:7px 18px 7px 12px;border-radius:12px;background:var(--kirmizi);color:#fff;font-weight:800;font-size:20px;white-space:nowrap}
+#uyari svg{width:28px;height:28px}
 .dokunmatik #dokun{display:block}
 .dokunmatik #dokun *{touch-action:none}
 #direksiyon{position:absolute;left:22px;bottom:16px;width:168px;height:168px;border-radius:50%;background:#0b0f1255;pointer-events:auto;touch-action:none}
 #direksiyon svg{display:block;width:100%;height:100%;will-change:transform}
-#pedallar{position:absolute;right:18px;bottom:16px;display:grid;grid-template-columns:78px 78px;gap:10px;align-items:end}
+#pedallar{position:absolute;right:18px;bottom:16px;display:grid;grid-template-columns:repeat(2,calc(78px*var(--tus,1)));gap:10px;align-items:end}
 #pedallar button{height:52px;padding:0;background:var(--cam);color:var(--krem)}
-#pedallar [data-t]{height:104px;font-size:20px;border-radius:14px}
+#pedallar [data-t]{height:calc(104px*var(--tus,1));font-size:20px;border-radius:14px}
 #pedallar [data-t]{background:repeating-linear-gradient(#2b3136e0 0 9px,#161a1de0 9px 14px);text-shadow:0 1px 3px #000}#pedallar [data-t=gaz]{border-bottom:5px solid var(--sari)}#pedallar [data-t=fren]{border-bottom:5px solid var(--kirmizi)}
 #pedallar [data-t]:active{transform:translateY(4px) scaleY(.96)}
 .dokunmatik #siradaki{font-size:15px}
@@ -131,3 +137,4 @@ button:disabled{opacity:.5;cursor:default}
 .alcak .altta{bottom:-8px;padding-bottom:8px;margin-top:4px}.alcak .altta button{min-height:46px!important;font-size:17px!important}.alcak #altyazi{font-size:15px;bottom:12px;padding:6px 14px}
 .dar .aksam #pano{width:100%}.dar #altyazi{bottom:auto;top:10px;max-width:94vw}
 #pano .altta small{display:block;font-weight:500;font-size:12px;margin-top:2px}
+.alcak #uyari{top:66px;font-size:18px}.kaydir b{min-width:3.2em;text-align:right;font-variant-numeric:tabular-nums}

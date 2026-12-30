@@ -19,6 +19,8 @@ G.ayar = {
   inmeSuresi: 0.6,           // bir yolcunun inmesi (sn)
   istekSuresi: 25,           // "müsait bir yerde" için tanınan süre (sn)
   azamiHiz: 18, ivme: 5.4, fren: 13,
+  // arkadan kameralar: uzak (geride), yuksek, bak (önde bakılan yer), acik (görüş açısı)
+  kamera: [{ ad: 'Arkadan', uzak: 10.4, yuksek: 7.4, bak: 5, acik: 54 }, { ad: 'Kuş bakışı', uzak: 14, yuksek: 23, bak: 5, acik: 50 }, { ad: 'İçeriden' }],
   trafik: 34,                // oyuncunun çevresindeki araba sayısı
   rakip: { ayniYon: 2, karsi: 3 },   // bizim hatta yarışan ve karşıdan gelen minibüsler
 

@@ -85,7 +85,11 @@
 
   /* --- duraklar --- */
   const levhaMat = (t) => new T.MeshStandardMaterial({ map: t, emissiveMap: t, emissive: 0xffffff, emissiveIntensity: .25, roughness: .4, side: T.DoubleSide });
-  const camY = new Yigin(), tabelalar = [];
+  const camY = new Yigin(), tabelalar = [], CE = 4.4, CB = 16;
+  // durma yeri: yerde çerçeveli alan, çevresinde yukarı doğru sönen ışık perdesi. Rengi doğru durunca yeşile döner.
+  const cepG = new T.PlaneGeometry(CE, CB), cepT = D.doku(D.tuval(256, 930, x => { x.fillStyle = '#ffffff50'; x.fillRect(0, 0, 256, 930); x.strokeStyle = '#ffffff90'; x.lineWidth = 26; for (let k = -4; k < 14; k++) { x.beginPath(); x.moveTo(0, k * 90 + 220); x.lineTo(256, k * 90); x.stroke(); } x.clearRect(24, 330, 208, 270); x.fillStyle = '#ffffff50'; x.fillRect(24, 330, 208, 270); x.strokeStyle = '#fff'; x.lineWidth = 20; x.strokeRect(10, 10, 236, 910); x.fillStyle = '#fff'; x.font = '800 104px "Baloo 2",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.save(); x.translate(128, 460); x.scale(-1, -2); x.fillText('DUR', 0, 0); x.restore(); }), false, false);
+  const perdeT = D.doku(D.tuval(4, 64, x => { const g = x.createLinearGradient(0, 0, 0, 64); g.addColorStop(0, '#ffffff00'); g.addColorStop(1, '#ffffffb0'); x.fillStyle = g; x.fillRect(0, 0, 4, 64); }), false, false);
+  const perdeG = (() => { const p = [], uv = [], ix = [], a = CE / 2, b = CB / 2, y = 1.7; [[-a, -b, a, -b], [a, -b, a, b], [a, b, -a, b], [-a, b, -a, -b]].forEach(([x0, y0, x1, y1], k) => { p.push(x0, y0, 0, x1, y1, 0, x1, y1, y, x0, y0, y); uv.push(0, 0, 1, 0, 1, 1, 0, 1); const n = k * 4; ix.push(n, n + 1, n + 2, n, n + 2, n + 3); }); const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setIndex(ix); return g; })();
   G.ayar.duraklar.forEach((d, no) => {
     const p = D.nokta(d.a), q0 = D.nokta(d.b), dx = Math.sign(q0.x - p.x), dz = Math.sign(q0.z - p.z), sx = -dz, sz = dx, y = Math.atan2(dx, dz), mx = p.x + dx * ara / 2, mz = p.z + dz * ara / 2;
     const g = new T.Object3D(); g.position.set(mx + sx * (yol + 2.4), .15, mz + sz * (yol + 2.4)); g.rotation.y = y; oturt(g, dx, dz); sahne.add(g);
@@ -98,7 +102,8 @@
     S.ust = Me.ust = camY.ust = null;
     const t = levhaMat(D.yazi(d.ad.toLocaleUpperCase('tr'), '#0b3f7a', '#ffffff', 512, 112)); tabelalar.push(t);
     for (const [w, h, X, Y, Z] of [[2.4, .52, .2, 2.95, 3.6], [3.4, .74, -.05, 2.98, -2.7]]) { const l = new T.Mesh(new T.PlaneGeometry(w, h), t); l.layers.enable(1); l.position.set(X, Y, Z); l.rotation.y = Math.PI; g.add(l); }
-    const cep = new T.Mesh(new T.PlaneGeometry(4, 15), new T.MeshBasicMaterial({ color: 0xffb400, transparent: true, opacity: .3, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1 })); cep.rotation.set(-Math.PI / 2, 0, y); cep.position.set(mx + sx * S1, .02, mz + sz * S1); oturt(cep, dx, dz); sahne.add(cep);
+    const cep = new T.Mesh(cepG, new T.MeshBasicMaterial({ map: cepT, color: 0xffb400, transparent: true, opacity: .3, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 }));
+    { const p = new T.Mesh(perdeG, new T.MeshBasicMaterial({ map: perdeT, color: 0xffb400, transparent: true, depthWrite: false, side: T.DoubleSide })); cep.add(p); cep.perde = p; } cep.rotation.set(-Math.PI / 2, 0, y); cep.position.set(mx + sx * S1, .02, mz + sz * S1); oturt(cep, dx, dz); sahne.add(cep);
     D.duraklar.push({ no, ad: d.ad, w: W(mx + sx * S1, mz + sz * S1), x: mx + sx * S1, z: mz + sz * S1, dx, dz, sx, sz, cep });
   });
   camY.bitir(sahne, new T.MeshStandardMaterial({ color: 0xa9c8cf, transparent: true, opacity: .22, roughness: .05, metalness: .2, depthWrite: false }), false, false);
@@ -483,6 +488,7 @@
     }
     for (const f of D.donenler) f(dt, sayac);
     const g = D.gece; haleler.visible = hv.visible = g > .02; haleler.material.opacity = g * .9; hv.material.opacity = g * .75; dukkanMat.emissiveIntensity = .1 + g * 1.5; for (const t of tabelalar) t.emissiveIntensity = .12 + g * .9;
-    const sk = G.yolcu.siradaki; D.duraklar.forEach(d => { d.cep.visible = D.hat.duraklar.includes(d.no); d.cep.material.opacity = d.no === sk ? .15 + Math.sin(sayac * 4) * .06 : .05; });
+    const sk = G.yolcu.siradaki; D.duraklar.forEach(d => { d.cep.visible = D.hat.duraklar.includes(d.no); const h = d.no === sk && !G.durum.son, m = d.cep.material, p = d.cep.perde, tamam = h && G.yolcu.durakta() === d && Math.abs(G.bus.hiz) < .8; d.cep.visible &&= h || d.no !== sk; p.visible = h && G.durum.mod === 'oyun';
+      m.color.set(tamam ? 0x2fd25c : 0xffb400); p.material.color.copy(m.color); m.opacity = tamam ? .95 : h ? .62 + Math.sin(sayac * 4) * .18 : .08; p.material.opacity = tamam ? .7 : .4 + Math.sin(sayac * 4) * .12; });
   } });
 }

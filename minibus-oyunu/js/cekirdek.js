@@ -25,6 +25,12 @@
   G.kaydet = () => { try { localStorage.setItem(ANAHTAR, JSON.stringify(G.kayit)); } catch {} };
   G.sifirla = () => { G.kayit = bos(); G.kaydet(); };
 
+  // Oyuncunun ayarları: kayıttan ayrı durur, "Baştan başla" bunları silmez.
+  const TERCIH = 'musait-tercih';
+  G.tercih = { yon: 'tus', hassas: 1, boy: 1, serit: true, uyari: true, titre: true, kalite: -1, kamera: 0 };      // kalite -1: otomatik
+  try { Object.assign(G.tercih, JSON.parse(localStorage.getItem(TERCIH))); } catch {}
+  G.tercihKaydet = () => { try { localStorage.setItem(TERCIH, JSON.stringify(G.tercih)); } catch {} };
+
   G.durum = { mod: 'menu', gecen: 0 };   // mod: menu | oyun | dur | aksam
   G.yeniGun = () => Object.assign(G.durum, { kapandi: false, gecen: 0, hasilat: 0, tasinan: 0, ceza: 0, hasar: 0, metre: 0, son: false, asama: 'cikis', gider: { yakit: 0, tamir: 0, yikama: 0, ikram: 0, yemek: 0 }, yolVerilen: 0 });
   // asama: cikis (otoparktan hatta) | hat | yikama (mesai bitti, yıkamaya gidiliyor)

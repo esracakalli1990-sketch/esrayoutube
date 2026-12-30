@@ -3,7 +3,7 @@
   const $ = id => document.getElementById(id), A = G.ayar, D = G.dunya, bus = G.bus, Y = G.yolcu;
   const tl = v => (Math.round(v) || 0).toLocaleString('tr-TR').replace('-', '−') + ' ₺';
   const yaz = (id, s) => { const e = $(id); if (e.textContent !== s) e.textContent = s; };
-  const dokunmatik = G.dokunmatik;
+  const dokunmatik = G.dokunmatik, T = G.tercih;
 
   /* direksiyon: parmak tekeri çevirir, bırakınca ortaya döner.
      Açı farkı kullanıldığı için ekran CSS ile çevrilmişken de doğru çalışır. */
@@ -23,26 +23,26 @@
     for (const o of ['pointerup', 'pointercancel', 'lostpointercapture']) e.addEventListener(o, ev => { if (ev.pointerId === direksiyon.parmak) direksiyon.birak(); });
   }
   if (dokunmatik) G.sistem({ guncelle(dt) {
-    const d = direksiyon; if (d.parmak === null) d.aci *= Math.exp(-dt * 9);
+    if (T.yon !== 'direksiyon') return; const d = direksiyon; if (d.parmak === null) d.aci *= Math.exp(-dt * 9);
     if (Math.abs(d.aci) < .3) d.aci = 0;
-    const v = d.aci / d.AZAMI; bus.girdi.sag = Math.max(0, v); bus.girdi.sol = Math.max(0, -v);
+    const v = G.sinir(d.aci / d.AZAMI * T.hassas, -1, 1); bus.girdi.sag = Math.max(0, v); bus.girdi.sol = Math.max(0, -v);
     $('direksiyon').firstElementChild.style.transform = `rotate(${d.aci}deg)`; $('direksiyon').setAttribute('aria-valuenow', Math.round(v * 100));
   } });
 
   /* girdiler */
   const tus = { KeyW: 'gaz', ArrowUp: 'gaz', KeyS: 'fren', ArrowDown: 'fren', Space: 'fren', KeyA: 'sol', ArrowLeft: 'sol', KeyD: 'sag', ArrowRight: 'sag' };
-  const birak = () => { for (const k in bus.girdi) bus.girdi[k] = 0; direksiyon.birak(); };
+  const birak = () => { for (const k in bus.girdi) bus.girdi[k] = 0; direksiyon.birak(); G.yon.birak(); };
   const eylem = {
-    KeyE: () => { if (!G.bakim.doldur()) { if (bus.engelli !== 2) bus.kapiDegistir(); } }, KeyR: () => G.radyo.degis(), KeyB: () => benzinlik(), KeyY: () => yemek(), KeyH: () => G.ses.korna(), KeyC: () => { bus.kamera = 1 - bus.kamera; bus.kameraSifirla(); },
+    KeyE: () => { if (!G.bakim.doldur()) { if (bus.engelli !== 2) bus.kapiDegistir(); } }, KeyR: () => G.radyo.degis(), KeyB: () => benzinlik(), KeyY: () => yemek(), KeyH: () => G.ses.korna(), KeyC: () => { bus.kamera = T.kamera = (bus.kamera + 1) % A.kamera.length; G.tercihKaydet(); bus.kameraSifirla(); G.yay('ipucu', 'Kamera: ' + A.kamera[bus.kamera].ad); },
     KeyM: () => { G.ses.degistir(); yaz('bSes', G.ses.acik ? 'Ses' : 'Sessiz'); }, KeyP: () => duraklat(), Escape: () => duraklat()
   };
   addEventListener('keydown', e => {
     if (G.durum.mod === 'dur' && !e.repeat && (e.code === 'KeyP' || e.code === 'Escape')) return devam();
     if (G.durum.mod !== 'oyun' || e.ctrlKey || e.metaKey) return;
-    if (tus[e.code]) { bus.girdi[tus[e.code]] = 1; e.preventDefault(); }
+    if (tus[e.code]) { (tus[e.code] in G.yon ? G.yon : bus.girdi)[tus[e.code]] = 1; e.preventDefault(); }
     else if (eylem[e.code]) { e.preventDefault(); if (!e.repeat) eylem[e.code](); }
   });
-  addEventListener('keyup', e => { if (tus[e.code]) bus.girdi[tus[e.code]] = 0; });
+  addEventListener('keyup', e => { if (tus[e.code]) (tus[e.code] in G.yon ? G.yon : bus.girdi)[tus[e.code]] = 0; });
   addEventListener('blur', birak);
   document.addEventListener('visibilitychange', () => { if (document.hidden) duraklat(); });
   document.querySelectorAll('[data-t]').forEach(b => {
@@ -52,7 +52,7 @@
   });
   addEventListener('contextmenu', e => e.preventDefault());
   const bas = (id, f) => $(id).addEventListener('click', e => { f(); e.currentTarget.blur(); });
-  const KD = D.kalite; bas('bKalite', () => { KD.uygula((KD.seviye + 1) % 3, true); G.yay('ipucu', 'Grafik kalitesi: ' + KD.SEVIYE[KD.seviye].ad); });
+  const KD = D.kalite; bas('bAyar', () => { duraklat(); ayarlar(); });
   bas('bRadyo', eylem.KeyR); bas('bYemek', () => yemek()); bas('bBenzin', () => benzinlik()); bas('tKapi', eylem.KeyE); bas('tKorna', eylem.KeyH); bas('bKamera', eylem.KeyC); bas('bSes', eylem.KeyM); bas('bDur', () => duraklat()); bas('bTam', () => document.fullscreenElement ? document.exitFullscreen() : G.tamEkran());
   $('bTam').hidden = !document.fullscreenEnabled;
 
@@ -155,11 +155,32 @@
   /* menüler */
   const pano = (html, dugme) => { $('perde').hidden = false; $('perde').className = ''; $('pano').innerHTML = html; for (const id in dugme) $(id).onclick = dugme[id]; $('perde').scrollTop = 0; };
   const nasil = dokunmatik
-    ? '<dt>Sol el</dt><dd>Direksiyonu parmağınla çevir</dd><dt>Sağ el</dt><dd>Gaz ve fren pedalı</dd><dt>Durak</dt><dd>Dur, kapıyı aç, yolcuları bekle</dd>'
+    ? '<dt>Sol el</dt><dd>Sol ve sağ tuşu: basılı tuttukça daha çok döner</dd><dt>Sağ el</dt><dd>Gaz ve fren pedalı</dd><dt>Durak</dt><dd>Dur, kapıyı aç, yolcuları bekle</dd>'
     : '<dt>W A S D</dt><dd>Sürüş (ok tuşları da olur), Boşluk fren</dd><dt>E</dt><dd>Kapı; benzinlikte depo doldurur</dd><dt>R, B</dt><dd>Radyo kanalı, benzinlik tarifi</dd><dt>H, C, P</dt><dd>Korna, kamera, duraklat</dd>';
   const karart = (yazi, f) => { const k = $('karart'); k.textContent = yazi; k.className = 'acik'; setTimeout(() => { f(); setTimeout(() => k.className = '', 500); }, 1300); };
   function basla() { $('perde').hidden = true; $('altyazi').hidden = true; $('hud').hidden = false; birak(); $('sesler').textContent = ''; $('yardim').hidden = $('yemek').hidden = true; G.ses.baslat(); if (dokunmatik) G.tamEkran(); G.gunBasla(); document.activeElement?.blur(); }
   G.on('gunBasladi', () => { G.yay('ipucu', `Bugünkü hat: ${D.hat.ad}`); G.ses.bir('mars', .8); });
+
+  /* ayarlar: moladan ya da ana menüden açılır, her değişiklik hemen kaydedilir */
+  const uygula = () => { const o = $('oyun'); o.classList.toggle('direksiyonlu', T.yon === 'direksiyon'); o.style.setProperty('--tus', T.boy); }; uygula();
+  function ayarlar() {
+    const geri = G.durum.mod === 'dur' ? molaCiz : G.anaMenu, sec = (ad, k, S, not = '') => `<h2 id="a-${k}">${ad}</h2>${not ? `<p>${not}</p>` : ''}<div class="uclu" role="group" aria-labelledby="a-${k}">${S.map(([v, y]) => `<button data-ayar="${k}" data-v='${JSON.stringify(v)}' aria-pressed="${T[k] === v}">${y}</button>`).join('')}</div>`, AK = [[true, 'Açık'], [false, 'Kapalı']];
+    const ciz = () => {
+      const y = $('perde').scrollTop;
+      pano(`<div class="baslik"><h1>Ayarlar</h1><button class="yan" id="pGeri">Geri</button></div><h2>Sürüş</h2><label class="kaydir">Dönüş hassasiyeti <input type="range" id="aHassas" min=".5" max="1.6" step=".1" value="${T.hassas}"><b id="aHassasY"></b></label>
+        ${dokunmatik ? sec('Yön kontrolü', 'yon', [['tus', 'Sol, sağ tuşu'], ['direksiyon', 'Direksiyon']]) + sec('Tuş boyutu', 'boy', [[.85, 'Küçük'], [1, 'Orta'], [1.2, 'Büyük']]) : ''}${sec('Şeritte tutma yardımı', 'serit', AK, 'Düz yolda, sen dönmüyorken minibüsü şeridin ortasında tutar.')}${sec('Öndeki tehlike uyarısı', 'uyari', AK)}
+        ${G.titreVar ? sec('Titreşim', 'titre', AK) : ''}${sec('Kamera', 'kamera', A.kamera.map((k, i) => [i, k.ad]))}${sec('Grafik', 'kalite', [[-1, 'Otomatik'], [0, 'Düşük'], [1, 'Orta'], [2, 'Yüksek']])}
+        <h2>Ses</h2><div class="uclu"><button id="aSes" aria-pressed="${G.ses.acik}">Oyun sesi ${G.ses.acik ? 'açık' : 'kapalı'}</button></div><label class="kaydir">Radyo sesi <input type="range" id="aRadyo" min="0" max="1" step=".05" value="${G.kayit.radyo.ses}"></label>`,
+        { pGeri: geri, aSes: () => { eylem.KeyM(); ciz(); } }); $('perde').scrollTop = y;
+      const yazi = () => $('aHassasY').textContent = `%${Math.round(T.hassas * 100)}`; yazi();
+      $('aHassas').oninput = e => { T.hassas = +e.target.value; yazi(); G.tercihKaydet(); }; $('aRadyo').oninput = e => G.radyo.ses(+e.target.value);
+      $('pano').querySelectorAll('[data-ayar]').forEach(b => b.onclick = () => {
+        const k = b.dataset.ayar; T[k] = JSON.parse(b.dataset.v); G.tercihKaydet(); uygula();
+        if (k === 'kamera') { bus.kamera = T.kamera; bus.kameraSifirla(); } if (k === 'titre') G.titre(60);
+        if (k === 'kalite') { KD.oto = T.kalite < 0; KD.dustu = KD.cikti = false; KD.uygula(T.kalite < 0 ? (dokunmatik ? 1 : 2) : T.kalite); } ciz();
+      });
+    }; $('perde').scrollTop = 0; ciz();
+  }
 
   /* radyo ayarı: duraklatınca */
   const radyoHtml = () => `<h2>Radyo</h2><div class="kanallar">${G.radyo.KANAL.map((k, i) => `<button data-kanal="${i}" aria-pressed="${G.kayit.radyo.kanal === i}" ${k.benim && !G.radyo.benimSayi ? 'disabled' : ''}>${k.ad}<small>${k.benim ? (G.radyo.benimSayi ? G.radyo.benimSayi + ' şarkı' : 'şarkı ekle') : k.frek || '—'}</small></button>`).join('')}</div>
@@ -169,15 +190,17 @@
     $('rDosya').onchange = async e => { await G.radyo.ekle([...e.target.files]); ciz(); };
   };
   function duraklat() {
-    if (G.durum.mod !== 'oyun') return; G.durum.mod = 'dur'; $('hud').hidden = true; G.ses.dur(); G.yay('dur'); birak();
-    const ciz = () => { pano(`<h1>Mola</h1><p>Gün durdu, yolcular bekliyor.</p><button class="ana" id="pDevam">Devam et</button> <button class="yan" id="pBitir">Mesaiyi bitir</button>${radyoHtml()}<h2>Tuşlar</h2><dl>${nasil}</dl>`, { pDevam: devam, pBitir: () => { G.ses.baslat(); G.yay('devam'); G.gunBitir(); } }); radyoBagla(ciz); }; ciz();
+    if (G.durum.mod !== 'oyun') return; G.durum.mod = 'dur'; $('hud').hidden = true; G.ses.dur(); G.yay('dur'); birak(); molaCiz();
+  }
+  function molaCiz() {
+    const ciz = () => { pano(`<h1>Mola</h1><p>Gün durdu, yolcular bekliyor.</p><button class="ana" id="pDevam">Devam et</button> <button class="yan" id="pAyar">Ayarlar</button> <button class="yan" id="pBitir">Mesaiyi bitir</button>${radyoHtml()}<h2>Tuşlar</h2><dl>${nasil}</dl>`, { pDevam: devam, pAyar: ayarlar, pBitir: () => { G.ses.baslat(); G.yay('devam'); G.gunBitir(); } }); radyoBagla(ciz); }; ciz();
   }
   function devam() { $('perde').hidden = true; $('hud').hidden = false; G.durum.mod = 'oyun'; G.ses.baslat(); G.yay('devam'); if (dokunmatik) G.tamEkran(); }
   G.anaMenu = () => {
     $('hud').hidden = true; $('altyazi').hidden = true; const k = G.kayit, eski = k.gun > 1;
     pano(`<h1>Müsait Bir Yerde</h1><p>Sabah otoparktan çık, hattında yolcu taşı. Akşam minibüsü yıkamaya çek, çayını iç, hesabını gör, ertesi güne hazırlan.</p>${eski ? `<p><b>${G.tip().ad}</b>, ${Math.floor(k.arac.km).toLocaleString('tr-TR')} km. Kasada <b>${tl(k.para)}</b>.${k.borc ? ' ' + G.para.borcYazi() + '.' : ''}</p>` : ''}<dl>${nasil}</dl>
-      <button class="ana" id="pBasla">${eski ? k.gun + '. güne başla' : 'Kontağı çevir'}</button> ${eski ? '<button class="yan" id="pYeni">Baştan başla</button>' : ''}`,
-      { pBasla: basla, ...(eski && { pYeni: e => { if (e.target.dataset.emin) { G.sifirla(); G.bus.modelKur(); G.anaMenu(); } else { e.target.dataset.emin = 1; e.target.textContent = 'Kayıt silinsin mi?'; } } }) });
+      <button class="ana" id="pBasla">${eski ? k.gun + '. güne başla' : 'Kontağı çevir'}</button> <button class="yan" id="pAyar">Ayarlar</button> ${eski ? '<button class="yan" id="pYeni">Baştan başla</button>' : ''}`,
+      { pBasla: basla, pAyar: ayarlar, ...(eski && { pYeni: e => { if (e.target.dataset.emin) { G.sifirla(); G.bus.modelKur(); G.anaMenu(); } else { e.target.dataset.emin = 1; e.target.textContent = 'Kayıt silinsin mi?'; } } }) });
   };
 
   /* akşam: solda pano, sağda yıkama ve çay masası */
