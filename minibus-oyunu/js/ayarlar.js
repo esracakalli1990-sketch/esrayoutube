@@ -2,9 +2,12 @@
    eklemek için çoğu zaman yalnızca bu dosyayı değiştirmek yeter. Yolcu sözleri: replikler.js */
 window.G = window.G || {};
 G.ayar = {
-  gunSuresi: 420,            // 07:00-21:00 arası kaç saniye sürer
-  sonSefer: 19.5,            // bu saatten sonra yolcu alınmaz, içeridekiler indirilince mesai biter
-  saatBas: 7, saatSon: 21,
+  /* Vardiyalar. sure: kaç saniye sürer, sonSefer: bu saatten sonra yolcu alınmaz, içeridekiler indirilince mesai biter.
+     Gece isteğe bağlıdır, aynı günün devamıdır. yolcu, trafik: gündüze göre sıklık, ucret: gece tarifesi, enerji: başlamak için gereken */
+  vardiya: {
+    gunduz: { bas: 7, son: 21, sonSefer: 19.5, sure: 420, yolcu: 1, ucret: 1, trafik: 1 },
+    gece: { bas: 21, son: 27, sonSefer: 26, sure: 240, yolcu: .6, ucret: 1.5, trafik: .45, enerji: 40 }
+  },
   ucret: 25,                 // kişi başı
   baslangicPara: 500,
   kapasite: 14,
@@ -18,7 +21,7 @@ G.ayar = {
   binisSuresi: 0.8,          // bir yolcunun binip ücretini ödemesi (sn)
   inmeSuresi: 0.6,           // bir yolcunun inmesi (sn)
   istekSuresi: 25,           // "müsait bir yerde" için tanınan süre (sn)
-  azamiHiz: 18, ivme: 5.4, fren: 13,
+  azamiHiz: 18, ivme: 5.4, fren: 20,
   // arkadan kameralar: uzak (geride), yuksek, bak (önde bakılan yer), acik (görüş açısı)
   kamera: [{ ad: 'Arkadan', uzak: 10.4, yuksek: 7.4, bak: 5, acik: 54 }, { ad: 'Kuş bakışı', uzak: 14, yuksek: 23, bak: 5, acik: 50 }, { ad: 'İçeriden' }],
   trafik: 34,                // oyuncunun çevresindeki araba sayısı
@@ -60,9 +63,9 @@ G.ayar = {
     { ad: 'Akü bitti', soz: 'usta.aku', tutar: 200 },
     { ad: 'Kayış koptu', soz: 'usta.kayis', tutar: 280, duman: true }
   ],
-  /* Şoför: enerji 0-100. harcama: saniyede. geceEnerji: uyumadan çalışmaya devam etmenin bedeli */
+  /* Şoför: enerji 0-100. harcama: saniyede (dolu enerji bir gündüzü çıkarır, gece vardiyası için yemek gerekir) */
   sofor: {
-    harcama: .27, geceEnerji: 35,
+    harcama: .15,
     yemek: [{ ad: 'Simit, çay', fiyat: 35, enerji: 18, sure: 2 }, { ad: 'Tost, ayran', fiyat: 80, enerji: 38, sure: 3 }, { ad: 'Döner', fiyat: 150, enerji: 65, sure: 4 }, { ad: 'Biraz kestir', fiyat: 0, enerji: 20, sure: 24 }],
     beceri: {
       dayan: { ad: 'Dayanıklılık', aciklama: 'Enerjin daha yavaş biter', fiyat: [200, 450, 900, 1600, 2800] },

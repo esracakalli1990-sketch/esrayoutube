@@ -12,7 +12,7 @@ Tarayıcıda çalışan 3D minibüs oyunu. Derleme adımı yok.
 | `js/cekirdek.js` | Ortak durum, olaylar, kayıt (localStorage) |
 | `js/sahne.js` | Çizici, malzemeler, ıslak zemin yansıması, sinema efektleri, kalite düzeyi |
 | `js/harita.js` | Yol ağı kuralları: ızgara, şeritler, refüj, köşe virajları |
-| `js/sofor.js` | Şoför enerjisi, yemek, uyku, tecrübe ve beceriler |
+| `js/sofor.js` | Şoför enerjisi, yemek, uyku, tecrübe ve beceriler. Dolu enerji bir gündüzü çıkarır; gece vardiyası (`ayarlar.js` `vardiya`) aynı günün isteğe bağlı devamıdır |
 | `js/cevre.js` | Gökyüzü, güneş, deniz, hava durumu (yağmur, kar, yol tutuşu), gece-gündüz |
 | `js/dunya.js` | Yollar, apartmanlar, dükkânlar, ağaçlar, duraklar, trafik ışıkları |
 | `js/modeller.js` | Hazır araç modelleri (üretilmiş dosya, elle düzenlenmez) |

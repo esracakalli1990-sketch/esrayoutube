@@ -70,7 +70,7 @@
     kur() { vanKur(); pompaci = R.insan(4); pompaci.position.set(260.4, .2, 106.6).applyMatrix4(P.mat); pompaci.rotation.y = 2.6; },
     gunBasi() {
       B.ariza = null; dol = selam = 0; van.visible = usta.visible = false; usta.rotation.x = 0; G.yay('ariza', null);
-      if (!k().gun0) k().gun0 = G.kayit.gun; B.plan = Math.random() < B.ihtimal() ? G.rast(.25, .72) * A.gunSuresi : 0; G.kaydet();
+      if (!k().gun0) k().gun0 = G.kayit.gun; B.plan = Math.random() < B.ihtimal() ? G.rast(.25, .72) * G.vardiya().sure : 0; G.kaydet();
     },
     guncelle(dt) {
       G.trafik.engel.length = 0; const c = D.kamera.position, w = pompaci.position; pompaci.visible = Math.hypot(w.x - c.x, w.z - c.z) < 90;

@@ -31,8 +31,8 @@
     const d = G.durum, k = G.kayit, S = G.sehir, gorevOk = S.gorevSonuc(), gorev = gorevOk ? S.gorev.odul : 0; d.gider.yikama = A.yikamaUcret;
     if (G.bakim.ariza?.asama === 'uyari') d.gider.tamir += Math.round(G.bakim.ariza.tutar * G.bakim.masraf() / 10) * 10;       // sorunla geldiyse burada yapılır
     const gider = G.giderler(), kar = d.hasilat - gider + gorev;
-    rapor = { gun: k.gun, hat: D.hat.ad, hasilat: d.hasilat, tasinan: d.tasinan, ceza: d.ceza, hasar: d.hasar, ...d.gider, gorev, gorevAd: S.gorev.ad, gorevOk, kar, rekor: kar > k.rekor };
-    d.kapandi = true; k.para += kar; if (rapor.rekor) k.rekor = kar; rapor.borc = G.para.aksam(k.gun); k.gun++; G.kaydet(); G.yay('gunSonu', rapor);
+    rapor = { gece: d.gece, gun: G.gunNo(), hat: D.hat.ad, hasilat: d.hasilat, tasinan: d.tasinan, ceza: d.ceza, hasar: d.hasar, ...d.gider, gorev, gorevAd: S.gorev.ad, gorevOk, kar, rekor: !d.gece && kar > k.rekor };
+    d.kapandi = true; k.para += kar; if (rapor.rekor) k.rekor = kar; if (!d.gece) { rapor.borc = G.para.aksam(k.gun); k.gun++; } G.kaydet(); G.yay('gunSonu', rapor);
   }
   K.gir = (isinla = false) => {
     const d = G.durum; if (d.mod === 'aksam') return; hesap(); d.mod = 'aksam'; G.rota.hedefle(null); G.yolcu.bosalt(); sahneAc(true);
@@ -87,9 +87,9 @@
       K.sabah = [[6, 273.6, 196.6], [0, 275, 196.4], [4, 274.4, 197.9]].map(([no, x, z]) => { const g = R.insan(no); ok(g, x, .2, z, Math.atan2(274.35 - x, 196.95 - z)); return g; });
       sahneAc(false);
     },
-    gunBasi() { K.cik(); K.gorustu = false; sabahSoz = 1.6; },
+    gunBasi() { K.cik(); K.gorustu = false; sabahSoz = G.durum.gece ? 0 : 1.6; },
     guncelle(dt) {
-      const c = kamera.position, uzak = (g, m) => Math.hypot(g.position.x - c.x, g.position.z - c.z) < m; for (const g of K.park) { g.visible = uzak(g, 95); g.ince(g.visible ? Math.hypot(g.position.x - c.x, g.position.z - c.z) : 99); } for (const g of K.sabah) g.visible = uzak(g, 70); for (const a in galeri) galeri[a].g.visible = uzak(galeri[a].g, 80);
+      const c = kamera.position, uzak = (g, m) => Math.hypot(g.position.x - c.x, g.position.z - c.z) < m; for (const g of K.park) { g.visible = uzak(g, 95); g.ince(g.visible ? Math.hypot(g.position.x - c.x, g.position.z - c.z) : 99); } for (const g of K.sabah) g.visible = !G.durum.gece && uzak(g, 70); for (const a in galeri) galeri[a].g.visible = uzak(galeri[a].g, 80);
       if (G.durum.mod === 'oyun') {
         if (sabahSoz > 0 && (sabahSoz -= dt) <= 0) G.soyle(['dede.sabah', 'mustafa.sabah', 'cem.sabah'][(G.kayit.gun - 1) % 3], { t: 'iyi' });
         const l = bus.l; if (G.durum.asama === 'yikama' && l.x > 171 + M.kx && l.x < 229 + M.kx && l.z > 348 + M.kz && l.z < 368.5 + M.kz) K.gir(); return;

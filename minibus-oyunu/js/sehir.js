@@ -15,7 +15,7 @@
     return true;
   }
   function gecitler(dt) {
-    if ((sonraki -= dt * (S.sikGec ? 4 : 1)) < 0) sonraki = G.durum.asama !== 'cikis' && dogur() ? G.rast(26, 48) : 1;
+    if ((sonraki -= dt * (S.sikGec ? 4 : 1)) < 0) sonraki = G.durum.asama !== 'cikis' && dogur() ? G.rast(26, 48) * (G.durum.gece ? 2 : 1) : 1;
     const l = bus.l, f = l.f;
     for (const y of [...gecen]) {
       y.t += dt; if (y.kac > 0) { y.kac -= dt; y.s -= 4 * dt * (y.s > -11.6 ? 1 : 0); } else y.s += y.hiz * dt;
@@ -56,14 +56,14 @@
     () => ({ ad: 'Kaza yapma', hedef: 1, son: true, olc: d => d.hasar ? 0 : 1, odul: 180 }),
     c => ({ ad: `Memnuniyeti ${c.m} yap`, hedef: c.m, olc: () => Math.floor(G.kayit.memnuniyet), odul: 200 })
   ];
-  const gorevSec = () => { const g = G.kayit.gun, t = G.tip(); S.gorev = { ...GOREV[(g - 1) % GOREV.length]({ y: Math.min(60, 26 + g + (t.koltuk - 14) * 2), h: Math.round((900 + Math.min(25, g) * 14) * t.ucret / 25 / 50) * 50, m: G.sinir(Math.ceil((G.kayit.memnuniyet + 6) / 5) * 5, 60, 95) }), bitti: false }; S.sikGec = /yaya/.test(S.gorev.ad); };
+  const gorevSec = () => { const g = G.kayit.gun, t = G.tip(); S.gorev = { ...GOREV[(g - 1) % GOREV.length]({ y: G.durum.gece ? 10 + t.koltuk - 14 : Math.min(60, 26 + g + (t.koltuk - 14) * 2), h: Math.round((G.durum.gece ? .55 : 1) * (900 + Math.min(25, g) * 14) * t.ucret / 25 / 50) * 50, m: G.sinir(Math.ceil((G.kayit.memnuniyet + 6) / 5) * 5, 60, 95) }), bitti: false }; S.sikGec = /yaya/.test(S.gorev.ad); };
   S.gorevSonuc = () => { const g = S.gorev; return g && (g.bitti || g.olc(G.durum) >= g.hedef); };
   const sil = () => { for (const y of gecen.splice(0)) sahne.remove(y.g); sonraki = 25; };
   G.sistem({
     kur() { for (let i = 0; i < 9; i++) { const g = { g: R.insan(i) }; yerBul(g); gezen.push(g); } gorevSec(); },
     gunBasi() { sil(); gorevSec(); gezen.forEach(yerBul); },
     guncelle(dt) {
-      const hayat = D.kalite.seviye > 0 || !G.dokunmatik; gezen.forEach((g, i) => g.g.visible = hayat || i < 3); gez(dt);
+      const hayat = !G.durum.gece && (D.kalite.seviye > 0 || !G.dokunmatik); gezen.forEach((g, i) => g.g.visible = hayat || i < 3); gez(dt);
       if (G.durum.mod !== 'oyun') return; if (!G.durum.son && !(G.bakim.ariza && G.bakim.ariza.asama !== 'git')) gecitler(dt); else if (gecen.length) gecitler(dt);
       const g = S.gorev; if (!g.bitti && !g.son && g.olc(G.durum) >= g.hedef) { g.bitti = true; G.ses.para(); G.yay('soz', { m: `Görev tamam! +${g.odul} ₺`, t: 'iyi' }); }
     }

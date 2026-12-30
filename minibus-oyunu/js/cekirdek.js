@@ -16,7 +16,7 @@
   const ANAHTAR = 'musait-kayit';
   const bos = () => ({ gun: 1, para: G.ayar.baslangicPara, seviye: { motor: 0, koltuk: 0, klima: 0, muavin: 0, turbo: 0, fren: 0, kaporta: 0, sase: 0 }, lastik: 'normal', lastikler: ['normal'], memnuniyet: 70, rekor: 0,
     yakit: 1, arac: { tip: 'emektar', km: G.ayar.araclar.emektar.km, alis: G.ayar.araclar.emektar.km, bakim: G.ayar.araclar.emektar.km, ariza: 0 }, yedek: null, borc: null,
-    sus: { alt: 0, jant: 0, neon: 0, yazi: 0 }, sahip: [], enerji: 100, uykusuz: 0, sofor: { xp: 0, beceri: { dayan: 0, dil: 0, usta: 0, cevre: 0 } }, radyo: { kanal: 1, ses: .7 } });
+    sus: { alt: 0, jant: 0, neon: 0, yazi: 0 }, sahip: [], enerji: 100, sofor: { xp: 0, beceri: { dayan: 0, dil: 0, usta: 0, cevre: 0 } }, radyo: { kanal: 1, ses: .7 } });
   G.kayit = bos();
   try {
     const k = JSON.parse(localStorage.getItem(ANAHTAR));
@@ -32,8 +32,10 @@
   G.tercihKaydet = () => { try { localStorage.setItem(TERCIH, JSON.stringify(G.tercih)); } catch {} };
 
   G.durum = { mod: 'menu', gecen: 0 };   // mod: menu | oyun | dur | aksam
-  G.yeniGun = () => Object.assign(G.durum, { kapandi: false, gecen: 0, hasilat: 0, tasinan: 0, ceza: 0, hasar: 0, metre: 0, son: false, asama: 'cikis', gider: { yakit: 0, tamir: 0, yikama: 0, ikram: 0, yemek: 0 }, yolVerilen: 0 });
+  G.yeniGun = (gece = false) => Object.assign(G.durum, { gece, kapandi: false, gecen: 0, hasilat: 0, tasinan: 0, ceza: 0, hasar: 0, metre: 0, son: false, asama: gece ? 'hat' : 'cikis', gider: { yakit: 0, tamir: 0, yikama: 0, ikram: 0, yemek: 0 }, yolVerilen: 0 });
   // asama: cikis (otoparktan hatta) | hat | yikama (mesai bitti, yıkamaya gidiliyor)
+  G.vardiya = () => G.ayar.vardiya[G.durum.gece ? 'gece' : 'gunduz'];
+  G.gunNo = () => G.kayit.gun - (G.durum.gece ? 1 : 0);       // gece vardiyası biten günün devamıdır (gün sayısı akşam hesabında artar)
   G.tip = () => G.ayar.araclar[G.kayit.arac.tip];
   G.giderler = () => { const d = G.durum, g = d.gider; return d.ceza + d.hasar + g.yakit + g.tamir + g.yikama + g.ikram + g.yemek; };
   G.kasa = () => G.kayit.para + (G.durum.kapandi ? 0 : G.durum.hasilat - G.giderler());      // o anda eldeki para
@@ -57,7 +59,7 @@
   };
 
   G.saat = () => {
-    const a = G.ayar;
-    return a.saatBas + (a.saatSon - a.saatBas) * Math.min(1, G.durum.gecen / a.gunSuresi);
+    const v = G.vardiya();                                    // gece 24'ü geçer: 25 = 01:00
+    return v.bas + (v.son - v.bas) * Math.min(1, G.durum.gecen / v.sure);
   };
 }

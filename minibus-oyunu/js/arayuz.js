@@ -104,7 +104,7 @@
   }
 
   const svg = s => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">${s}</svg>`, BU = '<path d="M7 15a4 4 0 0 1 .4-8A5 5 0 0 1 17 8a3.5 3.5 0 0 1 0 7z" fill="currentColor"/>';
-  const HAVA = { gunes: svg('<circle cx="12" cy="12" r="4.4" fill="currentColor"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6 19 19M19 5l-1.4 1.4M6.4 17.6 5 19"/>'), bulut: svg(BU), yagmur: svg(BU + '<path d="M8 18l-1 3M12.5 18l-1 3M17 18l-1 3"/>'), kar: svg(BU + '<path d="M7 19h.01M12 22h.01M17 19h.01" stroke-width="4"/>') };
+  const HAVA = { ay: svg('<path d="M19.5 14.5A8.5 8.5 0 0 1 9.5 4.5a8.5 8.5 0 1 0 10 10z" fill="currentColor"/>'), gunes: svg('<circle cx="12" cy="12" r="4.4" fill="currentColor"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6 19 19M19 5l-1.4 1.4M6.4 17.6 5 19"/>'), bulut: svg(BU), yagmur: svg(BU + '<path d="M8 18l-1 3M12.5 18l-1 3M17 18l-1 3"/>'), kar: svg(BU + '<path d="M7 19h.01M12 22h.01M17 19h.01" stroke-width="4"/>') };
   const yarin = () => { const h = D.havasi(G.kayit.gun), l = G.kayit.lastik; return `Yarın hava ${A.hava[h].ad.toLocaleLowerCase('tr')}.${h === 'kar' && l !== 'kis' ? G.kayit.lastikler.includes('kis') ? ' Modifiyeden kış lastiğini tak.' : ' Kış lastiği iyi gider.' : ''}`; };
 
   /* harita */
@@ -144,10 +144,10 @@
   G.sistem({ guncelle(dt) {
     if (G.durum.mod !== 'oyun') return;
     const s = G.saat(), m = Math.round(G.kayit.memnuniyet);
-    yaz('saat', `${String(Math.floor(s)).padStart(2, '0')}:${String(Math.floor(s % 1 * 6) * 10).padStart(2, '0')}`);
-    yaz('gun', `${G.kayit.gun}. gün`); if ($('hava').dataset.h !== D.hava) { $('hava').dataset.h = D.hava; $('hava').innerHTML = HAVA[D.hava]; $('hava').style.color = { gunes: '', bulut: '#c9d2d8', yagmur: '#7fc4f0', kar: '#fff' }[D.hava]; $('hava').title = A.hava[D.hava].ad; } yaz('hasilat', tl(G.durum.hasilat)); yaz('yolcu', `${Y.icerde.length}/${Y.kapasite()}`);
+    yaz('saat', `${String(Math.floor(s) % 24).padStart(2, '0')}:${String(Math.floor(s % 1 * 6) * 10).padStart(2, '0')}`);
+    const hv = D.hava === 'gunes' && D.gece > .6 ? 'ay' : D.hava; yaz('gun', `${G.gunNo()}. ${G.durum.gece ? 'gece' : 'gün'}`); if ($('hava').dataset.h !== hv) { $('hava').dataset.h = hv; $('hava').innerHTML = HAVA[hv]; $('hava').style.color = { gunes: '', bulut: '#c9d2d8', yagmur: '#7fc4f0', kar: '#fff', ay: '#f4e9c1' }[hv]; $('hava').title = hv === 'ay' ? 'Açık' : A.hava[D.hava].ad; } yaz('hasilat', tl(G.durum.hasilat)); yaz('yolcu', `${Y.icerde.length}/${Y.kapasite()}`);
     yaz('memnunYazi', String(m)); $('memnun').firstChild.style.width = m + '%';
-    yaz('hiz', String(Math.round(Math.abs(bus.hiz) * 3.6))); yaz('siradaki', G.rota.tarif() || tarif()); $('mesai').firstChild.style.width = Math.min(100, G.durum.gecen / A.gunSuresi * 100) + '%';
+    yaz('hiz', String(Math.round(Math.abs(bus.hiz) * 3.6))); yaz('siradaki', G.rota.tarif() || tarif()); $('mesai').firstChild.style.width = Math.min(100, G.durum.gecen / G.vardiya().sure * 100) + '%';
     const c = G.kayit, g = G.sehir.gorev; yaz('km', Math.floor(c.arac.km).toLocaleString('tr-TR') + ' km'); $('depo').firstElementChild.style.width = c.yakit * 100 + '%'; $('depo').classList.toggle('az', c.yakit < .2); $('bBenzin').hidden = c.yakit > .35 || G.durum.asama !== 'hat';
     yaz('gorev', g.bitti ? `Görev tamam: +${g.odul} ₺` : g.son ? `Görev: ${g.ad}${g.olc(G.durum) ? '' : ' (kaçtı)'}` : `Görev: ${g.ad} (${Math.min(g.olc(G.durum), g.hedef)}/${g.hedef})`);
     const ip = ipucu(dt); $('ipucu').hidden = !ip; yaz('ipucu', ip);
@@ -175,10 +175,10 @@
     e.addEventListener('scroll', goster); new MutationObserver(goster).observe(e, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'class'] }); addEventListener('resize', () => setTimeout(goster, 60));
   }
   const nasil = dokunmatik
-    ? '<dt>Sol el</dt><dd>Sol ve sağ tuşu: basılı tuttukça daha çok döner</dd><dt>Sağ el</dt><dd>Gaz ve fren pedalı</dd><dt>Durak</dt><dd>Dur, kapıyı aç, yolcuları bekle</dd>'
-    : '<dt>W A S D</dt><dd>Sürüş (ok tuşları da olur), Boşluk fren</dd><dt>E</dt><dd>Kapı; benzinlikte depo doldurur</dd><dt>R, B</dt><dd>Radyo kanalı, benzinlik tarifi</dd><dt>H, C, P</dt><dd>Korna, kamera, duraklat</dd>';
+    ? '<dt>Sol el</dt><dd>Sol ve sağ tuşu: basılı tuttukça daha çok döner</dd><dt>Sağ el</dt><dd>Gaz ve fren. Durunca frene bir daha basarsan geri gider</dd><dt>Durak</dt><dd>Dur, kapıyı aç, yolcuları bekle</dd>'
+    : '<dt>W A S D</dt><dd>Sürüş (ok tuşları da olur), Boşluk fren. Durunca frene bir daha bas: geri</dd><dt>E</dt><dd>Kapı; benzinlikte depo doldurur</dd><dt>R, B</dt><dd>Radyo kanalı, benzinlik tarifi</dd><dt>H, C, P</dt><dd>Korna, kamera, duraklat</dd>';
   const karart = (yazi, f) => { const k = $('karart'); k.textContent = yazi; k.className = 'acik'; setTimeout(() => { f(); setTimeout(() => k.className = '', 500); }, 1300); };
-  function basla() { $('perde').hidden = true; $('altyazi').hidden = true; $('hud').hidden = false; birak(); $('sesler').textContent = ''; $('yardim').hidden = $('yemek').hidden = true; G.ses.baslat(); if (dokunmatik) G.tamEkran(); G.gunBasla(); document.activeElement?.blur(); }
+  function basla(gece) { gece = gece === true; $('perde').hidden = true; $('altyazi').hidden = true; $('hud').hidden = false; birak(); $('sesler').textContent = ''; $('yardim').hidden = $('yemek').hidden = true; G.ses.baslat(); if (dokunmatik) G.tamEkran(); G.gunBasla(gece); document.activeElement?.blur(); }
   G.on('gunBasladi', () => { G.yay('ipucu', `Bugünkü hat: ${D.hat.ad}`); G.ses.bir('mars', .8); });
 
   /* ayarlar: moladan ya da ana menüden açılır, her değişiklik hemen kaydedilir */
@@ -232,14 +232,14 @@
   const IC = {
     hesap() {
       const r = rapor, d = G.kayit;
-      return `<div class="fis"><div><span>Hasılat (${r.tasinan} yolcu)</span><b>${tl(r.hasilat)}</b></div>${satir('Görev ödülü', r.gorev)}${satir('Yakıt', -r.yakit)}${satir('Arıza ve tamir', -r.tamir)}${satir('Cezalar', -r.ceza)}${satir('Kaporta', -r.hasar)}${satir('Yemek', -r.yemek)}${satir('Yıkama', -r.yikama)}<div class="top"><span>Günün kârı</span><span>${tl(r.kar)}</span></div>${r.borc ? satir(r.borc.ad, -r.borc.tutar) : ''}</div>
+      return `<div class="fis"><div><span>Hasılat (${r.tasinan} yolcu)</span><b>${tl(r.hasilat)}</b></div>${satir('Görev ödülü', r.gorev)}${satir('Yakıt', -r.yakit)}${satir('Arıza ve tamir', -r.tamir)}${satir('Cezalar', -r.ceza)}${satir('Kaporta', -r.hasar)}${satir('Yemek', -r.yemek)}${satir('Yıkama', -r.yikama)}<div class="top"><span>${r.gece ? 'Gecenin' : 'Günün'} kârı</span><span>${tl(r.kar)}</span></div>${r.borc ? satir(r.borc.ad, -r.borc.tutar) : ''}</div>
         <p>${r.rekor && r.gun > 1 ? 'Yeni kâr rekoru! ' : ''}${r.gorevOk ? '' : `Görev olmadı: ${r.gorevAd}. `}${r.borc?.mesaj ? `<b>${r.borc.mesaj}</b> ` : ''}Memnuniyet ${Math.round(d.memnuniyet)}. Yarınki hat: ${D.hatlar[(d.gun - 1) % D.hatlar.length].ad}. <b>${yarin()}</b></p>
         <h2>Ne içersin?</h2><div class="uclu">${A.icecekler.map((c, i) => `<button data-ic="${i}" aria-pressed="${icti === c.ad}">${c.ad}<small>${c.fiyat ? tl(c.fiyat) : 'ikram'}</small></button>`).join('')}</div>`;
     },
     sofor() {
       const P = G.sofor, s = P.seviye(), d = G.kayit, p = P.puan();
       return `<div class="cubuk"><span>Enerji ${Math.round(d.enerji)}</span><i><i style="width:${d.enerji}%"></i></i></div><div class="uclu dortlu">${A.sofor.yemek.slice(0, 3).map((y, i) => `<button data-ye="${i}" ${d.enerji < P.tavan() - 1 && d.para >= P.fiyat(y) ? '' : 'disabled'}>${y.ad}<small>${tl(P.fiyat(y))}, +${y.enerji}</small></button>`).join('')}</div>
-        ${d.uykusuz ? `<p><b>${d.uykusuz} gecedir uyumadın.</b> Enerjin en çok ${P.tavan()} olur, uyuyunca düzelir.</p>` : ''}<div class="cubuk xp"><span>Şoförlük ${s.sv}. seviye</span><i><i style="width:${s.x / s.gerek * 100}%"></i></i></div><p>${p > 0 ? `<b>${p} beceri seçebilirsin.</b>` : `Yeni beceri için ${s.gerek - s.x} tecrübe daha gerek.`}</p>
+        <div class="cubuk xp"><span>Şoförlük ${s.sv}. seviye</span><i><i style="width:${s.x / s.gerek * 100}%"></i></i></div><p>${p > 0 ? `<b>${p} beceri seçebilirsin.</b>` : `Yeni beceri için ${s.gerek - s.x} tecrübe daha gerek.`}</p>
         <div class="dukkan">${Object.entries(A.sofor.beceri).map(([k, b]) => { const n = P.b(k), f = b.fiyat[n]; return `<div><span><b>${b.ad}</b> ${n}/${b.fiyat.length}<small>${b.aciklama}</small></span><button data-beceri="${k}" ${f && p > 0 && d.para >= f ? '' : 'disabled'}>${f ? tl(f) : 'Tamam'}</button></div>`; }).join('')}</div>`;
     },
     sanayi() {
@@ -261,8 +261,8 @@
   let tip = 'orta', emin = '';
   function aksamCiz() {
     const y = $('perde').scrollTop, d = G.kayit;
-    pano(`<div class="baslik"><h1>${rapor.gun}. gün bitti</h1><b>Kasa ${tl(d.para)}</b></div><div class="sekmeler" role="tablist">${SEKME.map(([k, ad]) => `<button role="tab" data-sekme="${k}" aria-selected="${sekme === k}">${ad}</button>`).join('')}</div><div class="ic">${IC[sekme]()}</div>
-      <div class="altta"><button class="ana" id="pUyu">Eve git, uyu</button><button class="yan" id="pCalis">Çalışmaya devam<small>${G.sofor.devamOlur() ? `${A.sofor.geceEnerji} enerji gider` : 'enerjin yetmiyor, yemek ye'}</small></button></div>`, { pUyu: uyu, pCalis: calis });
+    pano(`<div class="baslik"><h1>${rapor.gun}. ${rapor.gece ? 'gece' : 'gün'} bitti</h1><b>Kasa ${tl(d.para)}</b></div><div class="sekmeler" role="tablist">${SEKME.map(([k, ad]) => `<button role="tab" data-sekme="${k}" aria-selected="${sekme === k}">${ad}</button>`).join('')}</div><div class="ic">${IC[sekme]()}</div>
+      <div class="altta"><button class="ana" id="pUyu">Eve git, uyu</button>${rapor.gece ? '' : `<button class="yan" id="pCalis">Gece vardiyası<small>${G.sofor.geceOlur() ? 'ücret 1,5 kat, yollar tenha' : `${A.vardiya.gece.enerji} enerji ister, yemek ye`}</small></button>`}</div>`, { pUyu: uyu, ...(rapor.gece ? {} : { pCalis: calis }) });
     $('perde').className = 'aksam'; $('perde').scrollTop = y;
     const hep = (s, f) => $('pano').querySelectorAll(s).forEach(b => b.onclick = () => { f(b.dataset, b); aksamCiz(); });
     hep('[data-sekme]', q => { sekme = q.sekme; emin = ''; G.aksam.arka = false; G.aksam.sekme(sekme); y0(); });
@@ -283,8 +283,8 @@
   function uyu() {
     kilitle(); G.sofor.uyu(); const s = G.aksam.veda(); setTimeout(() => karart('Eve gittin. İyi geceler kaptan!', () => { G.ses.dur(); G.yay('dur'); G.gunHazirla(); G.durum.mod = 'menu'; if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); G.anaMenu(); window.Capacitor?.Plugins?.App?.exitApp?.(); }), G.testte ? 0 : s * 1000 - 300);
   }
-  // çalışmaya devam: uyumadan yeni güne geçer, enerjiden yer
+  // gece vardiyası: aynı günün devamı, 21:00-03:00. Bitince yalnız eve gidilir
   function calis() {
-    if (!G.sofor.devamOlur()) { sekme = 'sofor'; G.aksam.sekme(sekme); aksamCiz(); y0(); return; } kilitle(); G.sofor.devam(); karart(`Uyumadan devam! ${G.kayit.gun}. gün`, basla);
+    if (!G.sofor.geceOlur()) { sekme = 'sofor'; G.aksam.sekme(sekme); aksamCiz(); y0(); return; } kilitle(); karart(`${rapor.gun}. gün, gece vardiyası`, () => basla(true));
   }
 }

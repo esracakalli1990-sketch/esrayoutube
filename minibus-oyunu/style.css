@@ -131,7 +131,7 @@ button:disabled{opacity:.5;cursor:default}
 #altyazi{position:fixed;right:3vw;bottom:26px;width:max-content;max-width:min(46vw,560px);padding:9px 18px;border-radius:12px;background:#0b0f12d9;font-size:19px;line-height:1.25}
 #altyazi b{color:var(--sari)}
 #karart{position:fixed;inset:0;display:grid;place-items:center;background:#05080a;font-size:30px;font-weight:800;text-align:center;opacity:0;pointer-events:none;transition:opacity .9s}#karart.acik{opacity:1;pointer-events:auto}
-.alcak #sesler{top:12px}.alcak #gorev{font-size:12.5px;margin-top:2px;padding-top:3px}.alcak #kmSatir{display:none}.alcak #bYemek{position:absolute;top:52px;right:158px;width:auto;white-space:nowrap;margin:0;font-size:13px}
+.alcak #sesler{top:62px}.alcak #gorev{font-size:12.5px;margin-top:2px;padding-top:3px}.alcak #kmSatir{display:none}.alcak #bYemek{position:absolute;top:52px;right:158px;width:auto;white-space:nowrap;margin:0;font-size:13px}
 .alcak #bRadyo{position:absolute;top:114px;right:0;width:150px;margin:0;font-size:13px}.alcak #bBenzin{position:absolute;top:114px;right:158px;width:auto;margin:0;font-size:13px}
 .alcak #perde.aksam{padding:8px 16px}.alcak .aksam #pano{width:min(400px,48vw)}.alcak .baslik h1{font-size:25px!important}.alcak .baslik{margin-bottom:4px}.alcak .sekmeler{margin-bottom:8px}.alcak .fis{padding:8px 14px;font-size:15px}.alcak .fis .top{font-size:18px;margin-top:3px;padding-top:3px}
 .alcak .altta{bottom:-8px;padding-bottom:8px;margin-top:4px}.alcak .altta button{min-height:46px!important;font-size:17px!important}.alcak #altyazi{font-size:15px;bottom:12px;padding:6px 14px}
@@ -142,3 +142,6 @@ button:disabled{opacity:.5;cursor:default}
 #kaydirac{position:fixed;width:5px;border-radius:3px;background:var(--sari);opacity:.85;pointer-events:none}
 #hava svg{width:22px;height:22px;vertical-align:-5px}#hava{color:var(--sari)}.kunye{font-size:14px;opacity:.85}
 .alcak .sekmeler button{font-size:13px}
+
+/* uzun tarif yazısı ok tuşlarının üstüne binmesin */
+.dokunmatik #alt{max-width:calc(100% - 470px)}.dokunmatik #siradaki{white-space:normal;line-height:1.15;font-size:14px}

@@ -59,7 +59,7 @@
     });
     return `${m.ad} ${Math.round(u / 10) * 10} m${don}`;
   };
-  G.sistem({ gunBasi() { R.hedefle(null); R.cikis(); }, guncelle(dt) {
+  G.sistem({ gunBasi() { R.hedefle(null); if (!G.durum.gece) R.cikis(); }, guncelle(dt) {
     if (!R.hedef && G.durum.mod === 'oyun' && G.durum.asama === 'cikis') { oklar.visible = true; return; }
     if (!R.hedef || G.durum.mod !== 'oyun') { oklar.visible = false; return; } oklar.visible = true;
     if ((sure -= dt) < 0) { sure = .4; R.yol = bul(D.mekan[R.hedef].kapilar); diz(); }

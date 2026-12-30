@@ -35,12 +35,18 @@
     const v = l => l.map(([x, z]) => { const q = W(x + KX, z + KZ); return new T.Vector2(q.x, q.z); }), s = new T.Shape(v(p)); s.holes = delik.map(d => new T.Path(v(d))); const g = new T.ShapeGeometry(s), a = g.attributes.position, uv = g.attributes.uv, n = g.attributes.normal, ix = g.index.array;
     for (let i = 0; i < a.count; i++) { const X = a.getX(i), Z = a.getY(i); a.setXYZ(i, X, y, Z); n.setXYZ(i, 0, 1, 0); uv.setXY(i, X / olcek, Z / olcek); } for (let i = 0; i < ix.length; i += 3) { const t = ix[i]; ix[i] = ix[i + 1]; ix[i + 1] = t; } return yassi(g, m);
   };
+  // blok içine serilen kare çim ya da kaldırım: yuvarlak köşelerde yola taşmasın diye blok kenarına göre kırpılır
+  const serili = (m, w, d, cx, cz, y, olcek) => {
+    const i = Math.floor(cx / ara), j = Math.floor(cz / ara), p = []; for (const [x, z] of D.blokKenar(i, j, .4)) { const q = [G.sinir(x, cx - w / 2, cx + w / 2), G.sinir(z, cz - d / 2, cz + d / 2)], o = p[p.length - 1]; if (!o || Math.hypot(q[0] - o[0], q[1] - o[1]) > .05) p.push(q); }
+    if (Math.hypot(p[0][0] - p[p.length - 1][0], p[0][1] - p[p.length - 1][1]) < .05) p.pop(); return alan(m, p, y, olcek);
+  };
   // çizgi boyunca kutu dizer (bordür, korkuluk)
   const dizi = (Y, p, kapali, en, boy, renk, y) => { for (let k = 0; k < p.length - (kapali ? 0 : 1); k++) { const a = W(...p[k]), b = W(...p[(k + 1) % p.length]), u = Math.hypot(b.x - a.x, b.z - a.z); if (u > .01) Y.kutu(en, boy, u + .04, renk, (a.x + b.x) / 2, y, (a.z + b.z) / 2, Math.atan2(b.x - a.x, b.z - a.z)); } };
   const TAS = 0xb0aba0, blok = [];
-  duzlem(cim, SX + 700, SZ + 330, SX / 2, SZ / 2 - 143, -.09, 7);
   alan(asfalt, D.disKenar(1), 0, 9);
   for (let i = 0; i < nx - 1; i++) for (let j = 0; j < nz - 1; j++) { const p = D.blokKenar(i, j); alan(kaldirim, p, .15, 3.2); dizi(S, p, true, .32, .22, TAS, .07); blok.push([i, j]); }
+  { // çevredeki çayır: şehrin altı boş bırakılır, yoksa uzaktan bakınca asfaltın içinden görünür
+    const e = -yol - 11, X0 = -350, X1 = SX + 350, Z0 = SZ / 2 - 143 - (SZ + 330) / 2, Z1 = Z0 + SZ + 330; alan(cim, D.sikla([[X0, Z0], [X1, Z0], [X1, Z1], [X0, Z1]], 60, true), -.09, 7, [D.sikla([[e, e], [SX - e, e], [SX - e, SZ + 19], [e, SZ + 19]], 12, true)]); }
   { const h = D.disKenar(), E0 = -yol - 13, g = [[E0, E0], [SX - E0, E0], [SX - E0, SZ + 30], [E0, SZ + 30]]; alan(kaldirim, D.sikla(g, 12, true), .15, 3.2, [h]); dizi(S, h, true, .32, .22, TAS, .07); }
   /* refüj: ortada çimli ada; köşelerde yay boyunca döner */
   const refujler = [], ada = (sol, sag) => { const p = [...sol, ...sag.slice().reverse()]; alan(cim, p, .24, 6); dizi(S, p, true, .24, .3, TAS, .1); };
@@ -80,7 +86,7 @@
     const giris = Math.max(0, H.findIndex((h, i) => '' + h === '5,1' && '' + H[(i + 1) % H.length] === '5,2')); let bas = duraklar[0]; for (let q = 1; q <= kenarlar.length; q++) { const d = kenarlar[(giris + q) % kenarlar.length].durak; if (d >= 0) { bas = d; break; } }
     return { ad, duraklar, kenarlar, bas, basKenar: giris, oklar: Y.bitir(sahne, boyaMat, false) };
   });
-  const hatSec = () => { D.hat = D.hatlar[(G.kayit.gun - 1) % D.hatlar.length]; D.hatlar.forEach(h => h.oklar.visible = h === D.hat); };
+  const hatSec = () => { D.hat = D.hatlar[(G.gunNo() - 1) % D.hatlar.length]; D.hatlar.forEach(h => h.oklar.visible = h === D.hat); };
   D.yer = null;
 
   /* --- duraklar --- */
@@ -210,7 +216,7 @@
   const silindir = (r1, r2, h, renk, x, y, z, par = 24, Y = S, is = 0) => Y.geo(new T.CylinderGeometry(r1, r2, h, par), renk, x, y, z, 0, 1, 1, 1, 0, 0, is);
   const yaziLev = (ad, w, x, y, z, ry, zemin = '#0b3f7a') => { const t = levhaMat(D.yazi(ad, zemin, '#ffffff', 768, 96)); tabelalar.push(t); const l = new T.Mesh(new T.PlaneGeometry(w, w / 8), t); l.position.set(x, y, z); l.rotation.y = ry; l.updateMatrix(); l.applyMatrix4(D.yer); l.layers.enable(1); sahne.add(l); };
   const kamu = (ad, renk, nx, nz, kt = 5) => (cx, cz) => {          // büyük resmî bina: önü çim ve bayrak
-    const Y = parca(cx, cz), w = nx ? 26 : 50, d = nx ? 50 : 26, h = kt * KAT, ox = cx - nx * 9, oz = cz - nz * 9, on = 13, ry = Math.atan2(nx, nz); duzlem(cim, 60, 60, cx, cz, .19, 6);
+    const Y = parca(cx, cz), w = nx ? 26 : 50, d = nx ? 50 : 26, h = kt * KAT, ox = cx - nx * 9, oz = cz - nz * 9, on = 13, ry = Math.atan2(nx, nz); serili(cim, 60, 60, cx, cz, .19, 6);
     KX = KZ = 0; Y.kutu(w + .6, 1, d + .6, 0x77726a, ox, .5, oz, 0, 0, 0, 0, () => [.01, .01]); cephe(Y, w, h, d, renk, ox, 1, oz); S.kutu(w + 1, .7, d + 1, 0xc9c3b6, ox, h + 1.3, oz); engel(ox, oz, w, d);
     const o = new T.Object3D(); o.position.set(ox + nx * on, 0, oz + nz * on); o.rotation.y = ry; o.updateMatrixWorld(); S.ust = o.matrixWorld;
     S.kutu(13, .5, 5, 0xd8d2c4, 0, 5, 2.4); for (let q = -2; q <= 2; q++) S.geo(silG, 0xe6e0d2, q * 2.8, 2.5, 4.3, 0, .28, 5, .28); for (let q = 0; q < 4; q++) S.kutu(13, .22, 6.4 - q * .5, 0xbcb6aa, 0, .11 + q * .22, 3.2 - q * .25); S.kutu(5, 3.2, .1, 0x1c262c, 0, 2.5, .06, 0, 0, 0, .3); S.ust = null;
@@ -221,7 +227,7 @@
   const stadyum = (cx, cz) => {
     duzlem(cim, 40, 26, cx, cz, .2, 5); const duvar = [];
     for (let q = 0; q < 44; q++) { const a = q / 44 * 6.2832, c = Math.cos(a), si = Math.sin(a), b = Math.atan2(c, si); for (let k = 0; k < 5; k++) S.kutu(4.6, 1.2, 1.7, q % 4 < 2 ? 0x9b2320 : 0xe4dfd3, cx + c * (21.5 + k * 1.7), .8 + k * 1.1, cz + si * (16.5 + k * 1.7), b); S.kutu(4.6, 10, .5, 0xd6d1c6, cx + c * 30.4, 5, cz + si * 25.4, b); if (q % 2) S.kutu(.5, 11.4, .9, 0x8f2a25, cx + c * 30.9, 5.7, cz + si * 25.9, b); S.kutu(4.8, .16, 7, 0xe9ebec, cx + c * 27.4, 10.6, cz + si * 22.4, b, .14); }
-    for (const a of [-1, 1]) for (const b of [-1, 1]) { const X = cx + a * 27, Z = cz + b * 25; Me.geo(silG, 0x7c8388, X, 11, Z, 0, .28, 22, .28); S.kutu(4.4, 2.6, .4, 0xfff4dc, X, 22.5, Z, Math.atan2(-a, -b), .3, 0, 1.8); }
+    for (const a of [-1, 1]) for (const b of [-1, 1]) { const X = cx + a * 22, Z = cz + b * 20.5; Me.geo(silG, 0x7c8388, X, 11, Z, 0, .28, 22, .28); S.kutu(4.4, 2.6, .4, 0xfff4dc, X, 22.5, Z, Math.atan2(-a, -b), .3, 0, 1.8); }
     for (const x of [-18.6, 18.6]) Me.kutu(.12, 2.2, 6, 0xe8e8e8, cx + x, 1.3, cz); for (const [w, d, x, z] of [[.12, 24, 0, 0], [38, .12, 0, 12], [38, .12, 0, -12]]) S.kutu(w, .02, d, 0xf2f2ee, cx + x, .22, cz + z);
     yaziLev('ŞEHİR STADYUMU', 18, cx, 8.2, cz - 26.5, Math.PI, '#7d1a18'); engel(cx, cz, 61, 26); engel(cx, cz, 38, 51);
   };
@@ -281,7 +287,7 @@
     S.kutu(.3, 7, 2.6, 0xf2f3f3, 249, 3.6, 91); engel(249, 91, .8, 2.8); for (const s of [-1, 1]) { yaziLev('GÜL PETROL', 2.5, 249 + s * .17, 6.6, 91, s * Math.PI / 2, '#c0392b'); yaziLev('MOTORİN', 2.3, 249 + s * .17, 5.7, 91, s * Math.PI / 2, '#20242a'); }
   };
   const park = (cx, cz) => {
-      duzlem(cim, 56, 56, cx, cz, .19, 6); duzlem(kaldirim, 56, 4, cx, cz, .22, 3.2); duzlem(kaldirim, 4, 56, cx, cz, .23, 3.2);
+      serili(cim, 56, 56, cx, cz, .19, 6); duzlem(kaldirim, 56, 4, cx, cz, .22, 3.2); duzlem(kaldirim, 4, 56, cx, cz, .23, 3.2);
       S.geo(new T.CylinderGeometry(5, 5.2, .8, 36, 1, true), 0xa8a294, cx, .55, cz); S.geo(new T.RingGeometry(4.5, 5.05, 36), 0xb8b2a4, cx, .95, cz, 0, 1, 1, 1, -Math.PI / 2); S.geo(new T.CylinderGeometry(.5, .8, 1.8, 16), 0xa8a294, cx, .9, cz); S.geo(new T.CylinderGeometry(1.6, .3, .4, 20), 0xa8a294, cx, 1.9, cz);
       const su = new T.Mesh(new T.CircleGeometry(4.6, 32), new T.MeshStandardMaterial({ color: 0x16393f, roughness: .06, metalness: .1 })); su.rotation.x = -Math.PI / 2; su.position.set(W(cx, cz).x, .8, W(cx, cz).z); sahne.add(su); engel(cx, cz, 9, 9);
       for (let a = 0; a < 40; a++) { const x = rs(-26, 26), z = rs(-26, 26); if (Math.abs(x) > 4 && Math.abs(z) > 4 && Math.hypot(x, z) > 10) agac(cx + x, cz + z, rs(1, 1.6)); }
@@ -298,7 +304,7 @@
   };
   /* --- semt parçaları: her blok dört parça (68x68) ve aralarında yeşil geçitten oluşur --- */
   const evler = (cx, cz, yon, o = {}) => { for (const [a, b] of yon) for (let k = 0; k < 4; k++) { const q = -22.4 + k * 15; if (yon.length > 1 && !a && k === (yon.find(y => y[0])?.[0] > 0 ? 3 : 0) && o.kose !== false) { bina(cx + q, cz + b * 23, 14.6, 12, o.kat || kat() + 1, a, b, o); continue; } if (yon.length > 1 && a && k === (yon.find(y => y[1])[1] > 0 ? 3 : 0)) continue; a ? bina(cx + a * 23, cz + q, 12, 14.6, o.kat || kat(), a, b, o) : bina(cx + q, cz + b * 23, 14.6, 12, o.kat || kat(), a, b, o); } };
-  const cimen = (cx, cz, w = 60, d = 60) => duzlem(cim, w, d, cx, cz, .19, 6), cit = (x, z, w, d) => { S.kutu(w, .9, d, 0x44592c, x, .6, z); };
+  const cimen = (cx, cz, w = 60, d = 60) => serili(cim, w, d, cx, cz, .19, 6), cit = (x, z, w, d) => { S.kutu(w, .9, d, 0x44592c, x, .6, z); };
   const mahalle = (cx, cz, yon) => { evler(cx, cz, yon); for (let a = 0; a < 6; a++) agac(cx + rs(-12, 12), cz + rs(-12, 12)); };
   const carsi = (cx, cz, yon) => { evler(cx, cz, yon, { modern: rs() < .5, kat: 5 + (rs(0, 3) | 0) }); for (let a = 0; a < 4; a++) agac(cx + rs(-12, 12), cz + rs(-12, 12)); };
   const site = (cx, cz) => {                    // yeşillik içinde yüksek bloklar
@@ -311,11 +317,11 @@
   const camMat = (() => { const N = 256, c = tuval(N, N, x => { const g = x.createLinearGradient(0, 0, N, N); g.addColorStop(0, '#5d7f92'); g.addColorStop(1, '#3c5a6c'); x.fillStyle = g; x.fillRect(0, 0, N, N); for (let a = 0; a < 4; a++) for (let b = 0; b < 4; b++) { x.fillStyle = `rgba(${rsec(['255,255,255', '10,20,30', '120,170,190'])},${rs(0, .16)})`; x.fillRect(a * 64, b * 64, 64, 64); } x.fillStyle = '#c9d2d6'; for (let a = 0; a < 4; a++) { x.fillRect(a * 64, 0, 3, N); x.fillRect(0, a * 64, N, 7); } }), i = tuval(N, N, x => { x.fillStyle = '#000'; x.fillRect(0, 0, N, N); for (let a = 0; a < 4; a++) for (let b = 0; b < 4; b++) if (rs() < .55) { x.fillStyle = rsec(['#c98f4a', '#e0c08a', '#8fa8b8']); x.globalAlpha = rs(.4, 1); x.fillRect(a * 64 + 4, b * 64 + 8, 58, 54); x.globalAlpha = 1; } }); return new T.MeshStandardMaterial({ map: doku(c), emissiveMap: doku(i), emissive: 0xffffff, emissiveIntensity: 0, vertexColors: true, roughness: .12, metalness: .55, envMapIntensity: 1.5 }); })(), Cam = new Yigin();
   const camKule = (x, z, w, d, h, renk = 0xffffff) => { const Y = D.yer; D.yer = kati(x, z); Cam.kutu(w, h, d, renk, x, h / 2 + 4.6, z, 0, 0, 0, 0, (i, u, v) => i >= 8 && i < 16 ? [.01, .01] : [u * Math.round((i < 8 ? d : w) / 7), v * Math.round(h / 13)]); S.kutu(w + .8, 4.4, d + .8, 0x2b3238, x, 2.2, z); S.kutu(w + 1.4, .5, d + 1.4, 0xd6dadc, x, 4.5, z); S.kutu(w + .3, 1.2, d + .3, 0xd6dadc, x, h + 5.1, z); S.kutu(w * .4, 3, d * .4, 0xb8bec2, x, h + 6.5, z); for (const s of [-1, 1]) { S.kutu(w - 1, 3, .06, 0xffe2b0, x, 2.3, z + s * (d / 2 + .42), 0, 0, 0, .5); S.kutu(.06, 3, d - 1, 0xffe2b0, x + s * (w / 2 + .42), 2.3, z, 0, 0, 0, .5); } Me.geo(silG, 0xb0b6ba, x, h + 11, z, 0, .1, 7, .1); engel(x, z, w + 1, d + 1); D.yer = Y; };
   const plaza = (cx, cz) => {
-    duzlem(kaldirim, 66, 66, cx, cz, .17, 2.2); const k = rs() < .5; camKule(cx - 13, cz - 12, 22, 22, 13 * (2 + (rs(0, 3) | 0)), 0xffffff); camKule(cx + 15, cz + 13, 20, 24, 13 * (1 + (rs(0, 3) | 0)), k ? 0xd9e6e0 : 0xe8d9c0);
+    serili(kaldirim, 66, 66, cx, cz, .17, 2.2); const k = rs() < .5; camKule(cx - 13, cz - 12, 22, 22, 13 * (2 + (rs(0, 3) | 0)), 0xffffff); camKule(cx + 15, cz + 13, 20, 24, 13 * (1 + (rs(0, 3) | 0)), k ? 0xd9e6e0 : 0xe8d9c0);
     for (const [x, z] of [[-14, 18], [16, -16]]) { S.kutu(12, .6, 12, 0xb9b2a4, cx + x, .4, cz + z); S.kutu(11.4, .2, 11.4, 0x55703a, cx + x, .68, cz + z); for (const q of [-3.4, 3.4]) agac(cx + x + q, cz + z + q * .6, 1); engel(cx + x, cz + z, 12, 12); }
   };
   const avm = (cx, cz) => {
-    duzlem(kaldirim, 66, 66, cx, cz, .17, 2.2); S.kutu(58, 15, 40, 0xe6e3dc, cx, 7.5, cz - 6); S.kutu(59, 1, 41, 0xc0392b, cx, 15.2, cz - 6); Cam.kutu(26, 13, 6, 0xffffff, cx, 6.6, cz + 15, 0, 0, 0, 0, (i, u, v) => [u * 3, v]); S.kutu(28, .8, 9, 0x2b3238, cx, 13.4, cz + 16); engel(cx, cz - 4, 59, 46);
+    serili(kaldirim, 66, 66, cx, cz, .17, 2.2); S.kutu(58, 15, 40, 0xe6e3dc, cx, 7.5, cz - 6); S.kutu(59, 1, 41, 0xc0392b, cx, 15.2, cz - 6); Cam.kutu(26, 13, 6, 0xffffff, cx, 6.6, cz + 15, 0, 0, 0, 0, (i, u, v) => [u * 3, v]); S.kutu(28, .8, 9, 0x2b3238, cx, 13.4, cz + 16); engel(cx, cz - 4, 59, 46);
     for (const x of [-21, 21]) { S.kutu(13, 5.4, .1, rsec([0x1b3c5c, 0x5b1f47, 0x25523d]), cx + x, 9.6, cz + 14.1); S.kutu(12.2, 3, .06, 0xffe7bd, cx + x, 3, cz + 14.1, 0, 0, 0, .8); } yaziLev('ŞEHİR AVM', 20, cx, 11.4, cz + 20.7, 0, '#c0392b'); yaziLev('ŞEHİR AVM', 20, cx + 29.8, 11.4, cz - 6, Math.PI / 2, '#c0392b'); yaziLev('ŞEHİR AVM', 20, cx, 11.4, cz - 26.6, Math.PI, '#c0392b');
     for (let q = -24; q <= 24; q += 12) agac(cx + q, cz + 28, 1);
   };
@@ -325,7 +331,7 @@
     for (const q of [-28, -20, 20, 28]) agac(cx + q, cz + b * 27, 1.15, 3); for (const q of [-28, 28]) agac(cx + q, cz + b * 8, 1, 3); yaziLev('OTEL MAVİ', 12, cx, 5.6, cz - b * 4.2, b > 0 ? 0 : Math.PI, '#0f6b73');
   };
   const kafe = (cx, cz, yon) => {               // bahçeli kafeler
-    const b = (yon.find(y => y[1]) || [0, 1])[1]; duzlem(kaldirim, 64, 64, cx, cz, .17, 2.2);
+    const b = (yon.find(y => y[1]) || [0, 1])[1]; serili(kaldirim, 64, 64, cx, cz, .17, 2.2);
     for (const [k, x] of [-20, 0, 20].entries()) { const r = [0x8f4630, 0x25523d, 0x1b3c5c][k]; S.kutu(16, 4.6, 12, [0xf0e6d2, 0xe9e6df, 0xe3d2b0][k], cx + x, 2.4, cz - b * 8); S.kutu(17, .4, 13, r, cx + x, 4.8, cz - b * 8); S.kutu(14, 2.8, .1, 0xffe0a6, cx + x, 2, cz - b * 1.95, 0, 0, 0, .7); S.kutu(15.4, .08, 5, r, cx + x, 3.4, cz + b * .6, 0, b * .14); yaziLev(['BALIKÇI', 'SAHİL KAFE', 'DONDURMACI'][k], 8, cx + x, 4.1, cz + b * 3.2, b > 0 ? 0 : Math.PI, ['#1b3c5c', '#25523d', '#8c231c'][k]); }
     engel(cx, cz - b * 8, 57, 12.6); for (let q = -24; q <= 24; q += 8) for (const z of [8, 15]) { S.geo(silG, 0xf0ead9, cx + q, .95, cz + b * z, 0, .6, .05, .6); Me.geo(silG, 0x33373a, cx + q, .55, cz + b * z, 0, .05, .75, .05); for (const s of [-1, 1]) S.kutu(.45, .5, .45, 0x7a5233, cx + q + s, .45, cz + b * z); if ((q / 8 + z) % 2) { Me.geo(silG, 0xdddddd, cx + q, 1.7, cz + b * z, 0, .035, 2.6, .035); S.geo(new T.ConeGeometry(1.9, .6, 8), rsec([0xe8e2d2, 0xc0392b, 0xe08a1a]), cx + q, 3.05, cz + b * z); } }
     for (const q of [-28, -10, 10, 28]) agac(cx + q, cz + b * 24, 1.1, 3); for (let q = -26; q <= 26; q += 13) agac(cx + q, cz - b * 24, 1.1);
@@ -336,7 +342,7 @@
     engel(cx - 8, cz - 12, 37, 23); for (let q = 0; q < 18; q++) { const a = q / 18 * 6.283; agac(cx + Math.cos(a) * 30, cz + Math.sin(a) * 30, rs(.9, 1.3)); }
   };
   const lunapark = (cx, cz) => {                // dönme dolap: şehrin simgesi
-    duzlem(kaldirim, 50, 50, cx, cz, .17, 2.2); const w = W(cx, cz), g = new T.Group(), Y = new Yigin(), t = new T.TorusGeometry(15, .16, 6, 48), ayak = new Yigin(), RR = [0xc0392b, 0xe0a21a, 0x2f6d8f, 0x3d7a4a, 0x8a4a8f, 0xe9e6df];
+    serili(kaldirim, 50, 50, cx, cz, .17, 2.2); const w = W(cx, cz), g = new T.Group(), Y = new Yigin(), t = new T.TorusGeometry(15, .16, 6, 48), ayak = new Yigin(), RR = [0xc0392b, 0xe0a21a, 0x2f6d8f, 0x3d7a4a, 0x8a4a8f, 0xe9e6df];
     for (const z of [-1.1, 1.1]) { Y.geo(t, 0xf2f3f3, 0, 0, z); Y.geo(new T.TorusGeometry(11, .09, 5, 40), 0xf2f3f3, 0, 0, z); for (let k = 0; k < 16; k++) { const a = k / 16 * 6.283; Y.kutu(.12, 15, .12, 0xe6e8ea, Math.sin(a) * 7.5, Math.cos(a) * 7.5, z, 0, 0, -a); Y.kutu(.3, .3, .12, RR[k % 6], Math.sin(a) * 15, Math.cos(a) * 15, z * 1.12, 0, 0, 0, 1.6); } } Y.geo(new T.CylinderGeometry(.9, .9, 3, 16).rotateX(Math.PI / 2), 0xc0392b, 0, 0, 0);
     Y.bitir(g, metalMat); g.position.set(w.x, 17.4, w.z); g.rotation.y = .5; g.layers.enable(1); sahne.add(g); const kab = []; const kg = new Yigin(); kg.kutu(1.8, 1.1, 1.7, 0xffffff, 0, -1.9, 0); kg.kutu(1.9, .12, 1.8, 0xf4f4f0, 0, -.5, 0); for (const a of [-.8, .8]) for (const b of [-.75, .75]) kg.kutu(.07, 1, .07, 0xdddddd, a, -.95, b); kg.kutu(.1, .6, .1, 0xdddddd, 0, -.2, 0); const kgeo = kg.bitir(new T.Scene(), duzMat).geometry;
     for (let k = 0; k < 16; k++) { const m = new T.Mesh(kgeo, new T.MeshStandardMaterial({ color: RR[k % 6], roughness: .4 })); sahne.add(m); kab.push(m); } let ac = 0; const ex = Math.cos(.5), ez = -Math.sin(.5);

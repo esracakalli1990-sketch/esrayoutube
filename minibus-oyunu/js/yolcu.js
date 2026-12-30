@@ -16,7 +16,7 @@
     const g = Y.bekleyen[d.no].shift(), k = G.bus.kapiYeri(); yurut(g, k.x, k.z);
     const y = { no: g.no, kisi: g.kisi, hedef: sonraki(d.no, 1 + Math.floor(Math.random() * 4)), musait: Math.random() < .25 ? G.rast(18, 45) : 130, sure: 0, istek: 0, haber: false };
     Y.icerde.push(y);
-    kazan((Math.random() < .2 ? 2 : 1) * G.tip().ucret); G.ses.para();      // bazen yanındakinin ücretini de öder
+    kazan((Math.random() < .2 ? 2 : 1) * Math.round(G.tip().ucret * G.vardiya().ucret)); G.ses.para();      // bazen yanındakinin ücretini de öder
     G.konus(Math.random() < .6 ? 'bindi' : 'uzat', y);                // başkası konuşuyorsa sessizce biner
     G.yay('bindi', y);
     if (Y.icerde.length >= Y.kapasite()) G.konus('dolu');
@@ -40,7 +40,7 @@
   function temizle() {
     Y.bekleyen.forEach(b => b.splice(0).forEach(g => sahne.remove(g))); yuruyen.forEach(y => sahne.remove(y.g)); yuruyen = [];
     Y.icerde.length = 0; Y.siradaki = D.hat.bas; yakin = null; bitis = 0;
-    D.hat.duraklar.forEach(k => { const d = duraklar[k]; dogum[k] = G.rast(4, 14); for (let i = 0; i < 2 + Math.random() * 3; i++) gelen(d); });
+    D.hat.duraklar.forEach(k => { const d = duraklar[k]; dogum[k] = G.rast(4, 14); for (let i = 0; i < (2 + Math.random() * 3) * G.vardiya().yolcu; i++) gelen(d); });
   }
   Y.bosalt = () => { Y.icerde.length = 0; };
   // akşam: son sefer. Yeni yolcu alınmaz, içeridekiler ilk durakta iner, minibüs boşalınca mesai biter.
@@ -61,11 +61,11 @@
       });
       if (G.durum.mod !== 'oyun') return;
       const p = G.bus.l, d = durakta(), d_ = G.durum, bozuk = G.bus.engelli === 2;
-      if (!G.durum.son && G.saat() >= A.sonSefer) sonSefer();
+      if (!G.durum.son && G.saat() >= G.vardiya().sonSefer) sonSefer();
       if (d_.asama === 'cikis' && d) d_.asama = 'hat';
       if (d_.asama === 'cikis' && Math.abs(p.x - D.mekan.otopark.park.x) + Math.abs(p.z - D.mekan.otopark.park.z) > 60) d_.asama = 'hat';
       if (d_.son && !Y.icerde.length && d_.asama !== 'yikama' && (bitis += dt) > 2) G.yikamayaGit();
-      if (!G.durum.son) D.hat.duraklar.forEach(i => { const k = duraklar[i]; if ((dogum[i] -= dt) < 0) { gelen(k); dogum[i] = G.rast(8, 18) / A.hava[D.hava].yolcu * (1 - .06 * G.kayit.sofor.beceri.cevre) * (G.tip().ucret > 40 ? .75 : G.tip().ucret > 30 ? .87 : 1) * (1.6 - G.kayit.memnuniyet / 100); } });
+      if (!G.durum.son) D.hat.duraklar.forEach(i => { const k = duraklar[i]; if ((dogum[i] -= dt) < 0) { gelen(k); dogum[i] = G.rast(8, 18) / A.hava[D.hava].yolcu / G.vardiya().yolcu * (1 - .06 * G.kayit.sofor.beceri.cevre) * (G.tip().ucret > 40 ? .75 : G.tip().ucret > 30 ? .87 : 1) * (1.6 - G.kayit.memnuniyet / 100); } });
 
       // durağa geliş ve ayrılış
       if (d) yakin = d;

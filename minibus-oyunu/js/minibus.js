@@ -78,10 +78,11 @@
   };
   bus.koy = (x, z, dx, dz) => { const w = D.W(x, z), f = D.yonW(x, z, dx, dz); bus.poz.set(w.x, D.zemin(x, z), w.z); bus.yon = Math.atan2(f.x, f.z); yerelle(); };
   bus.yerles = () => {     // gün otoparkta başlar
-    const p = D.mekan.otopark.park; bus.koy(p.x, p.z, p.dx, p.dz); if (M.tab) M.tab.material.map = M.tab.material.emissiveMap = tabela[D.hatlar.indexOf(D.hat)];
+    const p = G.durum.gece ? { x: (A.izgara.nx - 1) * A.izgara.ara - A.izgara.serit[1], z: 350, dx: 0, dz: 1 } : D.mekan.otopark.park; bus.koy(p.x, p.z, p.dx, p.dz);      // gece vardiyası doğrudan yolda, otopark kapısının önünde başlar
+    if (M.tab) M.tab.material.map = M.tab.material.emissiveMap = tabela[D.hatlar.indexOf(D.hat)];
     bus.engelli = 0; bus.ozelKamera = null; bus.hiz = bus.dir = 0; bus.kapi = false; sonIsik = null;
   };
-  let sonIsik = null, aci = 0;
+  let sonIsik = null, aci = 0, frenOnce = false, geri = false;
 
   function carp(nx, nz, guc) {
     const f = bus.l.f, v = Math.abs(bus.hiz * (f.x * nx + f.z * nz));
@@ -124,14 +125,16 @@
   G.sistem({
     kur: () => bus.yerles(), gunBasi: () => bus.yerles(),
     guncelle(dt) {
-      const i = bus.girdi, S = G.kayit.seviye, sv = S.motor + S.turbo, oyun = G.durum.mod === 'oyun', tut = bus.tutus = D.tutus(), fren = A.fren * tut * (1 + .14 * S.fren);
+      const i = bus.girdi, S = G.kayit.seviye, sv = S.motor + S.turbo, oyun = G.durum.mod === 'oyun', tut = bus.tutus = D.tutus(), fren = A.fren * (.4 + .6 * tut) * (1 + .14 * S.fren);
       const azami = bus.engelli || G.kayit.enerji <= 0 ? 6.5 : A.azamiHiz + sv * 1.3 + G.tip().hiz, ivme = (A.ivme + sv * .9) * Math.min(1, .35 + .65 * tut);
       if (oyun) {
+        // fren her zaman gazdan önce gelir ve önce durdurur; geri gitmek için durduktan sonra yeniden basmak gerekir
+        if (i.fren && !frenOnce) geri = Math.abs(bus.hiz) < .4 || bus.hiz < 0; frenOnce = !!i.fren; if (!i.fren || bus.hiz > .4) geri = false;
         if (bus.engelli === 2) bus.hiz -= Math.sign(bus.hiz) * Math.min(Math.abs(bus.hiz), 4 * dt);
-        else if (i.gaz && bus.kapi) { bus.kapi = false; G.ses.kapi(false); G.yay('kapi', false); }
+        else if (i.gaz && !i.fren && bus.kapi) { bus.kapi = false; G.ses.kapi(false); G.yay('kapi', false); }
         if (bus.engelli === 2);
+        else if (i.fren) bus.hiz = geri && !bus.kapi ? Math.max(-4, bus.hiz - 3.5 * dt) : Math.sign(bus.hiz) * Math.max(0, Math.abs(bus.hiz) - fren * dt);
         else if (i.gaz) bus.hiz += (bus.hiz < 0 ? fren : ivme * (1 - Math.max(0, bus.hiz) / azami * .75)) * dt;
-        else if (i.fren) bus.hiz = bus.hiz > .3 ? Math.max(0, bus.hiz - fren * dt) : bus.kapi ? 0 : Math.max(-4, bus.hiz - 3 * dt);
         else bus.hiz -= Math.sign(bus.hiz) * Math.min(Math.abs(bus.hiz), 1.8 * dt);
         if (bus.hiz > azami) bus.hiz = Math.max(azami, bus.hiz - 6 * dt);
         const hedef = (i.sol - i.sag) * (.62 - .4 * Math.min(1, Math.abs(bus.hiz) / azami));

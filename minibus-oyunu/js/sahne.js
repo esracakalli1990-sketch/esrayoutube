@@ -163,7 +163,8 @@
   D.boyutla = (w, h) => {
     cizici.setSize(w, h, false); const c = cizici.getDrawingBufferSize(new T.Vector2()); [ana, k1, k2, yan].forEach(x => x?.dispose());
     const oz = { type: T.HalfFloatType, minFilter: T.LinearFilter, magFilter: T.LinearFilter };
-    ana = new T.WebGLRenderTarget(c.x, c.y, { ...oz, samples: 4 }); k1 = new T.WebGLRenderTarget(c.x >> 2, c.y >> 2, { ...oz, depthBuffer: false }); k2 = k1.clone(); yan = new T.WebGLRenderTarget(c.x * .4 | 0, c.y * .4 | 0, oz);
+    // stencilBuffer: derinliği 24 bite çıkarır; 16 bitte uzaktaki çim asfaltın, kaldırımın üstüne çıkıyordu
+    ana = new T.WebGLRenderTarget(c.x, c.y, { ...oz, samples: 4, stencilBuffer: true }); k1 = new T.WebGLRenderTarget(c.x >> 2, c.y >> 2, { ...oz, depthBuffer: false }); k2 = k1.clone(); yan = new T.WebGLRenderTarget(c.x * .4 | 0, c.y * .4 | 0, { ...oz, stencilBuffer: true });
   };
 
   /* --- kalite: cihazın hızına göre kendiliğinden düşer veya çıkar --- */

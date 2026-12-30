@@ -99,11 +99,11 @@
   const karTane = new T.Points(kg, kMat); karTane.frustumCulled = false; sahne.add(karTane);
 
   /* günün havası (ayarlar.js: hava) */
-  const HV = G.ayar.hava, sec = () => { D.hava = D.havasi(G.kayit.gun); };
+  const HV = G.ayar.hava, sec = () => { D.hava = D.havasi(G.gunNo()); };
   D.havasi = gun => HV.sira[(gun - 1) % HV.sira.length]; sec();
   // yolun lastiğe göre tutuşu: 1 kuru yol, küçüldükçe kaygan
   D.tutus = () => { const [k, y, r] = G.ayar.lastik[G.kayit.lastik].tutus; return D.hava === 'kar' ? r : k + (y - k) * Math.min(1, D.yagmur * 1.2); };
-  G.on('gunBasladi', () => { const t = D.hava, l = G.kayit.lastik; if (t === 'gunes' || t === 'bulut') return; setTimeout(() => G.yay('soz', t === 'kar' ? l === 'kis' ? { m: 'Kar var, kış lastiği işini görüyor', t: 'iyi' } : { m: 'Kar var, yol kayıyor. Erken fren yap', t: 'kotu' } : { m: 'Bugün yağmur var, yollar ıslak', t: '' }), 5200); });
+  G.on('gunBasladi', () => { const t = D.hava, l = G.kayit.lastik; if (t === 'gunes' || t === 'bulut') return; setTimeout(() => G.yay('soz', t === 'kar' ? l === 'kis' ? { m: 'Kar var, kış lastiği işini görüyor', t: 'iyi' } : { m: 'Kar var, yol kayıyor. Erken fren yap', t: 'kotu' } : { m: 'Yağmur var, yollar ıslak', t: '' }), 5200); });
   G.sistem({ gunBasi: sec, guncelle(dt) {
     D.u.zaman.value += dt; const s = G.saat(); ayarla(s); yansima(s);
     const p = G.bus.poz; gunes.target.position.set(p.x, 0, p.z); gunes.position.copy(gunes.target.position).addScaledVector(yon, 130);

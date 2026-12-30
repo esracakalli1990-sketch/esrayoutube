@@ -50,7 +50,7 @@
   const tersi = K => [...K].reverse().map(k => ({ p: k.q, q: k.p, dx: -k.dx, dz: -k.dz, durak: -1 }));
   function rakipleriKur() {
     const kapi = D.hat.kenarlar.findIndex(k => k.p.x === (nx - 1) * ara && k.p.z === ara && k.dz === 1) * ara; let a = 0, k = 0;
-    for (const r of rakipler) { r.laf = 0; r.uzak = 0; r.gorundu = false; r.rota = r.karsi ? tersi(D.hat.kenarlar) : D.hat.kenarlar; hattaKoy(r, r.karsi ? k++ * r.rota.length * ara / 3 + 300 : kapi + [-30, -105][a++]); if (!r.karsi) r.bekle = a === 1 ? 3.5 : 0; }
+    for (const r of rakipler) { if (r.uyku) continue; r.laf = 0; r.uzak = 0; r.gorundu = false; r.rota = r.karsi ? tersi(D.hat.kenarlar) : D.hat.kenarlar; hattaKoy(r, r.karsi ? k++ * r.rota.length * ara / 3 + 300 : kapi + [-30, -105][a++]); if (!r.karsi) r.bekle = a === 1 ? 3.5 : 0; }
   }
   function rakipHiz(a, dt, b) {
     const l = G.bus.l, u = kac(a, l.x, l.z); a.laf -= dt;
@@ -89,10 +89,12 @@
       KR.slice(0, G.ayar.rakip.karsi).forEach(([ad, alt, serit, tip, model], i) => ekle({ ad, azami: 11 + i, karsi: true }, D.arac.minibus({ model, tip, alt, serit, yazi: ad, plaka: `34 DLM ${41 + i}`, tabela: tab('MERKEZ') })));
       this.gunBasi();
     },
-    gunBasi() { arabalar.forEach(a => { if (!a.rakip) serp(a, 30, 330); }); rakipleriKur(); selam = false; },
+    gunBasi() {     // gece yollar tenhadır: fazlalar uyku'ya alınır
+      let r = 0, n = 0; const az = G.vardiya().trafik; for (const a of arabalar) { a.uyku = az < 1 && (a.rakip ? r++ % 2 === 1 : n++ >= G.ayar.trafik * az); a.g.visible = !a.uyku; if (a.uyku) a.x = a.z = 1e4; else if (!a.rakip) serp(a, 30, 330); }
+      rakipleriKur(); selam = false; },
     guncelle(dt) {
       if (G.durum.mod === 'dur') return; const bp = G.bus.l, bf = bp.f, b = biz(), hv = G.ayar.hava[D.hava].trafik;
-      for (const a of arabalar) {
+      for (const a of arabalar) { if (a.uyku) continue;
         let hedef = (a.rakip ? rakipHiz(a, dt, b) : a.azami) * hv, yv = (a.yolVer -= dt) > 0 ? yolVer(a, bp, bf) : 0, onde = null, engel = false; const d = donus(a); if (yv === 1) hedef = Math.max(hedef, Math.min(18, Math.abs(G.bus.hiz) + 5)); else if (yv === 2) hedef = Math.min(hedef, Math.max(3.5, Math.abs(G.bus.hiz) * .7));      // önümüzdeyse kaçar, çekildiyse yavaşlar
         if (a.don) hedef = Math.min(hedef, a.don.yay ? 11 : a.don.boy > 30 && a.don.off !== undefined && Math.abs(a.don.at(0).fx * a.don.at(1).fx + a.don.at(0).fz * a.don.at(1).fz) > .9 ? 12 : 6.5);
         const bak = (x, z, pay, yn = 2.1) => { const dx = x - a.x, dz = z - a.z, on = dx * a.fx + dz * a.fz, yan = Math.abs(-dx * a.fz + dz * a.fx); if (on > 0 && yan < yn) { const bos = on - pay; if (bos < 2 + a.hiz * 1.15) { hedef = Math.min(hedef, Math.max(0, (bos - 1.6) * 1.1)); return true; } } };
