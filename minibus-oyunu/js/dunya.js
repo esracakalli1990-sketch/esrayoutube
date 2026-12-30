@@ -8,7 +8,7 @@
   const S = new Yigin(), Me = new Yigin();                       // S: sıva/taş/ahşap ayrıntılar, Me: metal
 
   /* --- zemin dokuları --- */
-  const zeminMat = (N, yuk, renk, ruf, guc, oz = {}) => D.malzeme({ map: doku(pikselden(N, renk)), normalMap: doku(normalden(yuk, N, guc), false), roughnessMap: doku(pikselden(N, ruf), false), roughness: 1, ...oz }, { zemin: true });
+  const zeminMat = (N, yuk, renk, ruf, guc, oz = {}) => D.malzeme({ map: doku(pikselden(N, renk)), ...(G.dokunmatik ? {} : { normalMap: doku(normalden(yuk, N, guc), false) }), roughnessMap: doku(pikselden(N, ruf), false), roughness: 1, ...oz }, { zemin: true });
   const A = 1024, ince = gurultu(A, 256, 3), genis = gurultu(A, 4, 5), leke = gurultu(A, 10, 4);
   const catlak = (() => { // asfalt çatlakları ve yama izleri
     const c = tuval(A, A, x => {
@@ -452,10 +452,10 @@
     for (const a of agaclar) { Object.assign(a, W(a.x, a.z)); if (!a.uzak) koyy(yb, a.tur + ',' + Math.floor(a.x / 70) + ',' + Math.floor(a.z / 70), a); koyy(ub, Math.floor(a.x / 260) + ',' + Math.floor(a.z / 260), a); }
     const yakinlar = []; for (const l of yb.values()) {
       const k = kaynak[l[0].tur], g = new T.BufferGeometry(), kure = new T.Box3().setFromPoints(l.map(a => v3(a.x, 4, a.z))).getBoundingSphere(new T.Sphere()); kure.radius += 6; g.attributes = k.attributes; g.index = k.index; g.boundingSphere = kure;
-      const im = new T.InstancedMesh(g, yakinMat, l.length); l.forEach((a, i) => { ob.position.set(a.x, .1, a.z); ob.rotation.y = a.r; ob.scale.set(a.b, a.b * (.94 + a.r * .03), a.b); ob.updateMatrix(); im.setMatrixAt(i, ob.matrix); const q = Math.sin(a.x * 7.3 + a.z * 3.1); im.setColorAt(i, ren.setRGB(.72 + q * .1, .84 + q * .05, .66 - q * .06)); }); im.castShadow = true; im.receiveShadow = l[0].tur === 4; sahne.add(im); yakinlar.push({ im, x: kure.center.x, z: kure.center.z, r: kure.radius });
+      const im = new T.InstancedMesh(g, yakinMat, l.length); l.forEach((a, i) => { ob.position.set(a.x, .1, a.z); ob.rotation.y = a.r; ob.scale.set(a.b, a.b * (.94 + a.r * .03), a.b); ob.updateMatrix(); im.setMatrixAt(i, ob.matrix); const q = Math.sin(a.x * 7.3 + a.z * 3.1); im.setColorAt(i, ren.setRGB(.72 + q * .1, .84 + q * .05, .66 - q * .06)); }); im.castShadow = true; im.receiveShadow = l[0].tur === 4; im.renderOrder = 1; sahne.add(im); yakinlar.push({ im, x: kure.center.x, z: kure.center.z, r: kure.radius });
     }
     for (const l of ub.values()) { const Y = new Yigin(), mk = []; for (const a of l) { const B = BOY[a.tur][0], h = B * a.b * (.94 + a.r * .03), w = B * a.b, q = .8 + Math.sin(a.x * 7.3 + a.z * 3.1) * .07; for (const e of [0, 1]) { const an = a.r + e * 1.571, c = Math.cos(an) * w / 2, s = Math.sin(an) * w / 2, k0 = Y.k; for (const [u, v] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { Y.p.push(a.x + c * (u * 2 - 1), (a.y || .1) + v * h, a.z + s * (u * 2 - 1)); Y.n.push(c / w * (u * 2 - 1), .82, s / w * (u * 2 - 1)); Y.c.push(q * .87, q, q * .8); Y.t.push((a.tur + .01 + u * .98) / 5, v); Y.w.push(0); a.uzak ? mk.push(1e5, 1e5) : mk.push(a.x, a.z); } Y.ix.push(k0, k0 + 1, k0 + 2, k0 + 1, k0 + 3, k0 + 2); Y.k += 4; } } const m = Y.bitir(sahne, uzakMat, false, false); m.geometry.setAttribute('merkez', new T.Float32BufferAttribute(mk, 2)); }
-    D.donenler.push(() => { const k = D.kamera.position, U = yakinU.value = D.kalite.SEVIYE[D.kalite.seviye].agac; for (const y of yakinlar) y.im.visible = Math.hypot(k.x - y.x, k.z - y.z) - y.r < U; }); D.agacSayisi = agaclar.length;
+    D.donenler.push(() => { const k = D.kamera.position, U = yakinU.value = D.kalite.agac(); for (const y of yakinlar) { const u = Math.hypot(k.x - y.x, k.z - y.z) - y.r; y.im.visible = u < U; y.im.castShadow = !G.dokunmatik || u < 26; } }); D.agacSayisi = agaclar.length;
   }
 
   /* --- lamba ışıkları: hale, yerdeki aydınlık ve ıslak yansıma --- */
@@ -485,16 +485,25 @@
         Me.ust = S.ust = null;
       }
     }
-    i.k.forEach((l, e) => l.forEach((Y, s) => uzakta(Y.bitir(sahne, i.m[e][s], false, false), 2).layers.enable(1)));
+    i.k.forEach((l, e) => l.forEach((Y, s) => uzakta(Y.bitir(sahne, i.m[e][s], false, false), 1.3).layers.enable(1)));
     D.isiklar.push(i);
   });
   D.isikBul = (i, j) => D.isiklar.find(l => l.i === i && l.j === j);
   S.bitirParcali(sahne, duzMat).forEach(m => uzakta(m, 1).layers.enable(1)); Me.bitirParcali(sahne, metalMat).forEach(m => uzakta(m, .7));
 
+  /* Yerinden oynamayan her şeyin matrisi bir kez hesaplanır. Telefonda ayrıca sisin yuttuğu büyük parçalar ve uzaktaki küçük tabelalar çizilmez. */
+  { const var_ = new Set(gizle.map(g => g.m)), hatOk = new Set(D.hatlar.map(h => h.oklar)), v = new T.Vector3();
+    for (const m of sahne.children) {
+      if (!m.isMesh) continue; m.updateMatrix(); m.matrixAutoUpdate = false; m.updateMatrixWorld(true);
+      if (!G.dokunmatik || var_.has(m) || hatOk.has(m) || m.isInstancedMesh || !m.visible || !m.material.isMeshStandardMaterial) continue;
+      const g = m.geometry; g.boundingSphere || g.computeBoundingSphere(); const r = g.boundingSphere.radius; if (r > 700) continue; v.copy(g.boundingSphere.center).applyMatrix4(m.matrixWorld);
+      gizle.push({ m, m0: { x: v.x, z: v.z }, r: r * .8, sabit: r > 40 ? 430 : Math.min(430, 30 + r * 26) });
+    } }
+  sahne.traverse(m => { if (m.isMesh && m.material.customProgramCacheKey?.() === 'mtruefalse') m.renderOrder = 2; });      // zemin en son: önü kapalı yerleri boyanmaz
   let sayac = 0, kare = 0;
   D.haritaSon?.(); G.sistem({ kur: hatSec, gunBasi: hatSec, guncelle(dt) {
     sayac += dt;
-    if (kare++ % 6 === 0) { const k = D.kamera.position, U = D.kalite.SEVIYE[D.kalite.seviye].uzak; for (const g of gizle) g.m.visible = Math.hypot(k.x - g.m0.x, k.z - g.m0.z) - g.r < U * g.kat; }
+    if (kare++ % 6 === 0) { const k = D.kamera.position, U = D.kalite.uzak(); for (const g of gizle) g.m.visible = Math.hypot(k.x - g.m0.x, k.z - g.m0.z) - g.r < (g.sabit || U * g.kat); }
     for (const l of D.isiklar) {
       const t = (sayac + l.faz) % (2 * SURE);
       for (const e of [0, 1]) {

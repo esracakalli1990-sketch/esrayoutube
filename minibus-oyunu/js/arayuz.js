@@ -130,7 +130,7 @@
     return `${ad} ${Math.max(0, Math.round(m / 10) * 10)} m${don}`;
   }
   const nokta = (m, renk, y) => { const w = D.W(m.x, m.z), x = ox(w.x), z = oz(w.z); h.fillStyle = renk; h.fillRect(x - 9, z - 9, 18, 18); h.fillStyle = '#fff'; h.font = '800 16px "Baloo 2",sans-serif'; h.textAlign = 'center'; h.fillText(y, x, z + 6); };
-  function harita() {
+  let haritaSay = 1; function harita() {
     if (cizili !== D.hat) zeminCiz();
     h.clearRect(0, 0, 260, 260); h.drawImage(zemin, 0, 0);
     const R = G.rota; if (R.hedef) { h.strokeStyle = '#35b4ff'; h.lineWidth = 5; h.lineCap = 'round'; h.beginPath(); let a = bus.l; for (const b of [...R.yol, D.mekan[R.hedef]]) { cizgi(h, a.x, a.z, b.x, b.z); a = b; } h.stroke(); }
@@ -153,7 +153,7 @@
     const ip = ipucu(dt); $('ipucu').hidden = !ip; yaz('ipucu', ip);
     const en = c.enerji; $('enerji').firstElementChild.style.width = en + '%'; $('enerji').classList.toggle('az', en < 28); yaz('sofor', `Şoför ${G.sofor.seviye().sv}. sv`); $('bYemek').hidden = en > 62; if (!$('yemek').hidden && Math.abs(bus.hiz) > 1) $('yemek').hidden = true;
     $('yorgun').style.opacity = en < 28 ? (en < 12 ? .55 + .4 * Math.max(0, Math.sin(performance.now() / 700)) : .4) : 0;
-    harita();
+    if (!dokunmatik || (haritaSay += dt) > .1) { haritaSay = 0; harita(); }      // telefonda saniyede 10 kez yeter
   } });
 
   /* menüler */
@@ -189,7 +189,7 @@
       const y = $('perde').scrollTop;
       pano(`<div class="baslik"><h1>Ayarlar</h1><button class="yan" id="pGeri">Geri</button></div><h2>Sürüş</h2><label class="kaydir">Dönüş hassasiyeti <input type="range" id="aHassas" min=".5" max="1.6" step=".1" value="${T.hassas}"><b id="aHassasY"></b></label>
         ${dokunmatik ? sec('Yön kontrolü', 'yon', [['tus', 'Sol, sağ tuşu'], ['direksiyon', 'Direksiyon']]) + sec('Tuş boyutu', 'boy', [[.85, 'Küçük'], [1, 'Orta'], [1.2, 'Büyük']]) : ''}${sec('Şeritte tutma yardımı', 'serit', AK, 'Düz yolda, sen dönmüyorken minibüsü şeridin ortasında tutar.')}${sec('Öndeki tehlike uyarısı', 'uyari', AK)}
-        ${G.titreVar ? sec('Titreşim', 'titre', AK) : ''}${sec('Kamera', 'kamera', A.kamera.map((k, i) => [i, k.ad]))}${sec('Grafik', 'kalite', [[-1, 'Otomatik'], [0, 'Düşük'], [1, 'Orta'], [2, 'Yüksek']], 'Oyun takılırsa görüntü netliği kendiliğinden biraz kısılır.' + (KD.hz ? ` Son ölçüm: saniyede ${Math.round(KD.hz)} kare.` : ''))}${sec('Akıcılık', 'kare', [[60, 'En akıcı'], [30, 'Sabit 30']], 'Telefon ısınıyor ya da oyun dalgalanıyorsa Sabit 30 daha düzgün akar, pili de az yer.')}
+        ${G.titreVar ? sec('Titreşim', 'titre', AK) : ''}${sec('Kamera', 'kamera', A.kamera.map((k, i) => [i, k.ad]))}${sec('Grafik', 'kalite', [[-1, 'Otomatik'], [0, 'Düşük'], [1, 'Orta'], [2, 'Yüksek']], 'Oyun takılırsa görüntü netliği kendiliğinden biraz kısılır.' + (KD.hz ? ` Son ölçüm: saniyede ${Math.round(KD.hz)} kare, netlik %${Math.round(KD.kat * 100)}, işlemci ${KD.is.toFixed(1)} ms, ekran kartı ${KD.kart.replace(/[<>&]/g, '')}.` : ''))}${sec('Akıcılık', 'kare', [[60, 'En akıcı'], [30, 'Sabit 30']], 'Telefon ısınıyor ya da oyun dalgalanıyorsa Sabit 30 daha düzgün akar, pili de az yer.')}
         <h2>Ses</h2><div class="uclu"><button id="aSes" aria-pressed="${G.ses.acik}">Oyun sesi ${G.ses.acik ? 'açık' : 'kapalı'}</button></div><label class="kaydir">Radyo sesi <input type="range" id="aRadyo" min="0" max="1" step=".05" value="${G.kayit.radyo.ses}"></label>
         <h2>Emeği geçenler</h2><p class="kunye">Araç modelleri (Sketchfab, CC BY 4.0: creativecommons.org/licenses/by/4.0, düzenlenerek kullanıldı): razor24: 2014 Fiat Ducato; BlueMesh: Renault Master Minibus 2005; Karol Miklas: (FREE) Żuk 3D model; Daniel Zhabotinsky: Modern Hatchback - Low Poly model, Generic sedan 2010 - Low poly model, Generic SUV - Low poly model, Light Commercial Truck ’07- Low poly model; Denis Petrushin: Renault Logan 2004; Arkady Gribachev: Old Car - VAZ 2107. İnsan modelleri ve hareketleri: Microsoft Rocketbox (MIT). Ağaç dokuları: ez-tree. Çizim: three.js.</p>`,
         { pGeri: geri, aSes: () => { eylem.KeyM(); ciz(); } }); $('perde').scrollTop = y;

@@ -28,7 +28,7 @@
   sahne.fog = new T.FogExp2(0xffffff, .0034);
   const ortam = new T.HemisphereLight(0xffffff, 0x6b6257, .5); sahne.add(ortam);
   const gunes = D.gunes = new T.DirectionalLight(0xffffff, 1); gunes.shadow.bias = -.0006; gunes.shadow.normalBias = .06;
-  Object.assign(gunes.shadow.camera, { left: -48, right: 48, top: 48, bottom: -48, near: 1, far: 260 }); sahne.add(gunes, gunes.target);
+  const gb = G.dokunmatik ? 36 : 48; Object.assign(gunes.shadow.camera, { left: -gb, right: gb, top: gb, bottom: -gb, near: 1, far: 260 }); sahne.add(gunes, gunes.target);
 
   const a = C(0), b = C(0), yon = new T.Vector3();
   function ayarla(s) {

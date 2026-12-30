@@ -2,6 +2,18 @@
    üretilen dokular ve sinema efektleri (parlama, hız bulanıklığı, renk). */
 {
   const T = THREE; T.ColorManagement.enabled = true;
+  /* Telefon: aynı görüntüye yakın, daha ucuz ışık hesabı. Gölge 17 yerine 5 örnek, sönük spot ışık atlanır,
+     mat yüzeyler gökyüzü yansımasını ikinci kez okumaz. */
+  if (G.dokunmatik) {
+    const C = T.ShaderChunk, degis = (ad, a, b) => { if (!C[ad].includes(a)) console.warn('kısayol yok', ad); C[ad] = C[ad].replace(a, b); };
+    const g = C.shadowmap_pars_fragment, j = g.indexOf('float getShadow('), k = '#if defined( SHADOWMAP_TYPE_PCF )';
+    C.shadowmap_pars_fragment = g.slice(0, j) + g.slice(j).replace(k, `#if 1
+      vec2 ts = shadowRadius * .8 / shadowMapSize; shadow = (texture2DCompare(shadowMap, shadowCoord.xy, shadowCoord.z) * 2. + texture2DCompare(shadowMap, shadowCoord.xy + ts, shadowCoord.z) + texture2DCompare(shadowMap, shadowCoord.xy - ts, shadowCoord.z) + texture2DCompare(shadowMap, shadowCoord.xy + vec2(ts.x, -ts.y), shadowCoord.z) + texture2DCompare(shadowMap, shadowCoord.xy + vec2(-ts.x, ts.y), shadowCoord.z)) / 6.;
+    #elif defined( SHADOWMAP_TYPE_PCF )`);
+    const l = C.lights_fragment_begin, s0 = l.indexOf('SpotLight spotLight;'), s1 = l.indexOf('RE_Direct(', s0); C.lights_fragment_begin = l.slice(0, s1) + 'if (directLight.visible) ' + l.slice(s1);
+    degis('envmap_physical_pars_fragment', 'vec3 getIBLIrradiance(', 'vec3 gokIsigi;\n vec3 getIBLIrradiance('); degis('envmap_physical_pars_fragment', 'return PI * envMapColor.rgb * envMapIntensity;', 'gokIsigi = envMapColor.rgb * envMapIntensity; return PI * gokIsigi;');
+    degis('envmap_physical_pars_fragment', 'vec3 reflectVec = reflect(', 'if (roughness > .6) return gokIsigi;\n vec3 reflectVec = reflect(');
+  }
   const sahne = new T.Scene();
   const cizici = new T.WebGLRenderer({ canvas: document.getElementById('sahne'), antialias: true, powerPreference: 'high-performance' });
   cizici.outputEncoding = T.sRGBEncoding; cizici.toneMapping = T.ACESFilmicToneMapping;
@@ -106,7 +118,7 @@
       f = f.replace('#include <color_fragment>', cephe
         ? 'vec4 mk = texture2D(roughnessMap, vUv); diffuseColor.rgb *= mix(vec3(1.), vColor, mk.b); diffuseColor.rgb *= mix(.5, 1., smoothstep(-.5, 7., vYer.y));'
         : '#include <color_fragment>\n' + (zemin ? '' : 'diffuseColor.rgb *= mix(.62, 1., smoothstep(-.2, 2.2, vYer.y));'));
-      if (zemin) f = f.replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n float su = smoothstep(.62 - .3 * islak, .3, texture2D(roughnessMap, vYer.xz * .021).r) * smoothstep(0., .35, islak); roughnessFactor = mix(roughnessFactor * mix(1., .52, islak), .06, su * .85); diffuseColor.rgb *= mix(1., .55, max(islak * .7, su));')
+      if (zemin) f = f.replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n float su = islak < .05 ? 0. : smoothstep(.62 - .3 * islak, .3, texture2D(roughnessMap, vYer.xz * .021).r) * smoothstep(0., .35, islak); roughnessFactor = mix(roughnessFactor * mix(1., .52, islak), .06, su * .85); diffuseColor.rgb *= mix(1., .55, max(islak * .7, su));')
         .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n normal = normalize(mix(normal, geometryNormal, su * .9));');
       f = f.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += ' + (cephe ? 'mk.r * mk.r * gece * vec3(2.1, 1.25, .55) * vIsik;' : 'vIsik * vColor * mix(.15, 3.2, gece);')
         + (!zemin ? '' : ` if (yanG > .01) {      // ıslak zeminde sokağın yansıması
@@ -115,7 +127,7 @@
           float fr = pow(1. - clamp(dot(geometryNormal, normalize(vViewPosition)), 0., 1.), 3.); totalEmissiveRadiance += min(y * .2, vec3(3.)) * yanG * mix(.1 + .5 * fr, .22 + .75 * fr, su);
         }`));
       // kar: yukarı bakan yüzeyler beyazlar; asfaltta tekerlekler dağıttığı için parça parça kalır
-      const kr = zemin ? `float yolda = step(vYer.y, .08), ky = texture2D(roughnessMap, vYer.xz * .013).r + texture2D(roughnessMap, vYer.zx * .11).g * .35; float krM = kar * mix(.93, smoothstep(.74, 1., ky) * .6 + .06, yolda);` : `float krM = kar * smoothstep(${cephe ? '.7, .9' : '.25, .8'}, normalize(vNw).y) * .93 * (1. - min(1., vIsik * 2.));`;
+      const kr = zemin ? `float krM = 0.; if (kar > 0.) { float yolda = step(vYer.y, .08), ky = texture2D(roughnessMap, vYer.xz * .013).r + texture2D(roughnessMap, vYer.zx * .11).g * .35; krM = kar * mix(.93, smoothstep(.74, 1., ky) * .6 + .06, yolda); }` : `float krM = kar * smoothstep(${cephe ? '.7, .9' : '.25, .8'}, normalize(vNw).y) * .93 * (1. - min(1., vIsik * 2.));`;
       f = f.replace('#include <roughnessmap_fragment>', kr + ' if (kar > 0.) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.6, .65, .73), krM);\n#include <roughnessmap_fragment>\n roughnessFactor = mix(roughnessFactor, .92, krM);');
       s.fragmentShader = f;
     };
@@ -177,28 +189,32 @@
   /* --- kalite: cihazın hızına göre kendiliğinden düşer veya çıkar --- */
   D.kalite = {
     SEVIYE: [{ ad: 'Düşük', oran: 1, golge: 0, efekt: false, uzak: 140, agac: 45 }, { ad: 'Orta', oran: 1.25, golge: 1024, efekt: true, uzak: 200, agac: 70 }, { ad: 'Yüksek', oran: 1.75, golge: 2048, efekt: true, uzak: 290, agac: 105 }],
-    seviye: G.tercih.kalite >= 0 ? G.tercih.kalite : G.dokunmatik ? 1 : 2, oto: G.tercih.kalite < 0, sure: 0, kare: 0, rahat: 0, hz: 0,
+    seviye: G.tercih.kalite >= 0 ? G.tercih.kalite : G.dokunmatik ? 1 : 2, oto: G.tercih.kalite < 0, sure: 0, kare: 0, rahat: 0, hz: 0, is: 0,      // is: işlemcinin bir kareye harcadığı ms
+    kart: (() => { try { const g = cizici.getContext(), e = g.getExtension('WEBGL_debug_renderer_info'); return String(g.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : g.RENDERER)).slice(0, 60); } catch { return ''; } })(),
     uygula(s, elle) {
-      this.seviye = s; this.kat = this.tavan = 1; this.acildi = false; if (elle) this.oto = false; const k = this.SEVIYE[s], g = D.gunes;
+      this.seviye = s; this.kat = this.menzil = 1; this.kademe = this.taban = 0; this.acildi = false; if (elle) this.oto = false; const k = this.SEVIYE[s], g = D.gunes;
       cizici.setPixelRatio(Math.min(devicePixelRatio, k.oran)); G.boyut?.();
-      if (g) { g.castShadow = k.golge > 0; const n = G.dokunmatik ? Math.min(1536, k.golge) : k.golge; if (n) g.shadow.mapSize.set(n, n); g.shadow.map?.dispose(); g.shadow.map = null; }
+      if (g) { g.castShadow = k.golge > 0; const n = G.dokunmatik ? Math.min(1024, k.golge) : k.golge; if (n) g.shadow.mapSize.set(n, n); g.shadow.map?.dispose(); g.shadow.map = null; }
     },
-    /* Akıcılık: önce çözünürlük (kat) azar azar kısılır, yetmezse ve ayar Otomatik ise bir alt düzeye inilir.
+    /* Akıcılık: önce kademe kademe çözünürlük (kat) ve görüş uzaklığı (menzil) kısılır, yetmezse ve ayar Otomatik ise bir alt düzeye inilir.
        Rahatlayınca geri açılır; açınca yine zorlanan cihazda o noktanın üstü bir daha denenmez. */
-    kat: 1, tavan: 1, bekle: 0, ENAZ: .6,
-    olcekle(k) { this.kat = k; cizici.setPixelRatio(Math.min(devicePixelRatio, this.SEVIYE[this.seviye].oran) * k); G.boyut?.(); },
+    KADEME: [[1, 1], [.88, .82], [.76, .66], [.64, .52]], kademe: 0, taban: 0, kat: 1, menzil: 1, bekle: 0,
+    // görüş uzaklığı: telefonda kısa, zorlandıkça daha kısa
+    uzak() { return this.SEVIYE[this.seviye].uzak * this.menzil * (G.dokunmatik ? .62 : 1); },
+    agac() { return this.SEVIYE[this.seviye].agac * this.menzil * (G.dokunmatik ? .45 : 1); },
+    olcekle(n) { this.kademe = n; const [k, m] = this.KADEME[n]; this.kat = k; this.menzil = m; cizici.setPixelRatio(Math.min(devicePixelRatio, this.SEVIYE[this.seviye].oran) * k); G.boyut?.(); },
     olc(dt) {
       if (G.durum.mod !== 'oyun' || dt > .25) { this.sure = this.kare = 0; return; }
       this.sure += dt; this.kare++; if (this.sure < 1.5) return;
       const hz = this.hz = this.kare / this.sure, hedef = G.tercih.kare; this.sure = this.kare = 0; if (this.bekle-- > 0) return;
       if (hz < hedef * .87) {
-        this.rahat = 0; if (this.acildi) { this.tavan = this.kat - .05; this.acildi = false; }
-        if (this.kat > this.ENAZ + .01) { this.olcekle(Math.max(this.ENAZ, this.kat - (hz < hedef * .65 ? .2 : .1))); this.bekle = 1; }
+        this.rahat = 0; if (this.acildi) { this.taban = this.kademe + 1; this.acildi = false; }
+        if (this.kademe < 3) { this.olcekle(Math.min(3, this.kademe + (hz < hedef * .65 ? 2 : 1))); this.bekle = 1; }
         else if (this.oto && this.seviye > 0 && hz < hedef * .75) { this.dustu = true; this.uygula(this.seviye - 1); this.bekle = 2; }
       } else if (hz > hedef * .95 && ++this.rahat >= 5) {
         this.rahat = 0; this.acildi = false;
-        if (this.kat < this.tavan - .01) { this.acildi = true; this.olcekle(Math.min(this.tavan, this.kat + .1)); }
-        else if (this.oto && this.seviye < 2 && !this.dustu && this.kat > .99) { this.uygula(this.seviye + 1); this.bekle = 1; }
+        if (this.kademe > this.taban) { this.acildi = true; this.olcekle(this.kademe - 1); }
+        else if (this.oto && this.seviye < 2 && !this.dustu && !this.kademe) { this.uygula(this.seviye + 1); this.bekle = 1; }
       }
     }
   };
