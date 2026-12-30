@@ -17,7 +17,10 @@ Tarayıcıda çalışan 3D minibüs oyunu. Derleme adımı yok.
 | `js/dunya.js` | Yollar, apartmanlar, dükkânlar, ağaçlar, duraklar, trafik ışıkları |
 | `js/modeller.js` | Hazır araç modelleri (üretilmiş dosya, elle düzenlenmez) |
 | `uret/` | `modeller.js` ve `doku/arac-*.webp` üreten betikler: `python yap.py <çıktı> <glb klasörü>` (numpy, pillow, meshoptimizer); kaynaklar YAYIN.md içinde, dosya adı model kimliğinin ilk 8 harfi |
-| `js/araclar.js` | Araç kaplaması ve ayrıntı düzeyleri, trafik arabaları, insan modelleri |
+| `js/araclar.js` | Araç kaplaması ve ayrıntı düzeyleri, trafik arabaları |
+| `js/insan.js` | İnsanlar: hareket seçimi, ayrıntı düzeyi, kişi başına tek çizim (`R.insan(no)`, `g.poz`) |
+| `js/insanlar.js` | 36 kişinin modeli ve 13 hareket (üretilmiş dosya, elle düzenlenmez) |
+| `uret/insan/` | `insanlar.js` ve `doku/insan-*.webp` üretimi: önce `cikar.js` + `cikar.html` (tarayıcıda FBX okur, three.js FBXLoader ister), sonra `paket.py` |
 | `js/minibus.js` | Minibüs modeli, sürüş, çarpışma, kamera |
 | `js/trafik.js` | Diğer arabalar, şerit değiştirme, kornaya yol verme, aynı hattaki rakip minibüsler |
 | `js/yolcu.js` | Biniş (ücret otomatik), iniş |

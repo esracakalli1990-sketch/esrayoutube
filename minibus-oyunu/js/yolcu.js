@@ -2,7 +2,7 @@
 {
   const D = G.dunya, { sahne, duraklar, arac } = D, A = G.ayar, ara = A.izgara.ara;
   const Y = G.yolcu = { icerde: [], bekleyen: duraklar.map(() => []), siradaki: 0, kapasite: () => G.tip().koltuk + 4 * G.kayit.seviye.koltuk };
-  const kisi = (x, z, no) => { const g = arac.insan(no), w = D.W(x, z); g.position.set(w.x, .15, w.z); return g; };       // yerler düz ızgarada verilir
+  const kisi = (x, z, no) => { const g = arac.insan(no), w = D.W(x, z); g.position.set(w.x, D.zemin(x, z) || .02, w.z); return g; };       // yerler düz ızgarada verilir
   const sonraki = (no, k = 1) => { const h = D.hat.duraklar; return h[(h.indexOf(no) + k + h.length) % h.length]; };
   let yuruyen = [], yakin = null, sayac = 0, dogum = [], bitis = 0;
   const yurut = (g, x, z, son) => { const w = D.W(x, z); yuruyen.push({ g, x: w.x, z: w.z, son, t: 0 }); };
@@ -57,7 +57,7 @@
       yuruyen = yuruyen.filter(y => {
         const p = y.g.position, dx = y.x - p.x, dz = y.z - p.z, u = Math.hypot(dx, dz); y.t += dt;
         if (u < .15 || y.t > 5) { y.son ? y.son() : sahne.remove(y.g); return false; }
-        const a = Math.min(u, 3 * dt); p.x += dx / u * a; p.z += dz / u * a; p.y = .15 + Math.abs(Math.sin(y.t * 10)) * .025; y.g.rotation.y = Math.atan2(dx, dz); y.g.bacak.forEach((b, i) => b.rotation.x = Math.sin(y.t * 10 + i * Math.PI) * .55); return true;
+        const a = Math.min(u, 3 * dt); p.x += dx / u * a; p.z += dz / u * a; const l = D.L(p.x, p.z); p.y = D.zemin(l.x, l.z) || .02; y.g.rotation.y = Math.atan2(dx, dz); return true;
       });
       if (G.durum.mod !== 'oyun') return;
       const p = G.bus.l, d = durakta(), d_ = G.durum, bozuk = G.bus.engelli === 2;

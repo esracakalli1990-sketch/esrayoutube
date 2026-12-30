@@ -15,7 +15,7 @@
   /* yol yardım aracı ve ustası */
   let van, usta, lamba; const vanKur = () => {
     const m = R.minibus({ alt: 0xe08a1a, ust: 0xe08a1a, serit: 0xf4f5f3, yazi: 'YOL YARDIM', plaka: '34 YOL 155' }); van = m.g; sahne.add(van); const Y = new D.Yigin(); Y.kutu(1.1, .16, .3, 0xffb020, 0, m.cati + .12, .8, 0, 0, 0, 1.4); lamba = Y.bitir(van, R.parca); const y = new T.Mesh(new T.PlaneGeometry(1.7, .26), new T.MeshStandardMaterial({ map: D.yazi('YOL YARDIM', '#f4f5f3', '#c2430a', 512, 76), roughness: .5 }));
-    for (const s of [-1, 1]) { const l = y.clone(); l.position.set(s * 1.05, 1.0, -.3); l.rotation.y = s * Math.PI / 2; van.add(l); } van.visible = false; usta = R.insan(0); usta.visible = false;
+    for (const s of [-1, 1]) { const l = y.clone(); l.position.set(s * 1.05, 1.0, -.3); l.rotation.y = s * Math.PI / 2; van.add(l); } van.visible = false; usta = R.insan(R.ROL.usta); usta.visible = false;
   };
   const yerles = (g, x, z, dx, dz) => { const w = D.W(x, z), f = D.yonW(x, z, dx, dz); g.position.set(w.x, D.zemin(x, z), w.z); g.rotation.y = Math.atan2(f.x, f.z); };
 
@@ -47,12 +47,12 @@
       a.s += Math.min(9, (9.5 - a.s) * 1.2 + .6) * dt; const u = G.sinir((a.s - 1) / 8, 0, 1), q = yan(a.s, sol * (1 - u * u * (3 - 2 * u))); yerles(van, q.x, q.z, dx, dz);
       if (a.s >= 9.3) { a.asama = 'yuru'; a.t = 0; usta.visible = true; bus.ozelKamera = kamera(a); G.soyle('usta.geldim', { guc: .9 }); }
     } else if (a.asama === 'yuru') {
-      const u = Math.min(1, a.t / 2.4), q = yan(9.3 - 5.4 * u, 1.5 * Math.sin(u * Math.PI)); yerles(usta, q.x, q.z, -dx, -dz); usta.bacak.forEach((b, i) => b.rotation.x = u < 1 ? Math.sin(a.t * 9 + i * Math.PI) * .5 : 0);
+      const u = Math.min(1, a.t / 2.4), q = yan(9.3 - 5.4 * u, 1.5 * Math.sin(u * Math.PI)); yerles(usta, q.x, q.z, -dx, -dz);
       if (u === 1) { a.asama = 'tamir'; a.t = 0; G.soyle(a.yakit ? 'usta.tamam' : a.soz); }
     } else if (a.asama === 'tamir') {
-      usta.rotation.x = .3 + Math.sin(a.t * 7) * .05; if ((a.c = (a.c || 0) - dt) < 0) { a.c = 4.6; G.ses.bir(a.yakit ? 'mazot' : 'tamir', .6); }
+      usta.poz = 'tamir'; if ((a.c = (a.c || 0) - dt) < 0) { a.c = 4.6; G.ses.bir(a.yakit ? 'mazot' : 'tamir', .6); }
       if (a.t > 7.5) {
-        usta.rotation.x = 0; a.asama = 'git'; a.t = 0; G.ode(a.yakit ? 'yakit' : 'tamir', a.tutar); if (a.yakit) G.kayit.yakit = Math.min(1, G.kayit.yakit + .25); G.soyle(!a.yakit && B.yipranma() > .6 ? 'usta.bakim' : 'usta.tamam'); G.ses.bir('mars', .8);
+        usta.poz = ''; a.asama = 'git'; a.t = 0; G.ode(a.yakit ? 'yakit' : 'tamir', a.tutar); if (a.yakit) G.kayit.yakit = Math.min(1, G.kayit.yakit + .25); G.soyle(!a.yakit && B.yipranma() > .6 ? 'usta.bakim' : 'usta.tamam'); G.ses.bir('mars', .8);
         G.yay('soz', { m: `${a.yakit ? 'Yakıt ve servis' : 'Tamir'}: −${a.tutar} ₺`, t: 'kotu' }); bus.engelli = 0; bus.ozelKamera = null; G.yay('ariza', null);
       }
     } else if (a.asama === 'git') {
@@ -67,9 +67,9 @@
   B.pompada = () => { const l = bus.l; return l.x > P.x0 && l.x < P.x1 && l.z > P.z0 && l.z < P.z1; };
   B.doldur = () => { if (dol || !B.pompada() || Math.abs(bus.hiz) > .5 || G.kayit.yakit > .97) return false; if (G.kasa() < 30) { G.yay('ipucu', 'Kasada yakıt parası yok'); return true; } dol = 4.2; bus.engelli = 2; G.ses.bir('mazot', .8); return true; };
   G.sistem({
-    kur() { vanKur(); pompaci = R.insan(4); pompaci.position.set(260.4, .2, 106.6).applyMatrix4(P.mat); pompaci.rotation.y = 2.6; },
+    kur() { vanKur(); pompaci = R.insan(R.ROL.pompaci); pompaci.position.set(260.4, .2, 106.6).applyMatrix4(P.mat); pompaci.rotation.y = 2.6; },
     gunBasi() {
-      B.ariza = null; dol = selam = 0; van.visible = usta.visible = false; usta.rotation.x = 0; G.yay('ariza', null);
+      B.ariza = null; dol = selam = 0; van.visible = usta.visible = false; usta.poz = ''; G.yay('ariza', null);
       if (!k().gun0) k().gun0 = G.kayit.gun; B.plan = Math.random() < B.ihtimal() ? G.rast(.25, .72) * G.vardiya().sure : 0; G.kaydet();
     },
     guncelle(dt) {

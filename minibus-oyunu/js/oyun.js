@@ -25,6 +25,7 @@
   const dongu = t => {
     const gercek = (t - once) / 1000, dt = Math.min(.05, gercek); once = t;
     if (!G.testte) G.adim(dt);
+    G.dunya.insanlar(d.mod === 'dur' || G.testte ? 0 : dt);
     G.dunya.ciz(); G.dunya.kalite.olc(gercek); requestAnimationFrame(dongu);
   };
   requestAnimationFrame(dongu);

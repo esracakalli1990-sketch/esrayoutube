@@ -76,15 +76,15 @@
   }
   G.sistem({
     kur() {
-      const Yer = [['dede', 6, 205.13, 376.13], ['mustafa', 0, 206.87, 376.13], ['cem', 4, 205.13, 377.87]];
-      kisiler = Yer.map(([ad, no, x, z]) => { const g = R.oturan(no); koy(g, x, .2, z, Math.atan2(206 - x, 377 - z)); return { ad, g }; });
-      garson = R.insan(5); bardak = new T.Group(); sahne.add(bardak); const Y = new D.Yigin(), s = new T.CylinderGeometry(.038, .028, .1, 10), tb = new T.CylinderGeometry(.075, .06, .012, 14); kisiler.forEach(({ g }, i) => { const x = 206 + [-.42, .42, -.42][i], z = 377 + [-.42, -.42, .42][i]; Y.geo(tb, 0xe9e6df, x, .955, z); Y.geo(s, 0x8a2a08, x, 1.01, z, 0, 1, 1, 1, 0, 0, .15); }); const c = Y.bitir(sahne, R.parca); c.applyMatrix4(mat);
+      const Yer = [['dede', R.ROL.dede, 205.13, 376.13], ['mustafa', R.ROL.mustafa, 206.87, 376.13], ['cem', R.ROL.cem, 205.13, 377.87]];
+      kisiler = Yer.map(([ad, no, x, z]) => { const g = R.insan(no, 'otur'); koy(g, x, .2, z, Math.atan2(206 - x, 377 - z)); return { ad, g }; });
+      garson = R.insan(R.ROL.garson); bardak = new T.Group(); sahne.add(bardak); const Y = new D.Yigin(), s = new T.CylinderGeometry(.038, .028, .1, 10), tb = new T.CylinderGeometry(.075, .06, .012, 14); kisiler.forEach(({ g }, i) => { const x = 206 + [-.42, .42, -.42][i], z = 377 + [-.42, -.42, .42][i]; Y.geo(tb, 0xe9e6df, x, .955, z); Y.geo(s, 0x8a2a08, x, 1.01, z, 0, 1, 1, 1, 0, 0, .15); }); const c = Y.bitir(sahne, R.parca); c.applyMatrix4(mat);
       arkadas = [[177, 356, 0xe08a1a, 0x4a5a2a, 'KISMETSE GELİR'], [172.5, 356, 0xf2f2f2, 0x14264d, 'BU DA GEÇER']].map(([x, z, serit, alt, yazi]) => { const m = R.minibus({ model: z === 356 && x < 175 ? 'master' : 'emektar', alt, serit, yazi }); koy(m.g, x, .17, z - 8, 0); sahne.add(m.g); return m; });
       for (const [tip, i, ust, alt] of [['orta', 0, 0xf3f4f4, 0x1c4f9c], ['luks', 2, 0x14171b, 0x14171b]]) { const m = galeri[tip] = R.minibus({ tip: tip === 'orta' ? 1 : 2, ust, alt, jant: tip === 'luks' ? 0xc99a2e : 0xb9bfc4, yazi: 'YILDIZ OTO', plaka: 'SATILIK' }), [x, z] = M.galeri[i]; koy(m.g, x, .3, z, -.25); sahne.add(m.g); }
       // otoparktaki sabah ekibi ve park etmiş minibüsler
       const P = D.mekan.otopark, om = P.mat, oa = Math.atan2(om.elements[8], om.elements[10]), ok = (g, x, y, z, r) => { g.position.set(x, y, z).applyMatrix4(om); g.rotation.y = r + oa; };
       K.park = [[P.dolu[0], 0x8c231c, 0, 'KISMETSE GELİR', '34 HSN 53'], [P.dolu[1], 0x4a5a2a, 0, 'BU DA GEÇER', '34 MST 28'], [P.dolu[4], 0x14264d, 1, 'ANAM DUA EDER', '34 CEM 07']].map(([x, alt, tip, yazi, plaka]) => { const m = R.minibus({ model: tip ? 'master' : 'emektar', tip, alt, yazi, plaka }); ok(m.g, x, .17, 190.6, 0); sahne.add(m.g); return m.g; });
-      K.sabah = [[6, 273.6, 196.6], [0, 275, 196.4], [4, 274.4, 197.9]].map(([no, x, z]) => { const g = R.insan(no); ok(g, x, .2, z, Math.atan2(274.35 - x, 196.95 - z)); return g; });
+      K.sabah = [[R.ROL.dede, 273.6, 196.6], [R.ROL.mustafa, 275, 196.4], [R.ROL.cem, 274.4, 197.9]].map(([no, x, z], i) => { const g = R.insan(no, i === 1 ? 'konus' : ''); ok(g, x, .2, z, Math.atan2(274.35 - x, 196.95 - z)); return g; });
       sahneAc(false);
     },
     gunBasi() { K.cik(); K.gorustu = false; sabahSoz = G.durum.gece ? 0 : 1.6; },
@@ -106,11 +106,11 @@
       }
       // sohbet
       if ((bekle -= dt) < 0) { if (sira.length) { const id = sira.shift(); konusan = id.split('.')[0]; bekle = G.soyle(id) + G.rast(.35, .8); if (!sira.length) bekle += G.rast(3, 5.5); } else { konusan = ''; if (sekme === 'galeri' || susVar()) bekle = 3; else sira = sohbet().slice(); } }
-      kisiler.forEach(({ ad, g }, i) => { const k = konusan === ad && bekle > .6; g.rotation.x = Math.sin(performance.now() / (k ? 190 : 900) + i * 2) * (k ? .045 : .012); g.rotation.z = k ? Math.sin(performance.now() / 310) * .03 : 0; });
+      kisiler.forEach(({ ad, g }) => { const k = konusan === ad && bekle > .6; g.poz = k ? 'omuz' : 'otur'; });
       if ((kasik -= dt) < 0) { kasik = G.rast(6, 13); G.ses.bir('kasik', .22); }
       // garson
       if (gt < 6) {
-        gt += dt; const gel = Math.min(1, gt / 2.2), don = G.sinir((gt - 3.6) / 2.2, 0, 1), u = gel - don; koy(garson, 217.2 - 9.4 * u, .2, 376.4 + .9 * u, don ? Math.PI / 2 : -Math.PI / 2); garson.bacak.forEach((b, i) => b.rotation.x = gel < 1 || (don > 0 && don < 1) ? Math.sin(gt * 9 + i * Math.PI) * .5 : 0);
+        gt += dt; const gel = Math.min(1, gt / 2.2), don = G.sinir((gt - 3.6) / 2.2, 0, 1), u = gel - don; koy(garson, 217.2 - 9.4 * u, .2, 376.4 + .9 * u, don ? Math.PI / 2 : -Math.PI / 2);
         if (gel === 1 && istek) { K.soyle(istek.soz); G.ses.bir('kasik', .4); bardakKoy(istek); istek = null; }
       }
     }

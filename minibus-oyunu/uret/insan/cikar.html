@@ -1,0 +1,26 @@
+<script type="importmap">{"imports":{"three":"./three/build/three.module.js"}}</script><script type="module">
+import * as T from 'three';import {FBXLoader} from './three/examples/jsm/loaders/FBXLoader.js';
+const M=new T.LoadingManager();M.setURLModifier(u=>/\.fbx$/i.test(u)?u:'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7');const L=new FBXLoader(M);
+const KAL=['','_Pelvis','_Spine','_Spine1','_Spine2','_Neck','_Head','_L_Clavicle','_L_UpperArm','_L_Forearm','_L_Hand','_R_Clavicle','_R_UpperArm','_R_Forearm','_R_Hand','_L_Thigh','_L_Calf','_L_Foot','_R_Thigh','_R_Calf','_R_Foot'];
+const kemik=o=>{const h={};let kok='';o.traverse(q=>{if(q.isBone||/^Bip0\d/.test(q.name)){if(!kok&&/^Bip0\d$/.test(q.name))kok=q.name;if(!(q.name in h))h[q.name]=q}});const K=KAL.map(k=>h[kok+k]);if(K.includes(undefined))throw Error('eksik '+KAL.filter((k,i)=>!K[i])+' | '+Object.keys(h).join());const at=K.map(b=>{let p=b.parent;while(p&&!K.includes(p))p=p.parent;return p?K.indexOf(p):-1});return{h,kok,K,at}};
+const uygula=(o,cl,t)=>{const mx=new T.AnimationMixer(o);mx.clipAction(cl).play();mx.setTime(t);o.updateMatrixWorld(true)};
+const klip=(cl,kok)=>{const c=cl.clone();c.tracks=c.tracks.filter(x=>x.name.endsWith('quaternion')||/^Bip01\.position/.test(x.name));c.tracks.forEach(x=>x.name=x.name.replace('Bip01',kok));return c};
+window.kisi=async(ad,cins)=>{
+ const o=await L.loadAsync('./m/'+ad+'.fbx'),an=await L.loadAsync('./m/'+cins+'_idle_neutral_01.max.fbx');o.updateMatrixWorld(true);const k=kemik(o);let me;o.traverse(q=>{if(q.isSkinnedMesh)me=q});
+ const sk=me.skeleton,g=me.geometry,n=g.attributes.position.count,inv=new Map(sk.bones.map((b,i)=>[b,sk.boneInverses[i]]));
+ // parmaklar bekleme duruşundan alınır, kalan kemikler bağlama duruşunda
+ const bag=b=>inv.get(b)?.clone().invert();const eksik=k.K.filter(b=>!inv.has(b)).map(b=>b.name);
+ const W0=k.K.map(b=>bag(b)||b.matrixWorld.clone());uygula(o,klip(an.animations[0],k.kok),.5);
+ const yer=new Map(k.K.map((b,i)=>[b,W0[i]]));const dunya=b=>{if(yer.has(b))return yer.get(b);const p=b.parent;const m=p&&p.isBone?new T.Matrix4().multiplyMatrices(dunya(p),b.matrix):b.matrixWorld.clone();yer.set(b,m);return m};
+ const parmak=/Finger/i;const D=sk.bones.map((b,i)=>{let q=b,f=false;while(q&&q.isBone){if(parmak.test(q.name))f=true;q=q.parent}const m=f?new T.Matrix4().multiplyMatrices(dunya(b),sk.boneInverses[i]):new T.Matrix4();return m});
+ const esle=sk.bones.map(b=>{let p=b;while(p&&!k.K.includes(p))p=p.parent;return p?k.K.indexOf(p):0});
+ const P=new Float32Array(n*3),N=new Float32Array(n*3),U=new Float32Array(g.attributes.uv.array),SI=new Uint8Array(n*4),SW=new Float32Array(n*4),ML=new Uint8Array(n);const v=new T.Vector3,a=new T.Vector3,r=new T.Vector3,bN=new T.Matrix3().getNormalMatrix(me.bindMatrix),dn=D.map(m=>new T.Matrix3().getNormalMatrix(m));
+ for(let i=0;i<n;i++){const w=new Float32Array(21);v.fromBufferAttribute(g.attributes.position,i).applyMatrix4(me.bindMatrix);r.set(0,0,0);const nn=new T.Vector3;a.fromBufferAttribute(g.attributes.normal,i).applyMatrix3(bN).normalize();let tw=0;
+  for(let j=0;j<4;j++){const b=g.attributes.skinIndex.array[i*4+j],y=g.attributes.skinWeight.array[i*4+j];if(!y)continue;tw+=y;w[esle[b]]+=y;r.addScaledVector(v.clone().applyMatrix4(D[b]),y);nn.addScaledVector(a.clone().applyMatrix3(dn[b]),y)}
+  r.divideScalar(tw||1);nn.normalize();r.toArray(P,i*3);nn.toArray(N,i*3);const s=[...w.keys()].sort((x,y)=>w[y]-w[x]).slice(0,3),t=s.reduce((x,y)=>x+w[y],0);s.forEach((q,j)=>{SI[i*4+j]=q;SW[i*4+j]=w[q]/t})}
+ const mt=[].concat(me.material).map(x=>x.name);(g.groups.length?g.groups:[{start:0,count:n,materialIndex:0}]).forEach(q=>ML.fill(q.materialIndex,q.start,q.start+q.count));
+ const b6=t=>{const u=new Uint8Array(t.buffer,t.byteOffset,t.byteLength);let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
+ return{ad,cins,mt,at:k.at,eksik,sapma:Math.max(...me.bindMatrix.elements.map((e,i)=>Math.abs(e-me.matrixWorld.elements[i]))),bag:W0.map(m=>m.toArray()),P:b6(P),N:b6(N),U:b6(U),SI:b6(SI),SW:b6(SW),ML:b6(ML),I:g.index?1:0}};
+window.hareket=async(ad,ref,kare,sure)=>{const o=await L.loadAsync('./m/'+ref+'.fbx'),an=await L.loadAsync('./m/'+ad+'.max.fbx');const k=kemik(o),cl=klip(an.animations[0],k.kok),S=sure?Math.min(sure,cl.duration):cl.duration,out=[],q=new T.Quaternion,p=new T.Vector3,s=new T.Vector3;
+ for(let f=0;f<=kare;f++){uygula(o,cl,Math.min(S*f/kare,cl.duration-1e-4));const F=k.K.map((b,i)=>{const m=k.at[i]<0?b.matrixWorld.clone():k.K[k.at[i]].matrixWorld.clone().invert().multiply(b.matrixWorld);m.decompose(p,q,s);return q.toArray()});p.setFromMatrixPosition(k.K[0].matrixWorld);out.push({p:p.toArray(),q:F})}return{ad,sure:S,tam:cl.duration,kare,F:out}};window.hazir=1;
+</script>

@@ -59,32 +59,4 @@
     duzey(g, x, c, t.q, [p]); g.uzun = Math.max(0, t.L - 2.2); const i = g.isik = new T.Mesh(t.I, isikMat); i.renderOrder = 2; i.layers.enable(1); g.add(i); D.sahne.add(g); return g;
   };
   G.sistem({ guncelle() { const o = .12 + D.gece * .88; isikMat.opacity = o; isikMat.visible = D.gece > .04; } });
-
-  /* --- insanlar --- */
-  const kap = (r, l) => new T.CapsuleGeometry(r, l, 2, 8), kure = new T.SphereGeometry(1, 10, 7), insan = [];
-  const UST = [0x2b3540, 0x6b2420, 0x3b4a35, 0x8a7a62, 0x1f2f4a, 0xb8b2a4, 0x4a3550, 0x9a5a2c], ALT = [0x1d2530, 0x2a2a2c, 0x3a3428, 0x26344a], TEN = [0xc98f6b, 0xb67a56, 0xd9a582], SAC = [0x15100c, 0x2c1c12, 0x6e6a66, 0x0f0d0c];
-  for (let k = 0; k < 10; k++) {
-    const g = new Yigin(), b = [new Yigin(), new Yigin()], u = UST[k % 8], a = ALT[k % 4], t = TEN[k % 3], s = SAC[k % 4], kadin = k % 2;
-    g.geo(kap(.15, .34), u, 0, 1.2, 0, 0, 1.22, 1, .82); g.geo(kap(.145, .06), kadin ? u : a, 0, .95, 0, 0, 1.12, 1, .85); if (k % 3 === 0) g.kutu(.1, .34, .02, 0xdedad0, 0, 1.28, .122);
-    for (const x of [-1, 1]) { g.geo(kap(.05, .46), u, x * .23, 1.17, .01, 0, 1, 1, 1, 0, x * .13); g.geo(kure, t, x * .27, .87, .03, 0, .045, .06, .04); }
-    g.geo(kap(.05, .06), t, 0, 1.5, 0); g.geo(kure, t, 0, 1.635, .01, 0, .092, .12, .102); g.kutu(.024, .035, .03, t, 0, 1.63, .115);
-    if (k === 3 || k === 7) { g.geo(kure, UST[(k + 5) % 8], 0, 1.65, -.012, 0, .112, .137, .115); g.geo(kap(.1, .05), UST[(k + 5) % 8], 0, 1.49, -.01, 0, 1.1, 1, 1); g.geo(kure, t, 0, 1.632, .036, 0, .083, .1, .088); }
-    else { g.geo(kure, s, 0, 1.675, -.014, 0, .1, .1, .108); if (kadin) g.geo(kap(.075, .14), s, 0, 1.57, -.05, 0, 1.2, 1, .7); }
-    if (k % 4 === 1) g.kutu(.1, .24, .26, 0x5a3520, .3, .92, 0); if (k % 4 === 2) g.geo(kap(.13, .16), 0x2c3a4c, 0, 1.24, -.17, 0, 1.1, 1, .6);
-    for (const y of b) { y.geo(kap(.068, .7), a, 0, -.44, 0, 0, 1, 1, 1.05); y.kutu(.09, .07, .24, 0x15130f, 0, -.88, .04); }
-    insan.push({ g: g.bitir(gec, A.parca).geometry, b: b[0].bitir(gec, A.parca).geometry });
-  }
-  // masada oturan insan: gövde aynı, bacaklar dizden bükük
-  A.oturan = no => {
-    const g = new T.Group(), Y = new Yigin(), a = ALT[no % 4]; for (const s of [-1, 1]) { Y.geo(kap(.07, .3), a, s * .09, .93, .2, 0, 1, 1, 1, 1.5); Y.geo(kap(.06, .36), a, s * .09, .69, .42); Y.kutu(.09, .07, .24, 0x15130f, s * .09, .47, .47); }
-    const m = [new T.Mesh(insan[no].g, kumas), Y.bitir(g, kumas)]; g.add(m[0]); for (const x of m) { x.position.y = -.4; x.castShadow = true; } const k = new T.Group(); k.add(g); D.sahne.add(k); return k;
-  };
-  const kumas = malzeme({ roughness: .9, envMapIntensity: .7 });
-  // kişinin sesi görünüşüne uyar (replikler.js'teki kişi numarası)
-  const SES = [0, 5, 2, 6, 7, 4, 3, 6, 1, 5];
-  A.insan = (no = Math.floor(Math.random() * insan.length)) => {
-    const i = insan[no], g = new T.Group(), m = new T.Mesh(i.g, kumas); m.castShadow = true; g.add(m);
-    g.bacak = [-1, 1].map(s => { const b = new T.Mesh(i.b, kumas); b.position.set(s * .085, .92, 0); b.castShadow = true; g.add(b); return b; });
-    g.no = no; g.kisi = SES[no]; g.scale.setScalar(G.rast(.95, 1.06)); D.sahne.add(g); return g;
-  };
 }

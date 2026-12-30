@@ -1,7 +1,6 @@
 /* Şehir hayatı: geçitteki yayalar, kaldırımda yürüyenler, günlük görev. */
 {
   const D = G.dunya, { sahne } = D, A = G.ayar, R = D.arac, { ara, nx, nz, yol } = A.izgara, KY = yol + 4.6, bus = G.bus;
-  const yurut = (g, t, h = 9) => g.bacak.forEach((b, i) => b.rotation.x = Math.sin(t * h + i * Math.PI) * .5);
   const koy = (g, x, z, dx, dz) => { const w = D.W(x, z), f = D.yonW(x, z, dx, dz); g.position.x = w.x; g.position.z = w.z; g.position.y = D.zemin(x, z) || .02; g.rotation.y = Math.atan2(f.x, f.z); };
 
   /* yaya geçidi: ışıksız kavşağın yakın geçidinden karşıya geçerler */
@@ -10,8 +9,8 @@
     const l = bus.l, f = l.f, dx = Math.abs(f.x) > .9 ? Math.sign(f.x) : 0, dz = !dx && Math.abs(f.z) > .9 ? Math.sign(f.z) : 0; if (!dx && !dz) return false;
     const u = dx ? l.x * dx : l.z * dz, k = Math.ceil((u + 40) / ara) * ara, mes = k - u - 12.7, i = Math.round((dx ? k * dx : l.x) / ara), j = Math.round((dz ? k * dz : l.z) / ara);
     if (mes < 26 || mes > 60 || !D.icinde(i, j) || D.koseMi(i, j) || D.isikBul(i, j)) return false;
-    const cx = i * ara - dx * 12.7, cz = j * ara - dz * 12.7, yon = Math.random() < .5 ? 1 : -1, no = Math.floor(Math.random() * 10);
-    for (let q = 0; q < (Math.random() < .35 ? 2 : 1); q++) gecen.push({ g: R.insan((no + q * 3) % 10), cx, cz, dx, dz, yon, s: -11.6 - q * 1.1, kay: q * .8 - .4, hiz: G.rast(1.35, 1.7), t: q, kadin: (no + q * 3) % 2, onder: !q });
+    const cx = i * ara - dx * 12.7, cz = j * ara - dz * 12.7, yon = Math.random() < .5 ? 1 : -1;
+    for (let q = 0; q < (Math.random() < .35 ? 2 : 1); q++) { const g = R.insan(); gecen.push({ g, cx, cz, dx, dz, yon, s: -11.6 - q * 1.1, kay: q * .8 - .4, hiz: G.rast(1.35, 1.7), t: q, kadin: g.kadin, onder: !q }); }
     return true;
   }
   function gecitler(dt) {
@@ -19,7 +18,7 @@
     const l = bus.l, f = l.f;
     for (const y of [...gecen]) {
       y.t += dt; if (y.kac > 0) { y.kac -= dt; y.s -= 4 * dt * (y.s > -11.6 ? 1 : 0); } else y.s += y.hiz * dt;
-      const x = y.cx - y.dz * y.s * y.yon + y.dx * y.kay, z = y.cz + y.dx * y.s * y.yon + y.dz * y.kay; koy(y.g, x, z, -y.dz * y.yon, y.dx * y.yon); yurut(y.g, y.t); y.x = x; y.z = z;
+      const x = y.cx - y.dz * y.s * y.yon + y.dx * y.kay, z = y.cz + y.dx * y.s * y.yon + y.dz * y.kay; koy(y.g, x, z, -y.dz * y.yon, y.dx * y.yon); y.x = x; y.z = z;
       const yolda = Math.abs(y.s) < 10.2; if (yolda) G.trafik.engel.push({ x, z, yaya: true });
       if (y.onder && !y.bitti && yolda) {
         const on = (y.cx - l.x) * y.dx + (y.cz - l.z) * y.dz - 3.1, ayni = f.x * y.dx + f.z * y.dz > .7 && Math.abs((y.cx - l.x) * y.dz - (y.cz - l.z) * y.dx) < 11, yan = Math.abs((x - l.x) * y.dz - (z - l.z) * y.dx), h = bus.hiz;
@@ -43,7 +42,7 @@
   function gez(dt) {
     const c = bus.poz; for (const g of gezen) {
       g.t += dt; g.s += g.y * g.hiz * dt; if (g.s < 48 || g.s > ara - 48) { g.s = G.sinir(g.s, 48, ara - 48); g.y *= -1; }
-      koy(g.g, g.sx + g.dx * g.s, g.sz + g.dz * g.s, g.dx * g.y, g.dz * g.y); yurut(g.g, g.t, 7.5 * g.hiz); if (Math.hypot(g.g.position.x - c.x, g.g.position.z - c.z) > 125) yerBul(g);
+      koy(g.g, g.sx + g.dx * g.s, g.sz + g.dz * g.s, g.dx * g.y, g.dz * g.y); if (Math.hypot(g.g.position.x - c.x, g.g.position.z - c.z) > 125) yerBul(g);
     }
   }
 
@@ -60,7 +59,7 @@
   S.gorevSonuc = () => { const g = S.gorev; return g && (g.bitti || g.olc(G.durum) >= g.hedef); };
   const sil = () => { for (const y of gecen.splice(0)) sahne.remove(y.g); sonraki = 25; };
   G.sistem({
-    kur() { for (let i = 0; i < 9; i++) { const g = { g: R.insan(i) }; yerBul(g); gezen.push(g); } gorevSec(); },
+    kur() { for (let i = 0; i < 12; i++) { const g = { g: R.insan() }; yerBul(g); gezen.push(g); } gorevSec(); },
     gunBasi() { sil(); gorevSec(); gezen.forEach(yerBul); },
     guncelle(dt) {
       const hayat = !G.durum.gece && (D.kalite.seviye > 0 || !G.dokunmatik); gezen.forEach((g, i) => g.g.visible = hayat || i < 3); gez(dt);
