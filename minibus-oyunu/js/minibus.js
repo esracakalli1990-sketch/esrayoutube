@@ -15,9 +15,9 @@
   const cephe = {}, onCam = new T.MeshStandardMaterial({ color: 0x0d1518, roughness: .04, metalness: .3, envMapIntensity: 1.6, transparent: true, opacity: .42 });
   // model: ducato | master | emektar. tip: 0 emektar, 1 orta, 2 lüks süsü. mod: { kaporta, turbo, lastik } modifiye parçaları. ic: koltuklar görünsün (yalnız oyuncu)
   R.minibus = ({ model = 'ducato', tip = 0, ust = [0xf1ede2, 0xf3f4f4, 0x14171b][tip], alt = 0x0d5f78, serit = [0xe08a1a, 0xb9bfc4, 0xc99a2e][tip], jant = 0x8d9295, yazi = 'HATALIYSAM KORNA ÇAL', tabela, plaka = '34 MBY 2027', mod = {}, ic = false } = {}) => {
-    const g = new T.Group(), q = R.model[model], V = GOVDE[model], m0 = R.kaplama(model, alt, { ust, serit, kusak: V.kusak, yan: V.yan, arka: V.arka }), P = new D.Yigin(), Y = cephe[model] ||= { a: R.yuz(q, V.yazi, -1, .6, .08), p: R.yuz(q, V.pa, -1), o: R.yuz(q, V.po, 1) }, B = q.b[1];
+    const g = new T.Group(), q = R.model[model], V = GOVDE[model], m0 = R.kaplama(model, alt, { ust, serit, kusak: V.kusak, yan: V.yan, arka: V.arka, acik: ic }), P = new D.Yigin(), Y = cephe[model] ||= { a: R.yuz(q, V.yazi, -1, .6, .08), p: R.yuz(q, V.pa, -1), o: R.yuz(q, V.po, 1) }, B = q.b[1];
     const x = R.parcaMesh(q.g[0], m0, g), c = q.c && R.parcaMesh(q.c[0], ic ? onCam : R.cam, g, false), ince = [];
-    if (ic && q.ic) { R.parcaMesh(q.ic, R.kaplama('ducato', alt), g, false); P.kutu(1.8, 1.7, .03, 0x1d2022, 0, 1.45, .28); }
+    if (ic && q.ic) { R.parcaMesh(q.ic, R.kaplama('ducato', alt), g, false); R.salon(P, g, onCam, V); }
     // çatı ve süs parçaları
     const ct = V.cati; if (model === 'ducato') {
       if (tip === 0) { for (const s of [-1, 1]) P.kutu(.04, .05, 3.2, 0x9a9ea2, s * .72, ct + .1, -1); for (let k = 0; k < 5; k++) P.kutu(1.48, .03, .05, 0x9a9ea2, 0, ct + .11, .4 - k * .7); }
@@ -40,7 +40,7 @@
     // sürgülü kapı (sağda) ve boşluğu
     const bosluk = new T.Mesh(new T.PlaneGeometry(1.12, 1.78), new T.MeshStandardMaterial({ color: 0x14110d, roughness: 1, emissive: 0xffc67a, emissiveIntensity: 0 })); bosluk.position.set(q.kapi ? -.84 : -B[0] * (model === 'master' ? .76 : .8), 1.36, V.kapi); bosluk.rotation.y = -PI / 2; g.add(bosluk);
     const kapi = new T.Group(); g.add(kapi); if (q.kapi) R.parcaMesh(q.kapi, m0, kapi);
-    let acik = 0; const kapiAc = (h, hiz) => { acik += (h - acik) * Math.min(1, hiz); kapi.position.set(-Math.min(.09, acik * .4), 0, -1.08 * acik); bosluk.visible = acik > .02; if (!q.kapi) bosluk.scale.x = Math.max(.01, acik); return acik; }; kapiAc(0, 1);
+    let acik = 0; const kapiAc = (h, hiz) => { acik += (h - acik) * Math.min(1, hiz); kapi.position.set(-Math.min(.09, acik * .4), 0, -1.08 * acik); bosluk.visible = acik > .02 && !ic; if (!q.kapi) bosluk.scale.x = Math.max(.01, acik); return acik; }; kapiAc(0, 1);
     // tekerler: tek model dört yerde; sol taraf çevrilmiş kopya. Kış lastiği daha tombul ve dişli
     const t = q.t, jm = R.kaplama(model, jant), sk = mod.lastik === 'kis' ? 1.05 : 1, tk = [], teker = [[-1, 1], [1, 1], [-1, -1], [1, -1]].map(([s, z]) => { const y = new T.Group(), m = new T.Group(); y.position.set(s * t.y[0], t.y[3] * sk, t.y[z > 0 ? 1 : 2]); y.add(m); const e = R.parcaMesh(t.v, jm, m); if (s < 0) e.rotation.y = PI; e.scale.multiplyScalar(sk); tk.push(e); g.add(y);
       if (mod.lastik === 'kis') { const D_ = new D.Yigin(); for (let k = 0; k < 22; k++) { const a = k / 22 * PI * 2; for (const o of [-1, 1]) D_.kutu(.09, .035, .05, 0x0c0d0e, o * .055, Math.cos(a + o * .07) * (t.r * sk + .006), Math.sin(a + o * .07) * (t.r * sk + .006), 0, a + o * .07); } D_.bitir(m, R.parca); }
@@ -115,7 +115,7 @@
       if (boy < -15.5) { sonIsik = l; return; }                      // yaklaşıyor
       if (sonIsik === l) {                                        // çizgiyi geçti
         sonIsik = null;
-        if (l.renk[eks] === 'kirmizi' && bus.hiz > 1) { G.durum.ceza += A.cezaKirmizi; G.ses.kotu(); G.yay('soz', { m: `Kırmızıda geçtin: ceza −${A.cezaKirmizi} ₺`, t: 'kotu' }); G.yay('ceza'); }
+        if (l.renk[eks] === 'kirmizi' && l.gecti[eks] > .7 && bus.hiz > 1) { G.durum.ceza += A.cezaKirmizi; G.ses.kotu(); G.yay('soz', { m: `Kırmızıda geçtin: ceza −${A.cezaKirmizi} ₺`, t: 'kotu' }); G.yay('ceza'); }
       }
       return;
     }
@@ -173,6 +173,9 @@
       kamera.lookAt(bak); ilk = true; return;
     }
     const K = A.kamera[bus.kamera] || A.kamera[0];
+    if (K.ic) {             // en arka koltuktan bütün salon ve yol
+      g.updateMatrixWorld(); kamera.position.copy(g.localToWorld(hedef.set(-.2, 2.02, -2.5))); kamera.lookAt(g.localToWorld(bak.set(-.14, 1.3, 3))); ilk = true; if (kamera.fov !== K.acik) { kamera.fov = K.acik; kamera.updateProjectionMatrix(); } return;
+    }
     if (!K.uzak) {          // sürücü gözü
       kamera.position.set(b.x + f.x * 2.9 + f.z * .4, 1.95, b.z + f.z * 2.9 - f.x * .4);
       kamera.lookAt(b.x + f.x * 20, 1.2, b.z + f.z * 20); return;

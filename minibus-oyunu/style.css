@@ -65,6 +65,10 @@ button:disabled{opacity:.5;cursor:default}
 #yonler svg{display:block;width:62%;margin:auto;pointer-events:none}#yonler button.basik{background:var(--sari);color:var(--koyu);transform:translateY(3px)}
 #oyun:not(.direksiyonlu) #direksiyon,.direksiyonlu #yonler{display:none}
 #uyari{position:absolute;left:50%;top:78px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:7px 18px 7px 12px;border-radius:12px;background:var(--kirmizi);color:#fff;font-weight:800;font-size:20px;white-space:nowrap}
+#isik{display:flex;align-items:center;gap:7px;padding:6px 12px;border-radius:999px;background:#0b0f12e6;border:2px solid #ffffff2e}
+#isik i{width:24px;height:24px;border-radius:50%;background:#ffffff1c}#isik b{min-width:1.5em;text-align:center;font-size:21px;line-height:1;font-variant-numeric:tabular-nums}
+#isik.kirmizi i:nth-child(1){background:#ff2a1c;box-shadow:0 0 14px #ff2a1c}#isik.sari i:nth-child(2){background:#ffc21a;box-shadow:0 0 14px #ffc21a}#isik.yesil i:nth-child(3){background:#27e06a;box-shadow:0 0 14px #27e06a}
+.alcak #isik{padding:4px 9px;gap:5px}.alcak #isik i{width:24px;height:24px;display:none}.alcak #isik.kirmizi i:nth-child(1),.alcak #isik.sari i:nth-child(2),.alcak #isik.yesil i:nth-child(3){display:block}.alcak #isik{border-radius:12px}
 #uyari svg{width:28px;height:28px}
 .dokunmatik #dokun{display:block}
 .dokunmatik #dokun *{touch-action:none}

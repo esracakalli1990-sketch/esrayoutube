@@ -152,6 +152,13 @@
   let ana, k1, k2;
   const ciz = (m, h) => { dortgen.material = m; cizici.setRenderTarget(h); cizici.render(eSahne, kendi); };
   D.poz = 1;
+  /* Açılışta her şeyi bir kez küçük bir karede çizer: malzemeler derlenir, kafesler ve dokular ekran kartına gider; oyunda ilk görünüşte takılmaz. */
+  D.isit = () => {
+    const geri = [], kucuk = new T.WebGLRenderTarget(16, 16, { type: T.HalfFloatType, samples: 2, stencilBuffer: true });
+    sahne.traverse(m => { if (!m.isMesh && !m.isPoints && !m.isLine) return; geri.push([m, m.frustumCulled, m.visible, m.count]); m.frustumCulled = false; m.visible = true; if (m.isInstancedMesh) m.count = Math.max(1, m.count); });
+    const efekt = D.kalite.SEVIYE[D.kalite.seviye].efekt; cizici.shadowMap.needsUpdate = true; cizici.setRenderTarget(efekt ? kucuk : null); cizici.render(sahne, kamera); cizici.setRenderTarget(null);
+    for (const [m, f, v, c] of geri) { m.frustumCulled = f; m.visible = v; if (m.isInstancedMesh) m.count = c; } kucuk.dispose();
+  };
   D.ciz = () => {
     if (!D.kalite.SEVIYE[D.kalite.seviye].efekt) { D.u.yanG.value = 0; cizici.toneMappingExposure = D.poz; cizici.setRenderTarget(null); cizici.render(sahne, kamera); return; }
     yansit(); cizici.setRenderTarget(ana); cizici.render(sahne, kamera);
@@ -164,26 +171,34 @@
     cizici.setSize(w, h, false); const c = cizici.getDrawingBufferSize(new T.Vector2()); [ana, k1, k2, yan].forEach(x => x?.dispose());
     const oz = { type: T.HalfFloatType, minFilter: T.LinearFilter, magFilter: T.LinearFilter };
     // stencilBuffer: derinliği 24 bite çıkarır; 16 bitte uzaktaki çim asfaltın, kaldırımın üstüne çıkıyordu
-    ana = new T.WebGLRenderTarget(c.x, c.y, { ...oz, samples: 4, stencilBuffer: true }); k1 = new T.WebGLRenderTarget(c.x >> 2, c.y >> 2, { ...oz, depthBuffer: false }); k2 = k1.clone(); yan = new T.WebGLRenderTarget(c.x * .4 | 0, c.y * .4 | 0, { ...oz, stencilBuffer: true });
+    ana = new T.WebGLRenderTarget(c.x, c.y, { ...oz, samples: G.dokunmatik ? 2 : 4, stencilBuffer: true }); k1 = new T.WebGLRenderTarget(c.x >> 2, c.y >> 2, { ...oz, depthBuffer: false }); k2 = k1.clone(); yan = new T.WebGLRenderTarget(c.x * .4 | 0, c.y * .4 | 0, { ...oz, stencilBuffer: true });
   };
 
   /* --- kalite: cihazın hızına göre kendiliğinden düşer veya çıkar --- */
   D.kalite = {
     SEVIYE: [{ ad: 'Düşük', oran: 1, golge: 0, efekt: false, uzak: 140, agac: 45 }, { ad: 'Orta', oran: 1.25, golge: 1024, efekt: true, uzak: 200, agac: 70 }, { ad: 'Yüksek', oran: 1.75, golge: 2048, efekt: true, uzak: 290, agac: 105 }],
-    seviye: G.tercih.kalite >= 0 ? G.tercih.kalite : G.dokunmatik ? 1 : 2, oto: G.tercih.kalite < 0, sure: 0, kare: 0,
+    seviye: G.tercih.kalite >= 0 ? G.tercih.kalite : G.dokunmatik ? 1 : 2, oto: G.tercih.kalite < 0, sure: 0, kare: 0, rahat: 0, hz: 0,
     uygula(s, elle) {
-      this.seviye = s; if (elle) this.oto = false; const k = this.SEVIYE[s], g = D.gunes;
+      this.seviye = s; this.kat = this.tavan = 1; this.acildi = false; if (elle) this.oto = false; const k = this.SEVIYE[s], g = D.gunes;
       cizici.setPixelRatio(Math.min(devicePixelRatio, k.oran)); G.boyut?.();
-      if (g) { g.castShadow = k.golge > 0; if (k.golge) g.shadow.mapSize.set(k.golge, k.golge); g.shadow.map?.dispose(); g.shadow.map = null; }
+      if (g) { g.castShadow = k.golge > 0; const n = G.dokunmatik ? Math.min(1536, k.golge) : k.golge; if (n) g.shadow.mapSize.set(n, n); g.shadow.map?.dispose(); g.shadow.map = null; }
     },
+    /* Akıcılık: önce çözünürlük (kat) azar azar kısılır, yetmezse ve ayar Otomatik ise bir alt düzeye inilir.
+       Rahatlayınca geri açılır; açınca yine zorlanan cihazda o noktanın üstü bir daha denenmez. */
+    kat: 1, tavan: 1, bekle: 0, ENAZ: .6,
+    olcekle(k) { this.kat = k; cizici.setPixelRatio(Math.min(devicePixelRatio, this.SEVIYE[this.seviye].oran) * k); G.boyut?.(); },
     olc(dt) {
-      if (!this.oto || G.durum.mod !== 'oyun' || dt > .5) { this.sure = this.kare = 0; return; }
-      this.sure += dt; this.kare++;
-      if (this.sure > 4) {
-        const hz = this.kare / this.sure; this.rahat = hz > 56 ? (this.rahat || 0) + 1 : 0;
-        if (hz < (this.cikti ? 48 : 36) && this.seviye > 0) { this.dustu = true; this.cikti = false; this.uygula(this.seviye - 1); }
-        else if (this.rahat > 3 && this.seviye < 2 && !this.dustu) { this.rahat = 0; this.cikti = true; this.uygula(this.seviye + 1); }      // cihaz rahatsa bir üst düzey denenir, düşerse geri iner
-        this.sure = this.kare = 0;
+      if (G.durum.mod !== 'oyun' || dt > .25) { this.sure = this.kare = 0; return; }
+      this.sure += dt; this.kare++; if (this.sure < 1.5) return;
+      const hz = this.hz = this.kare / this.sure, hedef = G.tercih.kare; this.sure = this.kare = 0; if (this.bekle-- > 0) return;
+      if (hz < hedef * .87) {
+        this.rahat = 0; if (this.acildi) { this.tavan = this.kat - .05; this.acildi = false; }
+        if (this.kat > this.ENAZ + .01) { this.olcekle(Math.max(this.ENAZ, this.kat - (hz < hedef * .65 ? .2 : .1))); this.bekle = 1; }
+        else if (this.oto && this.seviye > 0 && hz < hedef * .75) { this.dustu = true; this.uygula(this.seviye - 1); this.bekle = 2; }
+      } else if (hz > hedef * .95 && ++this.rahat >= 5) {
+        this.rahat = 0; this.acildi = false;
+        if (this.kat < this.tavan - .01) { this.acildi = true; this.olcekle(Math.min(this.tavan, this.kat + .1)); }
+        else if (this.oto && this.seviye < 2 && !this.dustu && this.kat > .99) { this.uygula(this.seviye + 1); this.bekle = 1; }
       }
     }
   };

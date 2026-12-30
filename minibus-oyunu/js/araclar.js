@@ -20,9 +20,9 @@
   const doku = ad => dokular[ad] ||= (() => { const t = yukle.load(`doku/arac-${ad}.webp`); t.flipY = false; t.encoding = T.sRGBEncoding; t.anisotropy = 4; return t; })();
   /* Araç kaplaması. renk: boya; kusak > 0 ise o yüksekliğin üstü ust, altı renk, arası serit.
      yan: gövdeye çizilen yan camlar [z, y, yarı en, yarı boy], arka: arka cam [x, y, yarı en, yarı boy] */
-  A.kaplama = (ad, renk, { ust = renk, serit = renk, kusak = 0, yan = [], arka = null } = {}) => {
+  A.kaplama = (ad, renk, { ust = renk, serit = renk, kusak = 0, yan = [], arka = null, acik = false } = {}) => {
     const c = h => ({ value: new T.Color(h) }), u = { renk: c(renk), ust: c(ust), serit: c(serit), kusak: { value: kusak }, fren: { value: 0 }, yan: { value: [0, 1, 2, 3].map(i => new T.Vector4(...(yan[i] || [0, -9, 0, 0]))) }, arka: { value: new T.Vector4(...(arka || [0, -9, 0, 0])) }, ic: { value: null }, gece: D.u.gece, kar: D.u.kar };
-    const m = new T.MeshStandardMaterial({ map: doku(ad), roughness: .5, envMapIntensity: 1.15 }); m.u = u;
+    const m = new T.MeshStandardMaterial({ map: doku(ad), roughness: .5, envMapIntensity: 1.15, side: acik ? T.DoubleSide : T.FrontSide }); m.u = u;
     m.onBeforeCompile = s => {
       Object.assign(s.uniforms, u); u.ic.value = A.icMat?.map || beyazDoku;
       s.vertexShader = 'attribute float isik; attribute vec4 boya; varying float vIsik; varying vec4 vB; varying vec3 vP, vN;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vIsik = isik / 4096.; vB = boya; vP = mat3(modelMatrix) * position; vP = position * length(modelMatrix[0].xyz); vN = normal;');
@@ -32,12 +32,12 @@
           diffuseColor.rgb *= mix(vec3(1.), br, bm);
           float cm = 0., lst = 0.; vec3 icR = vec3(0.); if (abs(vN.x) > .5 && abs(vP.x) > .6) for (int i = 0; i < 4; i++) { float d = kutuU(vP.zy - yan[i].xy, yan[i].zw); cm = max(cm, (1. - smoothstep(-.006, .006, d))); lst = max(lst, (1. - smoothstep(.03, .04, d))); }
           if (vN.z < -.5 && vP.z < -1.8) { vec2 q = (vP.xy - arka.xy) / arka.zw; float d = kutuU(vP.xy - arka.xy, arka.zw); cm = max(cm, (1. - smoothstep(-.006, .006, d))); lst = max(lst, (1. - smoothstep(.03, .04, d))); icR = texture2D(ic, vec2(.5 - q.x * .5, q.y * .5 + .5)).rgb * cm; }
-          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.012), lst); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.01, .014, .017) + icR, cm); bm *= 1. - lst;
+          ${acik ? 'if (cm > .5) discard; if (!gl_FrontFacing) { diffuseColor.rgb = vec3(.42, .41, .38); bm = 0.; }' : ''} diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.012), lst); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.01, .014, .017) + icR, cm); bm *= 1. - lst;
           diffuseColor.rgb *= mix(.7, 1., smoothstep(-.1, 1.3, vP.y)); float kr = kar * smoothstep(.55, .85, vN.y) * smoothstep(.5, .9, vP.y) * (1. - cm); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.66, .71, .78), kr);`)
         .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(mix(mix(.58, .27, bm), .05, cm), .9, kr);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = (.3 * bm + .3 * cm) * (1. - kr);')
-        .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += diffuseColor.rgb * (vIsik * mix(.15, 3.2, gece) + kirmizi * (gece * 1.2 + fren * 7.)) + cm * gece * vec3(.32, .2, .09) * (icR.r > 0. ? icR * 6. : vec3(.7));');
+        .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += diffuseColor.rgb * (vIsik * mix(.15, 3.2, gece) + kirmizi * (gece * 1.2 + fren * 7.)) + cm * gece * vec3(.32, .2, .09) * (icR.r > 0. ? icR * 6. : vec3(.7));' + (acik ? ' if (!gl_FrontFacing) totalEmissiveRadiance += gece * vec3(.085, .07, .045);' : ''));
     };
-    m.customProgramCacheKey = () => 'arac'; return m;
+    m.customProgramCacheKey = () => 'arac' + acik; return m;
   };
   const parcaMesh = (ge, m, ust, golge = true) => { const x = new T.Mesh(ge, m); x.scale.setScalar(ge.userData.e); x.castShadow = golge; x.receiveShadow = true; ust.add(x); return x; }; A.parcaMesh = parcaMesh;
   // gövdenin ön ya da arka yüzü: |x| < .3 ve y çevresindeki en uç z (plaka, yazı buraya oturur)

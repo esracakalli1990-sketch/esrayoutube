@@ -10,7 +10,7 @@ Tarayıcıda çalışan 3D minibüs oyunu. Derleme adımı yok.
 |---|---|
 | `js/ayarlar.js` | Fiyatlar, duraklar, günlük hatlar, geliştirmeler, son sefer saati |
 | `js/cekirdek.js` | Ortak durum, olaylar, kayıt (localStorage) |
-| `js/sahne.js` | Çizici, malzemeler, ıslak zemin yansıması, sinema efektleri, kalite düzeyi |
+| `js/sahne.js` | Çizici, malzemeler, ıslak zemin yansıması, sinema efektleri, kalite düzeyi, akıcılık için kendiliğinden çözünürlük ayarı, açılışta ısıtma |
 | `js/harita.js` | Yol ağı kuralları: ızgara, şeritler, refüj, köşe virajları |
 | `js/sofor.js` | Şoför enerjisi, yemek, uyku, tecrübe ve beceriler. Dolu enerji bir gündüzü çıkarır; gece vardiyası (`ayarlar.js` `vardiya`) aynı günün isteğe bağlı devamıdır |
 | `js/cevre.js` | Gökyüzü, güneş, deniz, hava durumu (yağmur, kar, yol tutuşu), gece-gündüz |
@@ -19,6 +19,7 @@ Tarayıcıda çalışan 3D minibüs oyunu. Derleme adımı yok.
 | `uret/` | `modeller.js` ve `doku/arac-*.webp` üreten betikler: `python yap.py <çıktı> <glb klasörü>` (numpy, pillow, meshoptimizer); kaynaklar YAYIN.md içinde, dosya adı model kimliğinin ilk 8 harfi |
 | `js/araclar.js` | Araç kaplaması ve ayrıntı düzeyleri, trafik arabaları |
 | `js/insan.js` | İnsanlar: hareket seçimi, ayrıntı düzeyi, kişi başına tek çizim (`R.insan(no)`, `g.poz`) |
+| `js/salon.js` | Minibüsün içi: koltuklar, oturan ve ayaktaki yolcular, şoför |
 | `js/insanlar.js` | 36 kişinin modeli ve 13 hareket (üretilmiş dosya, elle düzenlenmez) |
 | `uret/insan/` | `insanlar.js` ve `doku/insan-*.webp` üretimi: önce `cikar.js` + `cikar.html` (tarayıcıda FBX okur, three.js FBXLoader ister), sonra `paket.py` |
 | `js/minibus.js` | Minibüs modeli, sürüş, çarpışma, kamera |

@@ -13,9 +13,9 @@
     const p = durakYeri(d, b.length), g = kisi(p.x, p.z), w = D.yonW(p.x, p.z, -d.sx, -d.sz); g.rotation.y = Math.atan2(w.x, w.z); b.push(g);
   }
   function bin(d) {
-    const g = Y.bekleyen[d.no].shift(), k = G.bus.kapiYeri(); yurut(g, k.x, k.z);
+    const g = Y.bekleyen[d.no].shift(), k = G.bus.kapiYeri();
     const y = { no: g.no, kisi: g.kisi, hedef: sonraki(d.no, 1 + Math.floor(Math.random() * 4)), musait: Math.random() < .25 ? G.rast(18, 45) : 130, sure: 0, istek: 0, haber: false };
-    Y.icerde.push(y);
+    Y.icerde.push(y); yurut(g, k.x, k.z, () => { sahne.remove(g); y.bindi = true; });      // kapıya varınca koltukta görünür (js/salon.js)
     kazan((Math.random() < .2 ? 2 : 1) * Math.round(G.tip().ucret * G.vardiya().ucret)); G.ses.para();      // bazen yanındakinin ücretini de öder
     G.konus(Math.random() < .6 ? 'bindi' : 'uzat', y);                // başkası konuşuyorsa sessizce biner
     G.yay('bindi', y);

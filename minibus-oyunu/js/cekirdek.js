@@ -27,7 +27,7 @@
 
   // Oyuncunun ayarları: kayıttan ayrı durur, "Baştan başla" bunları silmez.
   const TERCIH = 'musait-tercih';
-  G.tercih = { yon: 'tus', hassas: 1, boy: 1, serit: true, uyari: true, titre: true, kalite: -1, kamera: 0 };      // kalite -1: otomatik
+  G.tercih = { yon: 'tus', hassas: 1, boy: 1, serit: true, uyari: true, titre: true, kalite: -1, kare: 60, kamera: 0 };      // kalite -1: otomatik
   try { Object.assign(G.tercih, JSON.parse(localStorage.getItem(TERCIH))); } catch {}
   G.tercihKaydet = () => { try { localStorage.setItem(TERCIH, JSON.stringify(G.tercih)); } catch {} };
 

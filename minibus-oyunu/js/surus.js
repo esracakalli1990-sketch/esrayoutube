@@ -19,7 +19,7 @@
     if (y) { if (Yn.v * y < .22 * h) Yn.v = y * .22 * h; Yn.v = G.sinir(Yn.v + y * dt * (2.1 - 1.1 * hiz) * h, -1, 1); }
     else { Yn.v *= Math.exp(-dt * 11); if (Math.abs(Yn.v) < .02) Yn.v = 0; }
     if (Yn.v || once) { g.sol = Math.max(0, Yn.v); g.sag = Math.max(0, -Yn.v); }
-    Yn.bosta = g.sol || g.sag ? 0 : Yn.bosta + dt; bus.yardim = T.serit ? seritte() : 0; tehlike(dt);
+    Yn.bosta = g.sol || g.sag ? 0 : Yn.bosta + dt; bus.yardim = T.serit ? seritte() : 0; isikYaz(); tehlike(dt);
   } });
 
   /* --- düz yolda, tuşlara basılmıyorken minibüsü bulunduğu şeridin ortasında tutar --- */
@@ -32,7 +32,16 @@
     return G.sinir((yan + G.sinir((off - orta) * .1, -.12, .12)) * 6 / v, -.08, .08);
   }
 
-  /* --- öndeki yaya, araba --- */
+  /* --- önümüzdeki trafik ışığı: ekranda rengi ve kalan saniyesi --- */
+  const lamba = $('isik'); let lSon = '';
+  function onIsik() {
+    const { x, z, f } = bus.l, e = Math.abs(f.x) > Math.abs(f.z) ? 0 : 1, y = Math.sign(e ? f.z : f.x); if (Math.abs(e ? f.z : f.x) < .8) return null;
+    for (const l of D.isiklar) { const uzak = -(e ? z - l.z : x - l.x) * y - 15.5, yan = (e ? l.x - x : z - l.z) * y; if (yan > 0 && yan < 10.4 && uzak > 0 && uzak < 75) return { renk: l.renk[e], kalan: l.kalan[e], uzak }; }
+    return null;
+  }
+  function isikYaz() { const q = onIsik(), s = q ? q.renk + Math.ceil(q.kalan) : ''; if (s === lSon) return; lSon = s; lamba.hidden = !q; if (q) { lamba.className = q.renk; lamba.lastElementChild.textContent = Math.ceil(q.kalan); } }
+
+  /* --- öndeki yaya, araba, kırmızı ışık --- */
   let sure = 0, son = ''; const kart = $('uyari');
   function tehlike(dt) {
     const { x, z, f } = bus.l, v = bus.hiz; let ne = '';
@@ -44,8 +53,9 @@
         const kapanma = v - a.hiz * (a.fx * f.x + a.fz * f.z); if (kapanma > 1.5 && on < 2 + kapanma * 1.5) { ne = 'arac'; break; }
       }
     }
+    if (!ne && T.uyari && v > 2) { const q = onIsik(); if (q && q.renk !== 'yesil' && q.uzak < 3 + v * 1.9 && !(q.renk === 'sari' && q.uzak < v * 1.2)) ne = 'isik'; }
     if (ne) { if (!son) { G.ses.nota(880, .09, 'square', .045); G.ses.nota(880, .09, 'square', .045, .15); if (ne === 'yaya') G.titre(35); } son = ne; sure = .5; } else if ((sure -= dt) < 0) son = '';
-    kart.hidden = !son; if (son && kart.dataset.ne !== son) { kart.dataset.ne = son; kart.lastElementChild.textContent = son === 'yaya' ? 'Yaya var, yavaşla' : 'Önün dolu, yavaşla'; }
+    kart.hidden = !son; if (son && kart.dataset.ne !== son) { kart.dataset.ne = son; kart.lastElementChild.textContent = { yaya: 'Yaya var, yavaşla', isik: 'Kırmızı ışık, dur', arac: 'Önün dolu, yavaşla' }[son]; }
   }
 
   /* --- titreşim: destekleyen telefonda (iPhone tarayıcısında yok) --- */

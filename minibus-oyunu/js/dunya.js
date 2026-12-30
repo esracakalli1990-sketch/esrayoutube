@@ -447,6 +447,8 @@
       const eski = D.cizici.getClearColor(new T.Color()), al = D.cizici.getClearAlpha(); D.cizici.setClearColor(0x2c3a18, 0); D.cizici.setRenderTarget(hedef); D.cizici.clear(); D.cizici.render(s, k); D.cizici.setRenderTarget(null); D.cizici.setClearColor(eski, al);
     }
     const ob = new T.Object3D(), ren = new T.Color(), yb = new Map(), ub = new Map(), koyy = (m, k, a) => m.has(k) ? m.get(k).push(a) : m.set(k, [a]);
+    // ışığın önünü kapatan ağaç dikilmez
+    for (let q = agaclar.length; q--;) { const a = agaclar[q]; if (a.tur !== 4 && !a.uzak && G.ayar.isikli.some(k => { const p = D.nokta(k), x = Math.abs(a.x - p.x), z = Math.abs(a.z - p.z); return Math.max(x, z) < 40 && Math.min(x, z) < 15; })) agaclar.splice(q, 1); }
     for (const a of agaclar) { Object.assign(a, W(a.x, a.z)); if (!a.uzak) koyy(yb, a.tur + ',' + Math.floor(a.x / 70) + ',' + Math.floor(a.z / 70), a); koyy(ub, Math.floor(a.x / 260) + ',' + Math.floor(a.z / 260), a); }
     const yakinlar = []; for (const l of yb.values()) {
       const k = kaynak[l[0].tur], g = new T.BufferGeometry(), kure = new T.Box3().setFromPoints(l.map(a => v3(a.x, 4, a.z))).getBoundingSphere(new T.Sphere()); kure.radius += 6; g.attributes = k.attributes; g.index = k.index; g.boundingSphere = kure;
@@ -464,18 +466,26 @@
   const hv = new T.InstancedMesh(new T.PlaneGeometry(26, 26).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ ...ek, color: 0xff9d45, polygonOffset: true, polygonOffsetFactor: -3 }), lambalar.length); lambalar.forEach((l, i) => hv.setMatrixAt(i, new T.Matrix4().makeTranslation(l[0], .2, l[2]))); hv.frustumCulled = false; sahne.add(hv);
 
   /* --- trafik ışıkları --- */
-  const topG = new T.SphereGeometry(.17, 12, 8), SURE = 9, SARI = 1.6, PARLAK = [0xff2010, 0xffa810, 0x20ff70], SONUK = [0x3a0c08, 0x3a2808, 0x083a18];
+  /* Her yön için dört yerde ışık: çizginin sağında yola uzanan kollu direk ve refüjde direk, aynısı kavşağın karşısında.
+     Yerel eksen: +x sürücünün sağı, +z sürücüye bakar. toneMapped kapalı: çizicinin renk eğrisi parlak kırmızıyı turuncuya çeviriyordu. */
+  const topG = new T.CircleGeometry(.2, 18), SURE = 9.5, SARI = 2, ARA = .8, PARLAK = [[2.6, .012, .012], [2.4, .78, .01], [.02, 2.2, .42]], SONUK = [0x3a0c08, 0x3a2808, 0x083a18];
   G.ayar.isikli.forEach((k, no) => {
-    const p = D.nokta(k), i = { x: p.x, z: p.z, i: k[0], j: k[1], faz: no * 3.1, renk: ['', ''], m: [], k: [[], []] }; for (const e of [0, 1]) i.m[e] = PARLAK.map(c => new T.MeshBasicMaterial({ color: c }));
+    const p = D.nokta(k), i = { x: p.x, z: p.z, i: k[0], j: k[1], faz: no * 3.1, renk: ['', ''], kalan: [0, 0], gecti: [9, 9], m: [], k: [[], []] }; for (const e of [0, 1]) i.m[e] = PARLAK.map(() => new T.MeshBasicMaterial({ fog: false, toneMapped: false }));
     for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-      const a = k[0] - dx, b = k[1] - dz; if (!D.icinde(a, b)) continue;
-      const g = new T.Group(); g.position.set(p.x - dx * 15.6 - dz * (yol + 1), 0, p.z - dz * 15.6 + dx * (yol + 1)); g.rotation.y = Math.atan2(-dx, -dz); oturt(g, dx, dz);
-      Me.ust = S.ust = g.matrixWorld; Me.geo(silG, 0x4a4f54, 0, 3, 0, 0, .1, 6, .1); Me.kutu(7.4, .1, .1, 0x4a4f54, 3.7, 5.95, 0);
+      if (!D.icinde(k[0] - dx, k[1] - dz)) continue;
       const l = i.k[dx ? 0 : 1];
-      for (const [X, Y] of [[0, 3.2], [3.4, 5.4], [7, 5.4]]) { S.kutu(.44, 1.3, .3, 0x15181a, X, Y, .05); S.kutu(.62, 1.5, .03, 0x15181a, X, Y, -.1); [.4, 0, -.4].forEach((y, s) => { (l[s] ||= new Yigin()).geo(topG, 0xffffff, ...new T.Vector3(X, Y + y, .18).applyMatrix4(g.matrixWorld).toArray()); S.kutu(.4, .03, .22, 0x15181a, X, Y + y + .19, .3); }); }
-      Me.ust = S.ust = null;
+      for (const yan of [-1, 1]) for (const kol of [1, 0]) {
+        if (yan > 0 && !kol && !D.icinde(k[0] + dx, k[1] + dz)) continue;      // karşıda yol yoksa refüj de yok
+        const s0 = yan * 15.6, y0 = kol * (yol + 1), g = new T.Group(); g.position.set(p.x + dx * s0 - dz * y0, 0, p.z + dz * s0 + dx * y0); g.rotation.y = Math.atan2(-dx, -dz); oturt(g, dx, dz); const don = Math.atan2(g.matrixWorld.elements[8], g.matrixWorld.elements[10]);
+        Me.ust = S.ust = g.matrixWorld; Me.geo(silG, 0x4a4f54, 0, kol ? 3 : 1.9, 0, 0, .1, kol ? 6 : 3.8, .1); if (kol) Me.kutu(8, .12, .12, 0x4a4f54, -4, 5.95, 0);
+        for (const [X, Y, b] of kol ? [[0, 3.1, 1], [-3.8, 5.6, 1.45], [-7.5, 5.6, 1.45]] : [[0, 3.3, 1.15]]) {
+          S.kutu(.46 * b, 1.4 * b, .24, 0x15181a, X, Y, .14); S.kutu(.8 * b, 1.74 * b, .02, 0xd8dad8, X, Y, .015); S.kutu(.72 * b, 1.66 * b, .03, 0x0c0e10, X, Y, .03);
+          [.44, 0, -.44].forEach((y, s) => { (l[s] ||= new Yigin()).geo(topG, 0xffffff, ...new T.Vector3(X, Y + y * b, .275).applyMatrix4(g.matrixWorld).toArray(), don, b); S.kutu(.44 * b, .03, .24, 0x15181a, X, Y + (y + .215) * b, .37); });
+        }
+        Me.ust = S.ust = null;
+      }
     }
-    i.k.forEach((l, e) => l.forEach((Y, s) => uzakta(Y.bitir(sahne, i.m[e][s], false, false), 1.5).layers.enable(1)));
+    i.k.forEach((l, e) => l.forEach((Y, s) => uzakta(Y.bitir(sahne, i.m[e][s], false, false), 2).layers.enable(1)));
     D.isiklar.push(i);
   });
   D.isikBul = (i, j) => D.isiklar.find(l => l.i === i && l.j === j);
@@ -488,8 +498,8 @@
     for (const l of D.isiklar) {
       const t = (sayac + l.faz) % (2 * SURE);
       for (const e of [0, 1]) {
-        const u = (t + e * SURE) % (2 * SURE), r = u < SURE - SARI - .8 ? 'yesil' : u < SURE - .8 ? 'sari' : 'kirmizi';
-        if (l.renk[e] !== r) { l.renk[e] = r; ['kirmizi', 'sari', 'yesil'].forEach((q, s) => q === r ? l.m[e][s].color.set(PARLAK[s]).multiplyScalar(3.2) : l.m[e][s].color.set(SONUK[s])); }
+        const u = (t + e * SURE) % (2 * SURE), s1 = SURE - SARI - ARA, r = u < s1 ? 'yesil' : u < s1 + SARI ? 'sari' : 'kirmizi'; l.kalan[e] = (r === 'yesil' ? s1 : r === 'sari' ? s1 + SARI : 2 * SURE) - u; l.gecti[e] += dt;
+        if (l.renk[e] !== r) { l.renk[e] = r; l.gecti[e] = 0; ['kirmizi', 'sari', 'yesil'].forEach((q, s) => q === r ? l.m[e][s].color.setRGB(...PARLAK[s]) : l.m[e][s].color.set(SONUK[s])); }
       }
     }
     for (const f of D.donenler) f(dt, sayac);

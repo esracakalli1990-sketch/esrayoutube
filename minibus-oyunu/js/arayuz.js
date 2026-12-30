@@ -189,7 +189,7 @@
       const y = $('perde').scrollTop;
       pano(`<div class="baslik"><h1>Ayarlar</h1><button class="yan" id="pGeri">Geri</button></div><h2>Sürüş</h2><label class="kaydir">Dönüş hassasiyeti <input type="range" id="aHassas" min=".5" max="1.6" step=".1" value="${T.hassas}"><b id="aHassasY"></b></label>
         ${dokunmatik ? sec('Yön kontrolü', 'yon', [['tus', 'Sol, sağ tuşu'], ['direksiyon', 'Direksiyon']]) + sec('Tuş boyutu', 'boy', [[.85, 'Küçük'], [1, 'Orta'], [1.2, 'Büyük']]) : ''}${sec('Şeritte tutma yardımı', 'serit', AK, 'Düz yolda, sen dönmüyorken minibüsü şeridin ortasında tutar.')}${sec('Öndeki tehlike uyarısı', 'uyari', AK)}
-        ${G.titreVar ? sec('Titreşim', 'titre', AK) : ''}${sec('Kamera', 'kamera', A.kamera.map((k, i) => [i, k.ad]))}${sec('Grafik', 'kalite', [[-1, 'Otomatik'], [0, 'Düşük'], [1, 'Orta'], [2, 'Yüksek']])}
+        ${G.titreVar ? sec('Titreşim', 'titre', AK) : ''}${sec('Kamera', 'kamera', A.kamera.map((k, i) => [i, k.ad]))}${sec('Grafik', 'kalite', [[-1, 'Otomatik'], [0, 'Düşük'], [1, 'Orta'], [2, 'Yüksek']], 'Oyun takılırsa görüntü netliği kendiliğinden biraz kısılır.' + (KD.hz ? ` Son ölçüm: saniyede ${Math.round(KD.hz)} kare.` : ''))}${sec('Akıcılık', 'kare', [[60, 'En akıcı'], [30, 'Sabit 30']], 'Telefon ısınıyor ya da oyun dalgalanıyorsa Sabit 30 daha düzgün akar, pili de az yer.')}
         <h2>Ses</h2><div class="uclu"><button id="aSes" aria-pressed="${G.ses.acik}">Oyun sesi ${G.ses.acik ? 'açık' : 'kapalı'}</button></div><label class="kaydir">Radyo sesi <input type="range" id="aRadyo" min="0" max="1" step=".05" value="${G.kayit.radyo.ses}"></label>
         <h2>Emeği geçenler</h2><p class="kunye">Araç modelleri (Sketchfab, CC BY 4.0: creativecommons.org/licenses/by/4.0, düzenlenerek kullanıldı): razor24: 2014 Fiat Ducato; BlueMesh: Renault Master Minibus 2005; Karol Miklas: (FREE) Żuk 3D model; Daniel Zhabotinsky: Modern Hatchback - Low Poly model, Generic sedan 2010 - Low poly model, Generic SUV - Low poly model, Light Commercial Truck ’07- Low poly model; Denis Petrushin: Renault Logan 2004; Arkady Gribachev: Old Car - VAZ 2107. İnsan modelleri ve hareketleri: Microsoft Rocketbox (MIT). Ağaç dokuları: ez-tree. Çizim: three.js.</p>`,
         { pGeri: geri, aSes: () => { eylem.KeyM(); ciz(); } }); $('perde').scrollTop = y;
@@ -198,7 +198,7 @@
       $('pano').querySelectorAll('[data-ayar]').forEach(b => b.onclick = () => {
         const k = b.dataset.ayar; T[k] = JSON.parse(b.dataset.v); G.tercihKaydet(); uygula();
         if (k === 'kamera') { bus.kamera = T.kamera; bus.kameraSifirla(); } if (k === 'titre') G.titre(60);
-        if (k === 'kalite') { KD.oto = T.kalite < 0; KD.dustu = KD.cikti = false; KD.uygula(T.kalite < 0 ? (dokunmatik ? 1 : 2) : T.kalite); } ciz();
+        if (k === 'kalite') { KD.oto = T.kalite < 0; KD.dustu = false; KD.uygula(T.kalite < 0 ? (dokunmatik ? 1 : 2) : T.kalite); } ciz();
       });
     }; $('perde').scrollTop = 0; ciz();
   }

@@ -20,9 +20,11 @@
     for (const s of G.sistemler) s.guncelle?.(dt);
   };
   G.sistemler.forEach(s => s.kur?.());
-  G.anaMenu();
+  G.anaMenu(); G.adim(0); G.dunya.insanlar(0); G.dunya.isit();
   let once = performance.now();
   const dongu = t => {
+    // telefonda boşuna 120 kare çizilmez; "Sabit 30" seçiliyse her kare eşit aralıkla gelir
+    if (t - once < (G.tercih.kare === 30 ? 28 : G.dokunmatik ? 10 : 0)) { requestAnimationFrame(dongu); return; }
     const gercek = (t - once) / 1000, dt = Math.min(.05, gercek); once = t;
     if (!G.testte) G.adim(dt);
     G.dunya.insanlar(d.mod === 'dur' || G.testte ? 0 : dt);
