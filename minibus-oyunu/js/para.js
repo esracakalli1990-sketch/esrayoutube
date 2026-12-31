@@ -1,4 +1,4 @@
-/* Para işleri: galeri, banka kredisi, senet, süsleme. Arayüz bunları çağırır, kurallar burada. */
+/* Para işleri: galeri, banka kredisi, senet. Arayüz bunları çağırır, kurallar burada. */
 {
   const A = G.ayar, yuvar = v => Math.round(v / 10) * 10;
   const P = G.para = {
@@ -25,10 +25,6 @@
       if (++b.gecikme < 3) return { ad, tutar: 0, mesaj: `${ad} ödenemedi (${b.gecikme}. gecikme). Üçüncüde araç geri alınır.`, soz: kisi + '.gecikti' };
       k.arac = k.yedek || k.arac; k.borc = k.yedek = null; G.bus.modelKur(); return { ad, tutar: 0, mesaj: 'Üç ödeme gecikti, araç geri alındı. Eski minibüsle devam.', soz: 'galeri.geri' };
     },
-    borcYazi() { const b = G.kayit.borc; return b ? `${b.tur === 'kredi' ? 'Kredi' : 'Senet'}: ${b.kalan} × ${b.taksit.toLocaleString('tr-TR')} ₺ kaldı` : ''; },
-    sus(a, i) {
-      const k = G.kayit, s = A.sus[a], ad = a + i, var_ = i === 0 || k.sahip.includes(ad); if (!var_) { if (k.para < s.fiyat) return false; k.para -= s.fiyat; k.sahip.push(ad); G.ses.para(); }
-      k.sus[a] = i; G.kaydet(); G.bus.modelKur(); return true;
-    }
+    borcYazi() { const b = G.kayit.borc; return b ? `${b.tur === 'kredi' ? 'Kredi' : 'Senet'}: ${b.kalan} × ${b.taksit.toLocaleString('tr-TR')} ₺ kaldı` : ''; }
   };
 }

@@ -22,7 +22,9 @@
     geceOlur: () => !G.durum.gece && k().enerji >= A.vardiya.gece.enerji
   };
   let yenen = null, uyari = 0; const artir = e => { k().enerji = Math.min(P.tavan(), k().enerji + e); };
-  G.on('indi', y => { P.xp(1); if (y.istek >= 0 && Math.random() < .07 * P.b('dil')) { const t = 5 * Math.ceil(Math.random() * 4); G.durum.hasilat += t; G.yay('kazanc', t); G.yay('soz', { m: `Bahşiş: +${t} ₺`, t: 'iyi' }); } });
+  G.on('indi', y => { P.xp(1); const yl = G.atolye.yildiz(); if (y.istek >= 0 && Math.random() < .07 * P.b('dil') + .035 * yl) { const t = 5 * Math.ceil(Math.random() * (4 + yl)); G.durum.hasilat += t; G.yay('kazanc', t); G.yay('soz', { m: `Bahşiş: +${t} ₺`, t: 'iyi' }); } });
+  // süslü minibüsü yolcu fark eder
+  G.on('bindi', () => { const y = G.atolye.yildiz(); if (y > 1 && Math.random() < .025 * y) { G.memnun(.5); G.yay('soz', { m: 'Yolcu: ' + G.sec(['Kaptan, araba pırıl pırıl olmuş!', 'Maşallah, gelin arabası gibi', 'Bu minibüsün fotoğrafını çekeyim mi?', 'Hep bu minibüse denk gelsem keşke', 'Usta işi belli, eline sağlık']), t: 'iyi' }); } });
   G.on('aksam', r => { P.xp(20 + (r.gorevOk ? 20 : 0) + (!r.ceza && !r.hasar ? 25 : 0)); G.kaydet(); });
   G.sistem({
     gunBasi() { P.yiyor = 0; if (!G.durum.gece) k().enerji = 100;       // her sabah dinç başlar

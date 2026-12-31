@@ -104,9 +104,13 @@
   // yolun lastiğe göre tutuşu: 1 kuru yol, küçüldükçe kaygan
   D.tutus = () => { const [k, y, r] = G.ayar.lastik[G.kayit.lastik].tutus; return D.hava === 'kar' ? r : k + (y - k) * Math.min(1, D.yagmur * 1.2); };
   G.on('gunBasladi', () => { const t = D.hava, l = G.kayit.lastik; if (t === 'gunes' || t === 'bulut') return; setTimeout(() => G.yay('soz', t === 'kar' ? l === 'kis' ? { m: 'Kar var, kış lastiği işini görüyor', t: 'iyi' } : { m: 'Kar var, yol kayıyor. Erken fren yap', t: 'kotu' } : { m: 'Yağmur var, yollar ıslak', t: '' }), 5200); });
+  const gYon = new T.Vector3(0, 1, 0), gSag = new T.Vector3(1, 0, 0), gUst = new T.Vector3(0, 0, 1); let gBekle = 0;
   G.sistem({ gunBasi: sec, guncelle(dt) {
     D.u.zaman.value += dt; const s = G.saat(); ayarla(s); yansima(s);
-    const p = G.bus.poz; gunes.target.position.set(p.x, 0, p.z); gunes.position.copy(gunes.target.position).addScaledVector(yon, 130);
+    const p = G.bus.poz; { // gölge haritası dokusunun kareleri yere sabitlenir: minibüs ilerlerken gölgeler titremez
+      if ((gBekle -= dt) <= 0 || G.testte) { gBekle = 1.5; gYon.copy(yon); gSag.set(yon.z, 0, -yon.x).normalize(); gUst.crossVectors(gYon, gSag).normalize(); }
+      const a = gb * 2 / (gunes.shadow.mapSize.x || 1024), s = p.dot(gSag), v = p.dot(gUst), ds = Math.round(s / a) * a - s, dv = Math.round(v / a) * a - v; gunes.target.position.set(p.x, 0, p.z).addScaledVector(gSag, ds).addScaledVector(gUst, dv); }
+    gunes.position.copy(gunes.target.position).addScaledVector(gYon, 130);
     yagmur.visible = D.yagmur > .02; yMat.uniforms.o.value = D.yagmur; yMat.uniforms.m.value.copy(kamera.position); karTane.visible = D.karYagis > .02; kMat.uniforms.o.value = D.karYagis; kMat.uniforms.m.value.copy(kamera.position); kMat.uniforms.h.value = G.ekran.h * Math.min(devicePixelRatio, 1.75) * .95;
   } });
 }

@@ -7,7 +7,7 @@
   };
   addEventListener('resize', boyut); G.dunya.kalite.uygula(G.dunya.kalite.seviye);
 
-  G.gunHazirla = (gece = false) => { G.yeniGun(gece); G.sistemler.forEach(s => s.gunBasi?.()); G.bus.kameraSifirla(); };
+  G.gunHazirla = (gece = false) => { G.dunya.kalite.gunBasi(); G.yeniGun(gece); G.sistemler.forEach(s => s.gunBasi?.()); G.bus.kameraSifirla(); };
   G.gunBasla = gece => { G.gunHazirla(gece); G.yay('gunBasladi'); d.mod = 'oyun'; };
   // son yolcu indi: oyun sürer, minibüs yıkamaya çekilir
   G.yikamayaGit = () => {
@@ -28,7 +28,7 @@
     const gercek = (t - once) / 1000, dt = Math.min(.05, gercek); once = t;
     const p0 = performance.now(); if (!G.testte) G.adim(dt);
     G.dunya.insanlar(d.mod === 'dur' || G.testte ? 0 : dt);
-    G.dunya.ciz(); G.dunya.kalite.is += (performance.now() - p0 - G.dunya.kalite.is) * .05; G.dunya.kalite.olc(gercek); requestAnimationFrame(dongu);
+    G.dunya.kalite.hazirla(); G.dunya.ciz(); G.dunya.kalite.is += (performance.now() - p0 - G.dunya.kalite.is) * .05; G.dunya.kalite.olc(gercek); requestAnimationFrame(dongu);
   };
   requestAnimationFrame(dongu);
 }

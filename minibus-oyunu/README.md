@@ -27,7 +27,8 @@ Tarayıcıda çalışan 3D minibüs oyunu. Derleme adımı yok.
 | `js/yolcu.js` | Biniş (ücret otomatik), iniş |
 | `js/rota.js` | Yol bulma ve mavi oklar (otopark çıkışı, benzinlik, yıkama) |
 | `js/bakim.js` | Km, yakıt, benzinlik, arıza ve yol yardımı |
-| `js/para.js` | Galeri, kredi, senet, süsleme kuralları |
+| `js/para.js` | Galeri, kredi, senet |
+| `js/atolye.js` | Atölye: kaplama resimleri, jantlar, dış ve iç parçalar, setler, gösteriş yıldızı, arka yazı denetimi (seçenekler ve fiyatlar `ayarlar.js` içinde `sus`, `setler`) |
 | `js/market.js` | Gerçek parayla oyun parası: Google Play ödemesi ya da deneme kipi; paketler `ayarlar.js` içinde |
 | `android/` | Android uygulaması: tam ekran, kalıcı kayıt, Play ödemesi. Paketleme `YAYIN.md` içinde |
 | `js/sehir.js` | Geçitteki yayalar, kaldırımda yürüyenler, günlük görev |

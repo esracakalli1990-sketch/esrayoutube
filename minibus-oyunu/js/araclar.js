@@ -20,22 +20,27 @@
   const doku = ad => dokular[ad] ||= (() => { const t = yukle.load(`doku/arac-${ad}.webp`); t.flipY = false; t.encoding = T.sRGBEncoding; t.anisotropy = 4; return t; })();
   /* Araç kaplaması. renk: boya; kusak > 0 ise o yüksekliğin üstü ust, altı renk, arası serit.
      yan: gövdeye çizilen yan camlar [z, y, yarı en, yarı boy], arka: arka cam [x, y, yarı en, yarı boy] */
-  A.kaplama = (ad, renk, { ust = renk, serit = renk, kusak = 0, yan = [], arka = null, acik = false } = {}) => {
-    const c = h => ({ value: new T.Color(h) }), u = { renk: c(renk), ust: c(ust), serit: c(serit), kusak: { value: kusak }, fren: { value: 0 }, yan: { value: [0, 1, 2, 3].map(i => new T.Vector4(...(yan[i] || [0, -9, 0, 0]))) }, arka: { value: new T.Vector4(...(arka || [0, -9, 0, 0])) }, ic: { value: null }, gece: D.u.gece, kar: D.u.kar };
-    const m = new T.MeshStandardMaterial({ map: doku(ad), roughness: .5, envMapIntensity: 1.15, side: acik ? T.DoubleSide : T.FrontSide }); m.u = u;
+  A.kaplama = (ad, renk, { ust = renk, serit = renk, kusak = 0, yan = [], arka = null, acik = false, resim = null, bitis = 0, icIsik = 0xffe2b0, parla = 0 } = {}) => {
+    const c = h => ({ value: new T.Color(h) }), u = { renk: c(renk), ust: c(ust), serit: c(serit), kusak: { value: kusak }, fren: { value: 0 }, yan: { value: [0, 1, 2, 3].map(i => new T.Vector4(...(yan[i] || [0, -9, 0, 0]))) }, arka: { value: new T.Vector4(...(arka || [0, -9, 0, 0])) }, ic: { value: null }, gece: D.u.gece, kar: D.u.kar, ...(acik && { kap: { value: resim || A.kaplamaResmi('') }, bit: { value: bitis }, prl: { value: parla }, icI: { value: new T.Color(icIsik) } }) };
+    const m = new T.MeshStandardMaterial({ map: doku(ad), roughness: .5, envMapIntensity: bitis === 3 ? 2.3 : 1.15, side: acik ? T.DoubleSide : T.FrontSide }); m.u = u;
     m.onBeforeCompile = s => {
       Object.assign(s.uniforms, u); u.ic.value = A.icMat?.map || beyazDoku;
       s.vertexShader = 'attribute float isik; attribute vec4 boya; varying float vIsik; varying vec4 vB; varying vec3 vP, vN;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vIsik = isik / 4096.; vB = boya; vP = mat3(modelMatrix) * position; vP = position * length(modelMatrix[0].xyz); vN = normal;');
-      s.fragmentShader = 'uniform vec3 renk, ust, serit; uniform float kusak, fren, gece, kar; uniform vec4 yan[4], arka; uniform sampler2D ic; varying float vIsik; varying vec4 vB; varying vec3 vP, vN;\nfloat kutuU(vec2 p, vec2 b){ vec2 q = abs(p) - b + .07; return length(max(q, 0.)) + min(max(q.x, q.y), 0.) - .07; }\n' + s.fragmentShader
+      s.fragmentShader = (acik ? 'uniform sampler2D kap; uniform float bit, prl; uniform vec3 icI; vec3 kapIsik = vec3(0.);\n' : '') + 'uniform vec3 renk, ust, serit; uniform float kusak, fren, gece, kar; uniform vec4 yan[4], arka; uniform sampler2D ic; varying float vIsik; varying vec4 vB; varying vec3 vP, vN;\nfloat kutuU(vec2 p, vec2 b){ vec2 q = abs(p) - b + .07; return length(max(q, 0.)) + min(max(q.x, q.y), 0.) - .07; }\n' + s.fragmentShader
         .replace('#include <map_fragment>', `vec4 dk = texture2D(map, vUv); diffuseColor.rgb = dk.rgb * vB.rgb; float bm = vB.a < .25 ? 0. : vB.a > .75 ? 1. : clamp(dk.a * 2. - 1., 0., 1.); float kirmizi = (1. - bm) * smoothstep(.18, .4, diffuseColor.r - diffuseColor.g) * step(vP.z, -1.4);
           vec3 br = renk; if (kusak > 0.) { float d = vP.y - kusak, a = fwidth(vP.y) + .002; br = mix(renk, ust, smoothstep(-a, a, d)); br = mix(br, serit, 1. - smoothstep(.05 - a, .05 + a, abs(d - .02))); }
+          ${acik ? `if (abs(vP.x) > .88 && vP.y > 1.36 && vP.y < 1.52 && vP.z < -1.) bm = 1.;      // sürgülü kapının rayı da boyanır
+            { vec3 w = abs(normalize(vN)); w = smoothstep(.45, .75, w); w /= max(.001, w.x + w.y + w.z); float v0 = vP.y / 2.5;      // atölye kaplaması: yan, ön/arka ve tavan resmi
+            float ux = clamp(vP.x / 2.1 + .5, .004, .996) * .5, vz = clamp(v0, .004, .996) / 3.; bool kaput = vP.y < 1.75;
+            vec4 k = texture2D(kap, vec2(clamp(vP.z / 5.8 + .5, .002, .998), 2. / 3. + vz)) * w.x + texture2D(kap, vec2(ux, (vP.z > 0. ? 0. : 1. / 3.) + vz)) * w.z + texture2D(kap, vec2(.5 + ux, kaput ? clamp((vP.z - 1.5) / 1.4, .01, .99) / 3. : 1. / 3. + clamp(vP.z / 5.8 + .5, .004, .996) / 3.)) * w.y; br = mix(br, k.rgb / max(k.a, .001), k.a); kapIsik = br * k.a * bm * prl; }
+            if (bit > 1.5 && bit < 2.5) { float f = pow(1. - abs(dot(normalize(vNormal), normalize(vViewPosition))), 1.5); br = mix(br, br.gbr * 1.1 + .06, f * .75) * 1.08; } if (bit > 2.5) br = mix(br, vec3(dot(br, vec3(.3, .5, .2))), .15) * 1.15 + .1;` : ''}
           diffuseColor.rgb *= mix(vec3(1.), br, bm);
           float cm = 0., lst = 0.; vec3 icR = vec3(0.); if (abs(vN.x) > .5 && abs(vP.x) > .6) for (int i = 0; i < 4; i++) { float d = kutuU(vP.zy - yan[i].xy, yan[i].zw); cm = max(cm, (1. - smoothstep(-.006, .006, d))); lst = max(lst, (1. - smoothstep(.03, .04, d))); }
           if (vN.z < -.5 && vP.z < -1.8) { vec2 q = (vP.xy - arka.xy) / arka.zw; float d = kutuU(vP.xy - arka.xy, arka.zw); cm = max(cm, (1. - smoothstep(-.006, .006, d))); lst = max(lst, (1. - smoothstep(.03, .04, d))); icR = texture2D(ic, vec2(.5 - q.x * .5, q.y * .5 + .5)).rgb * cm; }
           ${acik ? 'if (cm > .5) discard; if (!gl_FrontFacing) { diffuseColor.rgb = vec3(.42, .41, .38); bm = 0.; }' : ''} diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.012), lst); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.01, .014, .017) + icR, cm); bm *= 1. - lst;
           diffuseColor.rgb *= mix(.7, 1., smoothstep(-.1, 1.3, vP.y)); float kr = kar * smoothstep(.55, .85, vN.y) * smoothstep(.5, .9, vP.y) * (1. - cm); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.66, .71, .78), kr);`)
-        .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(mix(mix(.58, .27, bm), .05, cm), .9, kr);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = (.3 * bm + .3 * cm) * (1. - kr);')
-        .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += diffuseColor.rgb * (vIsik * mix(.15, 3.2, gece) + kirmizi * (gece * 1.2 + fren * 7.)) + cm * gece * vec3(.32, .2, .09) * (icR.r > 0. ? icR * 6. : vec3(.7));' + (acik ? ' if (!gl_FrontFacing) totalEmissiveRadiance += gece * vec3(.085, .07, .045);' : ''));
+        .replace('#include <roughnessmap_fragment>', `float roughnessFactor = mix(mix(mix(.58, ${acik ? '(bit < .5 ? .27 : bit < 1.5 ? .82 : bit < 2.5 ? .3 : .07)' : '.27'}, bm), .05, cm), .9, kr);`).replace('#include <metalnessmap_fragment>', `float metalnessFactor = (${acik ? '(bit < .5 ? .3 : bit < 1.5 ? 0. : bit < 2.5 ? .55 : .96)' : '.3'} * bm + .3 * cm) * (1. - kr);`)
+        .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += diffuseColor.rgb * (vIsik * mix(.15, 3.2, gece) + kirmizi * (gece * 1.2 + fren * 7.)) + cm * gece * vec3(.32, .2, .09) * (icR.r > 0. ? icR * 6. : vec3(.7));' + (acik ? ' if (gl_FrontFacing) totalEmissiveRadiance += gece * kapIsik; else totalEmissiveRadiance += gece * icI * vec3(.085, .079, .066);' : ''));
     };
     m.customProgramCacheKey = () => 'arac' + acik; return m;
   };
@@ -56,7 +61,7 @@
   const duzey = (g, x, c, q, ince = []) => { let d = -1; g.ince = u => { const y = u < (D.kalite?.seviye > 1 ? 42 : 26) ? 0 : u < 95 ? 1 : 2; if (y === d) return; d = y; x.geometry = q.g[y]; x.scale.setScalar(q.g[y].userData.e); x.castShadow = y < 2; if (c) { const w = q.c[Math.min(1, y)]; c.geometry = w; c.scale.setScalar(w.userData.e); } for (const p of ince) p.visible = y < 2; }; g.ince(0); }; A.duzey = duzey;
   A.arabaYap = (ad, renk, tx) => {
     const t = TIP[ad], g = new T.Group(), x = parcaMesh(t.q.g[0], boyali(ad, renk), g), c = parcaMesh(t.q.c[0], A.cam, g, false), p = new T.Mesh(t.pl, plkMat); g.add(p); if (tx) { const y = new T.Mesh(taksi, A.parca); g.add(y); }
-    duzey(g, x, c, t.q, [p]); g.uzun = Math.max(0, t.L - 2.2); const i = g.isik = new T.Mesh(t.I, isikMat); i.renderOrder = 2; i.layers.enable(1); g.add(i); D.sahne.add(g); return g;
+    duzey(g, x, c, t.q, [p]); g.uzun = Math.max(0, t.L - 2.2); g.sn = [t.w, t.L]; const i = g.isik = new T.Mesh(t.I, isikMat); i.renderOrder = 2; i.layers.enable(1); g.add(i); D.sahne.add(g); return g;
   };
   G.sistem({ guncelle() { const o = .12 + D.gece * .88; isikMat.opacity = o; isikMat.visible = D.gece > .04; } });
 }

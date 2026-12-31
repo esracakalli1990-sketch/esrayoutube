@@ -247,7 +247,7 @@
 
   /* akşam: solda pano, sağda yıkama ve çay masası */
   let rapor, sekme = 'hesap', icti = '';
-  const SEKME = [['hesap', 'Hesap'], ['sofor', 'Şoför'], ['sanayi', 'Sanayi'], ['modifiye', 'Modifiye'], ['galeri', 'Galeri'], ['sus', 'Süsleme']];
+  const SEKME = [['hesap', 'Hesap'], ['sofor', 'Şoför'], ['sanayi', 'Sanayi'], ['modifiye', 'Modifiye'], ['galeri', 'Galeri'], ['sus', 'Atölye']];
   const satir = (ad, v) => v ? `<div><span>${ad}</span><b>${tl(v)}</b></div>` : '';
   const dukkan = L => `<div class="dukkan">${Object.entries(L).map(([k, g]) => { const d = G.kayit, sv = d.seviye[k], f = g.fiyat[sv]; return `<div><span><b>${g.ad}</b>${g.fiyat.length > 1 ? ` ${sv}/${g.fiyat.length}` : ''}<small>${g.aciklama}</small></span><button data-al="${k}" ${f && d.para >= f ? '' : 'disabled'}>${f ? tl(f) : 'Tamam'}</button></div>`; }).join('')}</div>`;
   const IC = {
@@ -275,37 +275,71 @@
       const d = G.kayit, t = A.araclar[tip], sahibi = d.arac.tip === tip, P = G.para;
       return `<div class="uclu">${['orta', 'luks'].map(k => `<button data-tip="${k}" aria-pressed="${tip === k}">${A.araclar[k].ad}<small>${A.araclar[k].sinif}</small></button>`).join('')}</div><h2>${t.ad}: ${tl(t.fiyat)}</h2><p>${t.not}. ${t.koltuk} kişilik, yolcu ücreti ${tl(t.ucret)}. Seninki ${G.tip().koltuk} kişilik, ${tl(G.tip().ucret)}.</p>${d.borc ? `<p><b>${P.borcYazi()}</b></p>` : ''}${sahibi ? '<p><b>Bu minibüs senin, hayrını gör.</b></p>' : `<div class="dukkan">${[['pesin', 'Peşin'], ['kredi', 'Banka kredisi'], ['senet', 'Senetle']].map(([k, ad]) => { const q = P.teklif(tip, k); return `<div><span><b>${ad}</b><small>${q.yazi || ''}${q.hata ? `${q.yazi ? '. ' : ''}<em>${q.hata}</em>` : ''}</small></span><button data-oku="${k}" ${q.hata ? 'disabled' : ''}>${emin === tip + k ? 'Emin misin?' : k === 'pesin' ? tl(q.ode || 0) : k === 'kredi' ? 'Başvur' : 'İmzala'}</button></div>`; }).join('')}</div>`}`;
     },
+    /* atölye: parçaya dokununca minibüsün üstünde denenir; para ancak "Al ve tak" ile gider */
     sus() {
-      const d = G.kayit; return Object.entries(A.sus).map(([a, s]) => `<h2>${s.ad} <small>${tl(s.fiyat)}</small></h2><div class="${a === 'yazi' ? 'yazilar' : 'renkler'}">${s.sec.map(([ad, r], i) => { const var_ = !i || d.sahip.includes(a + i); return `<button data-sus="${a}" data-i="${i}" aria-pressed="${d.sus[a] === i}" aria-label="${ad}" title="${ad}" ${var_ || d.para >= s.fiyat ? '' : 'disabled'} ${typeof r === 'number' ? `style="--r:${r ? '#' + r.toString(16).padStart(6, '0') : 'transparent'}"` : ''}>${typeof r === 'string' ? r : r ? '' : 'Yok'}</button>`; }).join('')}</div>`).join('');
+      const d = G.kayit, W = G.atolye, y = W.yildiz(), son = W.BASAMAK[y], dn = W.deneme;
+      const secenek = (a, s) => s.sec.map(([ad, r], i) => {
+        const var_ = W.sahip(a, i), b = W.bilgi(a, i), basili = dn?.a === a ? dn.i === i : d.sus[a] === i, takili = d.sus[a] === i, renkli = typeof r === 'number' && (r > 9 || a === 'neon' && r > 0), alt_ = takili ? 'takılı' : var_ ? 'var' : b.set ? 'set hediyesi' : tl(b.fiyat);
+        if (a === 'yazi') return `<button data-sus="${a}" data-i="${i}" aria-pressed="${basili}">${ad}</button>`;
+        const c = renkli ? '#' + r.toString(16).padStart(6, '0') : Array.isArray(r) ? `linear-gradient(135deg,#${r[0].toString(16).padStart(6, '0')} 62%,#${r[1].toString(16).padStart(6, '0')} 63%)` : typeof r === 'string' && r[0] === '#' ? r : r === -1 && i || r === -2 ? 'linear-gradient(90deg,#ff3a3a,#ffc02e,#3ad05a,#2a8cff,#b04aff)' : a === 'kaplama' && r ? `url(${D.arac.kaplamaKucuk(r)}) center/cover` : '';
+        return `<button data-sus="${a}" data-i="${i}" aria-pressed="${basili}" class="${c ? 'resimli' : ''}">${c ? `<i style="background:${c}"></i>` : ''}<span>${ad}<small>${b.erken && !var_ ? b.sv + '. sv, ' : ''}${alt_}</small></span></button>`;
+      }).join('');
+      const grup = Object.entries(A.sus).filter(q => q[1].grup === atGrup).map(([a, s]) => `<h2>${s.ad}${a === 'yazi' ? ` <small>${tl(150)}</small>` : ''}</h2><div class="${a === 'yazi' ? 'yazilar' : 'parcalar'}">${secenek(a, s)}</div>`).join('');
+      const ozel = atGrup !== 'yazi' ? '' : `<h2>Kendi yazın <small>${d.sahip.includes('yaziOzel') ? 'ücretsiz değiştir' : tl(A.ozelYazi.fiyat) + ', sonra değiştirmek ücretsiz'}</small></h2><div class="kendi"><input id="yzKutu" maxlength="${A.ozelYazi.uzunluk}" value="${(yzMetin || d.yazim).replace(/[&"<]/g, c => ({ '&': '&amp;', '"': '&quot;', '<': '&lt;' })[c])}" placeholder="En çok ${A.ozelYazi.uzunluk} harf" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done" aria-label="Arka yazı"><button id="yzTak">${d.sahip.includes('yaziOzel') ? 'Yazdır' : 'Al ve yazdır'}</button></div><p id="yzNot" class="not" role="status">${yzNot}</p>`;
+      const set = atGrup !== 'kaplama' ? '' : `<h2>Usta işi setler</h2><p>Altı parçayı tamamla, özel kaplama hediye gelsin.</p><div class="setler">${Object.entries(A.setler).map(([k, q]) => { const r = W.set(k); return `<div><b>${q.ad}</b> ${r.var_}/${r.top}<span class="cubukcuk"><i style="width:${r.var_ / r.top * 100}%"></i></span><small>${r.bitti ? `Tamamlandı: ${q.hediye} senin` : 'Eksik: ' + r.eksik.map(([a, i]) => `${A.sus[a].ad} (${A.sus[a].sec[i][0]})`).join(', ')}</small></div>`; }).join('')}</div>`;
+      return `<div class="gosteris"><span class="yildiz" aria-label="Gösteriş ${y} yıldız">${'★'.repeat(y)}<i>${'★'.repeat(5 - y)}</i></span><small>${y ? `Bahşiş ihtimali +%${Math.round(y * 3.5)}. ` : ''}${son ? `Sonraki yıldıza ${tl(son - W.deger())} parça` : 'Şehrin en gösterişli minibüsü!'}</small></div>
+        ${W.yeniSet ? `<p class="not iyi" role="status"><b>${A.setler[W.yeniSet].ad} seti tamam!</b> ${A.setler[W.yeniSet].hediye} kaplaması hediyen, Kaplama bölümünden tak.</p>` : ''}
+        <div class="gruplar" role="tablist">${A.susGrup.map(([k, ad]) => `<button role="tab" data-grup="${k}" aria-selected="${atGrup === k}">${ad}</button>`).join('')}</div>${ozel}${grup}${set}`;
     }
   };
-  let tip = 'orta', emin = '';
+  let tip = 'orta', emin = '', atGrup = 'boya', yzMetin = '', yzNot = ''; const BAK = { boya: 'on', kaplama: 'yan', jant: 'teker', dis: 'on', isik: 'on', ic: 'ic', yazi: 'yazi' }, BAKSUS = { spoyler: 'arka', bagaj: 'arka', led: 'yan', neon: 'yan', jantM: 'teker', yaziR: 'yazi' };
+  // bakış düğmeleri ve denenen parçanın satın alma çubuğu: minibüsün göründüğü tarafta durur
+  const cubukCiz = () => { const h = denemeCubugu(); $('atCubuk').innerHTML = h; $('oyun').classList.toggle('atolyede', !!h); };
+  const denemeCubugu = () => {
+    const W = G.atolye, q = W.deneme; if (sekme !== 'sus') return ''; const bak = `<div class="bakis" role="group" aria-label="Bakış">${[['on', 'Ön'], ['yan', 'Yan'], ['arka', 'Arka'], ['ic', 'İç']].map(([k, ad]) => `<button data-bak="${k}" aria-pressed="${G.aksam.bakis === k || k === 'arka' && G.aksam.bakis === 'yazi' || k === 'yan' && G.aksam.bakis === 'teker'}">${ad}</button>`).join('')}</div>`; if (q?.i < 0) return `${bak}<div class="al"><span><b>${q.metin}</b><small>deneniyor</small></span></div>`; if (!q) return bak;
+    const s = A.sus[q.a], b = W.bilgi(q.a, q.i), yet = G.kayit.para >= b.fiyat; if (b.set) return `${bak}<div class="al"><span><b>${s.sec[q.i][0]}</b><small>${A.setler[b.set].ad} setini tamamlayınca hediye</small></span><button id="atVaz" class="vaz">Vazgeç</button></div>`;
+    return `${bak}<div class="al"><span><b>${s.sec[q.i][0]}</b><small>${b.erken ? `${b.sv}. seviyede daha ucuz (${tl(s.sec[q.i][2])})` : 'deneniyor'}</small></span><button id="atVaz" class="vaz">Vazgeç</button>${yet ? `<button id="atAl">Al ve tak: ${tl(b.fiyat)}</button>` : `<button id="atPara">${tl(b.fiyat - G.kayit.para)} eksik, Market</button>`}</div>`;
+  };
   function aksamCiz() {
     const y = $('perde').scrollTop, d = G.kayit;
     pano(`<div class="baslik"><h1>${rapor.gun}. ${rapor.gece ? 'gece' : 'gün'} bitti</h1><div class="kasaMarket"><b>Kasa ${tl(d.para)}</b><button id="pMarket" aria-label="Market: oyun parası al">Market</button></div></div><div class="sekmeler" role="tablist">${SEKME.map(([k, ad]) => `<button role="tab" data-sekme="${k}" aria-selected="${sekme === k}">${ad}</button>`).join('')}</div><div class="ic">${IC[sekme]()}</div>
-      <div class="altta"><button class="ana" id="pUyu">Eve git, uyu</button>${rapor.gece ? '' : `<button class="yan" id="pCalis">Gece vardiyası<small>${G.sofor.geceOlur() ? 'ücret 1,5 kat, yollar tenha' : `${A.vardiya.gece.enerji} enerji ister, yemek ye`}</small></button>`}</div>`, { pUyu: uyu, pMarket: () => market(aksamCiz), ...(rapor.gece ? {} : { pCalis: calis }) });
-    $('perde').className = 'aksam'; $('perde').scrollTop = y;
-    const hep = (s, f) => $('pano').querySelectorAll(s).forEach(b => b.onclick = () => { f(b.dataset, b); aksamCiz(); });
-    hep('[data-sekme]', q => { sekme = q.sekme; emin = ''; G.aksam.arka = false; G.aksam.sekme(sekme); y0(); });
+      <div class="altta"><button class="ana" id="pUyu">Eve git, uyu<small>${d.gun}. güne geç</small></button>${rapor.gece ? '' : `<button class="yan" id="pCalis">Gece vardiyası<small>${G.sofor.geceOlur() ? 'ücret 1,5 kat, yollar tenha' : `${A.vardiya.gece.enerji} enerji ister, yemek ye`}</small></button>`}<button class="yan" id="pCik">Kaydet<br>ve çık</button></div>`, { pUyu: () => uyu(), pCik: () => uyu(true), pMarket: () => market(aksamCiz), ...(rapor.gece ? {} : { pCalis: calis }) });
+    $('perde').className = 'aksam' + (sekme === 'sus' ? ' atolyede' : ''); $('perde').scrollTop = y; cubukCiz();
+    const hep = (s, f) => [...$('pano').querySelectorAll(s), ...$('atCubuk').querySelectorAll(s)].forEach(b => b.onclick = () => { f(b.dataset, b); aksamCiz(); });
+    hep('[data-sekme]', q => { sekme = q.sekme; emin = yzNot = yzMetin = ''; G.atolye.yeniSet = ''; G.atolye.birak(); G.aksam.sekme(sekme); y0(); });
     hep('[data-ic]', q => { if (G.aksam.iste(+q.ic)) icti = A.icecekler[q.ic].ad; });
     hep('[data-ye]', q => { G.sofor.ye(+q.ye); });
     hep('[data-beceri]', q => { if (G.sofor.ogren(q.beceri)) G.ses.para(); });
     hep('[data-bakim]', () => { G.bakim.bakimYap(); G.ses.bir('tamir', .5); });
-    hep('[data-al]', q => { const k = q.al, f = (A.modifiye[k] || A.gelistirme[k]).fiyat[d.seviye[k]]; if (f && d.para >= f) { d.para -= f; d.seviye[k]++; G.kaydet(); G.ses.para(); if (A.modifiye[k]) { G.aksam.arka = k === 'turbo'; bus.modelKur(); } } });
-    hep('[data-lastik]', q => { const l = q.lastik, f = A.lastik[l].fiyat; if (!d.lastikler.includes(l)) { if (d.para < f) return; d.para -= f; d.lastikler.push(l); G.ses.para(); } d.lastik = l; G.kaydet(); G.aksam.arka = false; G.ses.bir('tamir', .5); bus.modelKur(); });
+    hep('[data-al]', q => { const k = q.al, f = (A.modifiye[k] || A.gelistirme[k]).fiyat[d.seviye[k]]; if (f && d.para >= f) { d.para -= f; d.seviye[k]++; G.kaydet(); G.ses.para(); if (A.modifiye[k]) { G.aksam.bakis = k === 'turbo' ? 'arka' : 'on'; bus.modelKur(); } } });
+    hep('[data-lastik]', q => { const l = q.lastik, f = A.lastik[l].fiyat; if (!d.lastikler.includes(l)) { if (d.para < f) return; d.para -= f; d.lastikler.push(l); G.ses.para(); } d.lastik = l; G.kaydet(); G.aksam.bakis = 'teker'; G.ses.bir('tamir', .5); bus.modelKur(); });
     hep('[data-tip]', q => { tip = q.tip; emin = ''; G.aksam.sec(tip); });
     hep('[data-oku]', q => { if (emin !== tip + q.oku) { emin = tip + q.oku; return; } emin = ''; if (G.para.al(tip, q.oku)) { G.ses.para(); G.aksam.soyle(q.oku === 'kredi' ? 'banka.onay' : 'galeri.hayirli'); } });
-    hep('[data-sus]', q => { G.aksam.arka = q.sus === 'yazi'; G.para.sus(q.sus, +q.i); });
+    if (sekme === 'sus') {
+      const W = G.atolye, ciz = f => { f(); aksamCiz(); };
+      hep('[data-grup]', q => { atGrup = q.grup; yzNot = yzMetin = ''; W.birak(); W.yeniSet = ''; G.aksam.bakis = BAK[atGrup]; y0(); });
+      hep('[data-bak]', q => { G.aksam.bakis = q.bak; });
+      hep('[data-sus]', q => { const a = q.sus, i = +q.i; G.aksam.bakis = BAKSUS[a] || BAK[A.sus[a].grup]; if (W.sahip(a, i)) { W.tak(a, i); G.ses.bir('tamir', .3); } else W.dene(a, i); });
+      const al = $('atAl'), vaz = $('atVaz'), para = $('atPara'); if (al) al.onclick = () => ciz(() => { const q = W.deneme; if (W.tak(q.a, q.i)) G.ses.bir('tamir', .5); }); if (vaz) vaz.onclick = () => ciz(W.birak); if (para) para.onclick = () => { W.birak(); market(aksamCiz); };
+      const ku = $('yzKutu'); if (ku) {      // yazdıkça minibüsün arkasında görünür
+        let sr = 0; const not = r => { $('yzNot').textContent = yzNot = r.hata || ''; }; ku.oninput = () => { yzMetin = ku.value; clearTimeout(sr); sr = setTimeout(() => { const r = W.yaziDenetle(yzMetin); not(yzMetin ? r : {}); G.aksam.bakis = 'yazi'; W.deneme = r.metin ? { a: 'yazi', i: -1, metin: r.metin } : null; bus.modelKur(); cubukCiz(); }, 260); };
+        ku.onkeydown = e => { if (e.key === 'Enter') { ku.blur(); } }; $('yzTak').onclick = () => { clearTimeout(sr); const r = W.yaziYaz(ku.value); if (r.hata) return not(r); yzMetin = ''; yzNot = 'Yazıldı, hayırlı olsun!'; G.aksam.bakis = 'yazi'; G.ses.bir('tamir', .5); aksamCiz(); };
+      }
+    }
   }
   const y0 = () => { $('perde').scrollTop = 0; };
-  G.on('aksam', r => { rapor = r; sekme = 'hesap'; icti = emin = ''; $('hud').hidden = true; $('yardim').hidden = true; $('perde').hidden = true; G.ses.baslat(); setTimeout(() => { if (G.durum.mod === 'aksam') aksamCiz(); }, G.testte ? 0 : 3300); });
-  const kilitle = () => $('pano').querySelectorAll('button').forEach(b => b.disabled = true);
-  // eve git: kaydeder ve oyundan çıkar. Uygulamada pencereyi kapatır, tarayıcıda ana menüye döner; yeni gün otoparkta başlar.
-  function uyu() {
-    kilitle(); G.sofor.uyu(); const s = G.aksam.veda(); setTimeout(() => karart('Eve gittin. İyi geceler kaptan!', () => { G.ses.dur(); G.yay('dur'); G.gunHazirla(); G.durum.mod = 'menu'; if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); G.anaMenu(); window.Capacitor?.Plugins?.App?.exitApp?.(); }), G.testte ? 0 : s * 1000 - 300);
+  G.on('aksam', r => { rapor = r; sekme = 'hesap'; icti = emin = yzNot = yzMetin = ''; atGrup = 'boya'; G.atolye.yeniSet = ''; $('hud').hidden = true; $('yardim').hidden = true; $('perde').hidden = true; G.ses.baslat(); setTimeout(() => { if (G.durum.mod === 'aksam') aksamCiz(); }, G.testte ? 0 : 3300); });
+  const kilitle = () => { $('perde').classList.remove('atolyede'); $('oyun').classList.remove('atolyede'); $('pano').querySelectorAll('button').forEach(b => b.disabled = true); };
+  // eve git: uyur, sabah yeni gün otoparkta başlar. cik: kaydeder, uygulamayı kapatır (tarayıcıda ana menüye döner)
+  function uyu(cik = false) {
+    G.atolye.birak(); kilitle(); G.sofor.uyu(); const s = G.aksam.veda();
+    setTimeout(() => karart(cik ? 'Kaydedildi. İyi geceler kaptan!' : `Eve gittin, uyudun. Günaydın kaptan, ${G.kayit.gun}. gün!`, () => {
+      if (!cik) return basla(); G.ses.dur(); G.yay('dur'); G.gunHazirla(); G.durum.mod = 'menu'; if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); G.anaMenu(); window.Capacitor?.Plugins?.App?.exitApp?.();
+    }), G.testte ? 0 : s * 1000 - 300);
   }
-  // gece vardiyası: aynı günün devamı, 21:00-03:00. Bitince yalnız eve gidilir
+  // gece vardiyası: aynı günün devamı, 21:00-03:00. Bitince uyunur, sabah yeni gün başlar
   function calis() {
+    G.atolye.birak();
     if (!G.sofor.geceOlur()) { sekme = 'sofor'; G.aksam.sekme(sekme); aksamCiz(); y0(); return; } kilitle(); karart(`${rapor.gun}. gün, gece vardiyası`, () => basla(true));
   }
 }

@@ -83,11 +83,44 @@ G.ayar = {
     }
   },
   icecekler: [{ ad: 'Çay', soz: 'garson.cay', fiyat: 0, renk: 0x8a2a08 }, { ad: 'Kahve', soz: 'garson.kahve', fiyat: 20, renk: 0x2a1408 }, { ad: 'Ayran', soz: 'garson.ayran', fiyat: 15, renk: 0xf2f0ea }],
+  /* Atölye: görsel modifiye. sec: [ad, değer, fiyat, şoförlük seviyesi]. İlk seçenek herkeste vardır (fabrika).
+     Sıra kayıtta tutulur: yeni seçenek hep sona eklenir. Seviyesi yetmeyen erkenFark katına hemen alabilir. */
+  erkenFark: 1.5,
   sus: {
-    alt: { ad: 'Boya', fiyat: 450, sec: [['Petrol mavisi', 0x0d5f78], ['Kırmızı', 0x9c1c16], ['Zeytin', 0x4a5a2a], ['Gece mavisi', 0x14264d], ['Turuncu', 0xc2560f], ['Mor', 0x46235e]] },
-    jant: { ad: 'Jant', fiyat: 600, sec: [['Gümüş', 0x8d9295], ['Altın', 0xc99a2e], ['Siyah', 0x1a1c1e]] },
-    neon: { ad: 'Alt neon', fiyat: 900, sec: [['Yok', 0], ['Mavi', 0x1e6cff], ['Yeşil', 0x19d860], ['Mor', 0xb030ff]] },
-    yazi: { ad: 'Arka yazı', fiyat: 150, sec: ['HATALIYSAM KORNA ÇAL', 'RAKİBİM KENDİM', 'KISMETSE GELİR', 'ANAM DUA EDER', 'SOLLA AMA SELAM VER', 'BU DA GEÇER'].map(y => [y, y]) }
+    alt: { ad: 'Alt renk', grup: 'boya', sec: [['Petrol mavisi', 0x0d5f78], ['Kırmızı', 0x9c1c16, 450], ['Zeytin', 0x4a5a2a, 450], ['Gece mavisi', 0x14264d, 450], ['Turuncu', 0xc2560f, 450], ['Mor', 0x46235e, 450], ['Beyaz', 0xeceae4, 450], ['Siyah', 0x101214, 600], ['Gümüş', 0x9aa1a6, 600], ['Dolmuş sarısı', 0xe0a010, 600], ['Turkuaz', 0x0f9a94, 600], ['Pembe', 0xc2467a, 700], ['Çimen', 0x2f8a35, 700], ['Bordo', 0x4d0f1c, 700], ['Bakır', 0xa85a30, 900], ['Altın', 0xb8862a, 1200, 4]] },
+    ust: { ad: 'Üst renk', grup: 'boya', sec: [['Fabrika', -1], ['Beyaz', 0xf1efe8, 300], ['Krem', 0xe2d3ae, 300], ['Siyah', 0x121416, 450], ['Gümüş', 0xa4abb0, 450], ['Petrol mavisi', 0x0d5f78, 450], ['Gece mavisi', 0x14264d, 450], ['Kırmızı', 0x9c1c16, 450], ['Dolmuş sarısı', 0xe0a010, 600], ['Bordo', 0x4d0f1c, 600], ['Turkuaz', 0x0f9a94, 600], ['Altın', 0xb8862a, 1200, 4]] },
+    serit: { ad: 'Şerit rengi', grup: 'boya', sec: [['Fabrika', -1], ['Kırmızı', 0xc02418, 300], ['Beyaz', 0xf4f3ee, 300], ['Siyah', 0x121416, 300], ['Sarı', 0xf0b020, 300], ['Mavi', 0x1e62c8, 300], ['Yeşil', 0x2f9a3c, 300], ['Altın', 0xc99a2e, 500]] },
+    bitis: { ad: 'Boya bitişi', grup: 'boya', sec: [['Parlak', 0], ['Mat', 1, 900, 2], ['Sedefli', 2, 1800, 4], ['Krom', 3, 3000, 7]] },
+    kaplama: { ad: 'Kaplama', grup: 'kaplama', sec: [['Yok', ''], ['Damalı dolmuş', 'dama', 1200], ['Spor şerit', 'spor', 1500, 2], ['Kilim', 'kilim', 1800, 2], ['Gün batımı', 'sahil', 2200, 3], ['Alev', 'alev', 2600, 4], ['Çini', 'cini', 3000, 5], ['Karbon', 'karbon', 3600, 6], ['Şehir gecesi', 'gece', 4500, 8], ['Kamyon sandığı', 'sandik', 'nostalji'], ['Neon ızgara', 'izgara', 'gecekusu'], ['Karadeniz', 'karadeniz', 'sahil'], ['Altın saray', 'saray', 'saray']] },
+    jantM: { ad: 'Jant modeli', grup: 'jant', sec: [['Fabrika', 0], ['Beş kollu', 1, 800], ['Yıldız', 2, 1300, 2], ['Çok kollu', 3, 1900, 3], ['Bıçak', 4, 2700, 5], ['Kral tacı', 5, 4000, 7]] },
+    jant: { ad: 'Jant rengi', grup: 'jant', sec: [['Gümüş', 0x8d9295], ['Altın', 0xc99a2e, 600], ['Siyah', 0x1a1c1e, 600], ['Beyaz', 0xe8e8e4, 600], ['Kırmızı', 0xa81c14, 700], ['Bakır', 0xb06a3a, 700], ['Krom', 0xe6ebee, 1200, 3]] },
+    basik: { ad: 'Basıklık', grup: 'jant', sec: [['Fabrika', 0], ['Biraz basık', .045, 900, 2], ['Yere yakın', .085, 1900, 5]] },
+    tampon: { ad: 'Tampon ve etek', grup: 'dis', sec: [['Fabrika', 0], ['Siyah etek', 1, 1100], ['Gövde renginde', 2, 1700, 3], ['Krom etek', 3, 2900, 6]] },
+    panjur: { ad: 'Panjur ve çıta', grup: 'dis', sec: [['Fabrika', 0], ['Krom', 1, 900], ['Parlak siyah', 2, 900], ['Altın', 3, 2200, 5]] },
+    spoyler: { ad: 'Rüzgarlık', grup: 'dis', sec: [['Yok', 0], ['Arka rüzgarlık', 1, 1000], ['Ön ve arka', 2, 1900, 3], ['Çift kat kanat', 3, 3200, 6]] },
+    bagaj: { ad: 'Tavan bagajı', grup: 'dis', sec: [['Fabrika', 0], ['Krom bagaj', 1, 700], ['Bavullu bagaj', 2, 1200, 2], ['Kapalı kutu', 3, 1800, 3]] },
+    film: { ad: 'Cam filmi', grup: 'dis', sec: [['Yok', 0], ['Açık füme', 1, 600], ['Koyu füme', 2, 900], ['Mavi ayna', 3, 1600, 4], ['Bronz ayna', 4, 1600, 4]] },
+    neon: { ad: 'Alt neon', grup: 'isik', sec: [['Yok', 0], ['Mavi', 0x1e6cff, 900], ['Yeşil', 0x19d860, 900], ['Mor', 0xb030ff, 900], ['Kırmızı', 0xff2a1a, 900], ['Turkuaz', 0x18e0d0, 900], ['Beyaz', 0xe8f0ff, 1100], ['Renk akışı', -1, 3500, 6]] },
+    led: { ad: 'Yan LED şerit', grup: 'isik', sec: [['Yok', 0], ['Beyaz', 0xdfeaff, 1200, 2], ['Kehribar', 0xffa020, 1200, 2], ['Mavi', 0x2a7bff, 1400, 3], ['Kırmızı', 0xff3020, 1400, 3], ['Akan ışık', -2, 3200, 5], ['Gökkuşağı', -1, 6000, 9]] },
+    tepe: { ad: 'Tavan lambaları', grup: 'isik', sec: [['Yok', 0], ['Beşli kehribar', 1, 500], ['Dört projektör', 2, 1500, 3], ['LED bar', 3, 2400, 5]] },
+    tabelaR: { ad: 'Tabela ışığı', grup: 'isik', sec: [['Kehribar', '#ffb52e'], ['Kırmızı', '#ff4a30', 500], ['Yeşil', '#4dff7a', 500], ['Beyaz', '#f4f8ff', 500], ['Mavi', '#5ab4ff', 700], ['Pembe', '#ff7ad0', 700]] },
+    sis: { ad: 'Sis farı', grup: 'isik', sec: [['Fabrika', 0], ['Beyaz', 0xf4f8ff, 500], ['Sarı', 0xffd23a, 600], ['Mavi', 0x4a9cff, 900, 3]] },
+    kumas: { ad: 'Koltuk kumaşı', grup: 'ic', sec: [['Bordo kadife', [0x7a2430, 0xd8c23a]], ['Lacivert kadife', [0x1c2c5c, 0xd8c23a], 500], ['Yeşil kadife', [0x1f4a34, 0xe0d8c0], 500], ['Taba deri', [0x8a5226, 0xe8dcc0], 1100, 2], ['Krem deri', [0xd9cbaa, 0x7a2430], 1600, 3], ['Siyah kırmızı', [0x15171a, 0xc02418], 1800, 4], ['Beyaz altın', [0xe8e6e0, 0xc99a2e], 2500, 7]] },
+    perde: { ad: 'Perde', grup: 'ic', sec: [['Yok', 0], ['Bordo', 0x7a1f28, 400], ['Lacivert', 0x1c2c5c, 400], ['Krem', 0xd8c9a4, 400], ['Altın sarısı', 0xb8862a, 900, 3]] },
+    puskul: { ad: 'Püskül', grup: 'ic', sec: [['Yok', 0], ['Kırmızı', 0xb02418, 250], ['Altın', 0xc99a2e, 350], ['Mavi', 0x1e62c8, 250], ['Beyaz', 0xeceae4, 250]] },
+    ayna: { ad: 'Ayna süsü', grup: 'ic', sec: [['Yok', 0], ['Nazar boncuğu', 1, 150], ['Tespih', 2, 200], ['Peluş zar', 3, 300], ['Futbol topu', 4, 300]] },
+    icIsik: { ad: 'İç ışık', grup: 'ic', sec: [['Sıcak beyaz', 0xffe2b0], ['Beyaz', 0xeaf2ff, 400], ['Mavi', 0x4a86ff, 700], ['Mor', 0xb060ff, 700], ['Kırmızı', 0xff5040, 700], ['Renk akışı', -1, 2500, 5]] },
+    yazi: { ad: 'Arka yazı', grup: 'yazi', sec: ['HATALIYSAM ARA', 'BABAM SAĞ OLSUN', 'ÖMÜR BİTER YOL BİTMEZ', 'BÜYÜYÜNCE TIR OLACAĞIM', 'ÇALIŞ SENİN DE OLUR', 'ŞOFÖRSEN BAS GAZA', 'RAMPADA YAVAŞ DÜZDE SAVAŞ', 'YAKLAŞMA TOZ OLURSUN', 'TEK RAKİBİM UÇAKLAR', 'YOLCU YOLUNDA GEREK', 'EVDE BEKLEYENİN VAR', 'KADERİMSE ÇEKERİM', 'HAYAT BANA VIZ GELİR', 'EKMEK PARASI', 'ANA GİBİ YAR OLMAZ', 'SEN DE Mİ LEYLA', 'YA SABIR', 'SABRIN SONU SELAMET', 'DÜNYA MALI DÜNYADA KALIR', 'GURBET KUŞU', 'GÖNLÜMÜN SULTANI', 'MAŞALLAH', 'HAYAT SANA GÜZEL', 'BATSIN BU DÜNYA'].map(y => [y, y, 150]) },
+    yaziR: { ad: 'Yazı rengi', grup: 'yazi', sec: [['Fabrika', ''], ['Beyaz', '#f7f5ee', 100], ['Siyah', '#121416', 100], ['Kırmızı', '#d02818', 100], ['Sarı', '#ffc020', 100], ['Altın', '#d9ab42', 250]] }
+  },
+  susGrup: [['boya', 'Boya'], ['kaplama', 'Kaplama'], ['jant', 'Jant'], ['dis', 'Dış parça'], ['isik', 'Işık'], ['ic', 'İç süs'], ['yazi', 'Yazı']],
+  ozelYazi: { fiyat: 500, uzunluk: 24 },      // bir kez ödenir, sonra değiştirmek ücretsiz
+  /* Usta işi setler: parçaların hepsi alınınca (takılı olması gerekmez) özel kaplama hediye */
+  setler: {
+    nostalji: { ad: 'Nostaljik dolmuş', hediye: 'Kamyon sandığı', parca: { kaplama: 1, bagaj: 2, panjur: 1, perde: 1, puskul: 1, ayna: 1 } },
+    sahil: { ad: 'Sahil rüzgârı', hediye: 'Karadeniz', parca: { alt: 10, kaplama: 4, jantM: 1, kumas: 3, ayna: 4, tabelaR: 4 } },
+    gecekusu: { ad: 'Gece kuşu', hediye: 'Neon ızgara', parca: { bitis: 1, neon: 3, led: 5, film: 2, jantM: 4, icIsik: 3 } },
+    saray: { ad: 'Padişah', hediye: 'Altın saray', parca: { bitis: 2, jantM: 5, jant: 1, panjur: 3, kumas: 6, perde: 4 } }
   },
 
   /* Modifiye: seviye G.kayit.seviye içinde durur; görünen parçaları minibus.js çizer */

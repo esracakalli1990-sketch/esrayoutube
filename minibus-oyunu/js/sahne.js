@@ -16,6 +16,8 @@
   }
   const sahne = new T.Scene();
   const cizici = new T.WebGLRenderer({ canvas: document.getElementById('sahne'), antialias: true, powerPreference: 'high-performance' });
+  // ekran kartı bağlamı düşerse (telefon belleği dolunca olur) oyun kapanmasın, geri kurulsun
+  cizici.domElement.addEventListener('webglcontextrestored', () => G.boyut?.());
   cizici.outputEncoding = T.sRGBEncoding; cizici.toneMapping = T.ACESFilmicToneMapping;
   cizici.shadowMap.enabled = true; cizici.shadowMap.type = T.PCFSoftShadowMap;
   const kamera = new T.PerspectiveCamera(60, 1, .3, 2200);
@@ -71,7 +73,7 @@
     x.fillText(s, X + w / 2, Y + h * .54);
   };
   D.yazi = (s, zemin, renk, w = 512, h = 96) => {
-    const ciz = x => { x.fillStyle = zemin; x.fillRect(0, 0, w, h); x.fillStyle = renk; D.yaziCiz(x, s, 0, 0, w, h); };
+    const ciz = x => { x.clearRect(0, 0, w, h); x.fillStyle = zemin; x.fillRect(0, 0, w, h); x.fillStyle = renk; D.yaziCiz(x, s, 0, 0, w, h); };
     const c = tuval(w, h, ciz), t = D.doku(c, true, false); D.yaziHazir(() => { ciz(c.getContext('2d')); t.needsUpdate = true; }); return t;
   };
   const bekleyenYazi = []; let yaziTamam = false;
@@ -189,7 +191,7 @@
   /* --- kalite: cihazın hızına göre kendiliğinden düşer veya çıkar --- */
   D.kalite = {
     SEVIYE: [{ ad: 'Düşük', oran: 1, golge: 0, efekt: false, uzak: 140, agac: 45 }, { ad: 'Orta', oran: 1.25, golge: 1024, efekt: true, uzak: 200, agac: 70 }, { ad: 'Yüksek', oran: 1.75, golge: 2048, efekt: true, uzak: 290, agac: 105 }],
-    seviye: G.tercih.kalite >= 0 ? G.tercih.kalite : G.dokunmatik ? 1 : 2, oto: G.tercih.kalite < 0, sure: 0, kare: 0, rahat: 0, hz: 0, is: 0,      // is: işlemcinin bir kareye harcadığı ms
+    seviye: G.tercih.kalite >= 0 ? G.tercih.kalite : G.tercih.otoSeviye ?? (G.dokunmatik ? 1 : 2), oto: G.tercih.kalite < 0, sure: 0, kare: 0, rahat: 0, hz: 0, is: 0,      // is: işlemcinin bir kareye harcadığı ms
     kart: (() => { try { const g = cizici.getContext(), e = g.getExtension('WEBGL_debug_renderer_info'); return String(g.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : g.RENDERER)).slice(0, 60); } catch { return ''; } })(),
     uygula(s, elle) {
       this.seviye = s; this.kat = this.menzil = 1; this.kademe = this.taban = 0; this.acildi = false; if (elle) this.oto = false; const k = this.SEVIYE[s], g = D.gunes;
@@ -198,6 +200,10 @@
     },
     /* Akıcılık: önce kademe kademe çözünürlük (kat) ve görüş uzaklığı (menzil) kısılır, yetmezse ve ayar Otomatik ise bir alt düzeye inilir.
        Rahatlayınca geri açılır; açınca yine zorlanan cihazda o noktanın üstü bir daha denenmez. */
+    /* Tuvalin boyu değişince içi silinir; bu yüzden her değişiklik çizimin hemen öncesinde yapılır (yoksa bir an siyah görünür).
+       Düzey değişince bütün malzemeler yeniden derlenir ve telefonda bir saniye kadar sürer: oyun sırasında yapılmaz, yeni güne bırakılır. */
+    is_: null, ertele: null, hazirla() { const f = this.is_; this.is_ = null; f?.(); },
+    gunBasi() { if (this.ertele === null) return; const s = this.ertele; this.ertele = null; if (!this.oto || s === this.seviye) return; this.uygula(s); G.tercih.otoSeviye = s; G.tercihKaydet(); D.isit(); },
     KADEME: [[1, 1], [.88, .82], [.76, .66], [.64, .52]], kademe: 0, taban: 0, kat: 1, menzil: 1, bekle: 0,
     // görüş uzaklığı: telefonda kısa, zorlandıkça daha kısa
     uzak() { return this.SEVIYE[this.seviye].uzak * this.menzil * (G.dokunmatik ? .62 : 1); },
@@ -209,12 +215,12 @@
       const hz = this.hz = this.kare / this.sure, hedef = G.tercih.kare; this.sure = this.kare = 0; if (this.bekle-- > 0) return;
       if (hz < hedef * .87) {
         this.rahat = 0; if (this.acildi) { this.taban = this.kademe + 1; this.acildi = false; }
-        if (this.kademe < 3) { this.olcekle(Math.min(3, this.kademe + (hz < hedef * .65 ? 2 : 1))); this.bekle = 1; }
-        else if (this.oto && this.seviye > 0 && hz < hedef * .75) { this.dustu = true; this.uygula(this.seviye - 1); this.bekle = 2; }
+        if (this.kademe < 3) { const n = Math.min(3, this.kademe + (hz < hedef * .65 ? 2 : 1)); this.is_ = () => this.olcekle(n); this.bekle = 1; }
+        else if (this.oto && this.seviye > 0 && hz < hedef * .75) { this.dustu = true; this.ertele = this.seviye - 1; }
       } else if (hz > hedef * .95 && ++this.rahat >= 5) {
         this.rahat = 0; this.acildi = false;
-        if (this.kademe > this.taban) { this.acildi = true; this.olcekle(this.kademe - 1); }
-        else if (this.oto && this.seviye < 2 && !this.dustu && !this.kademe) { this.uygula(this.seviye + 1); this.bekle = 1; }
+        if (this.kademe > this.taban) { this.acildi = true; const n = this.kademe - 1; this.is_ = () => this.olcekle(n); }
+        else if (this.oto && this.seviye < 2 && !this.dustu && !this.kademe) this.ertele = this.seviye + 1;
       }
     }
   };
