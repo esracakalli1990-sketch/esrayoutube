@@ -37,7 +37,7 @@ Three.js (MIT), Baloo 2 yazı tipi (SIL OFL 1.1, `yazi/OFL.txt`). Yaprak ve kabu
 
 ### Gerçek hat haritası (ODbL)
 
-Yollar, bina yerleri, duraklar ve dükkân türleri Overture Maps'ten (2026-12-16.0), çoğu OpenStreetMap kaynaklı; yükseklikler açık SRTM / Terrain Tiles verisi. ODbL şartları: oyunda "© OpenStreetMap katkıcıları" yazısı kalmalı; `js/veri/kmp.js` türetilmiş veritabanı sayılabilir, isteyene aynı lisansla verilmesi gerekir. Mağazaya çıkmadan önce bu madde ve yükseklik verisinin kaynak yazısı bir kez daha kontrol edilmeli. Google Haritalar verisi kullanılmadı ve kullanılmamalı. Oyunda gerçek işletme adı yok, yalnız dükkân türü var.
+Yollar, bina yerleri, duraklar ve dükkân türleri Overture Maps'ten (2026-12-16.0), çoğu OpenStreetMap kaynaklı; yükseklikler açık SRTM / Terrain Tiles verisi. ODbL şartları: oyunda "© OpenStreetMap katkıcıları" yazısı kalmalı; `js/veri/kmp.js` türetilmiş veritabanı sayılabilir, isteyene aynı lisansla verilmesi gerekir. Mağazaya çıkmadan önce bu madde ve yükseklik verisinin kaynak yazısı bir kez daha kontrol edilmeli. İlk 200 metrenin kat, renk ve dükkân bilgisi Mapillary sokak fotoğraflarına (CC BY-SA 4.0, 2019) bakılarak elle yazıldı; fotoğrafların kendisi oyunda ya da depoda yok. Google Haritalar verisi kullanılmadı ve kullanılmamalı. Oyunda gerçek işletme adı yok, yalnız dükkân türü var.
 
 ### İnsan modelleri (MIT)
 

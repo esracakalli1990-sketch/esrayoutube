@@ -41,6 +41,8 @@ Tarayıcıda çalışan 3D minibüs oyunu. Derleme adımı yok.
 | `js/replikler.js` | Yolcu replikleri ve `ses/yolcu.mp3` içindeki yerleri |
 | `js/sozler.js` | Şoförler, usta, galerici, spikerler: sözler ve `ses/kisiler.mp3` içindeki yerleri |
 | `js/gercek.js` | Gerçek hat (deneme): Kocamustafapaşa – Yusufpaşa. Şehri kenara alıp gerçek haritayı kurar; `gercek: true` işaretli sistemler burada da çalışır |
+| `js/cephe.js` | Gerçek hattın bina cepheleri: kaplama, pencere ve vitrin çeşitleri, çıkma, balkon; künye alanları dosya başında |
+| `js/veri/kmp-cephe.js` | Fotoğrafa bakılarak elle yazılan bina künyeleri ve sokak eşyası. Künyesi olmayan bina tahminle çizilir |
 | `js/veri/kmp.js` | Gerçek hattın harita verisi (üretilmiş dosya, elle düzenlenmez; yalnız bu hatta girince yüklenir) |
 | `uret/harita/` | Harita verisini üretir: `cek.py` indirir, `rota.py` güzergâhı, `hazirla.py <veri klasörü> js/veri/kmp.js` oyun verisini çıkarır (shapely, numpy) |
 | `js/oyun.js` | Oyun döngüsü, gün akışı |
