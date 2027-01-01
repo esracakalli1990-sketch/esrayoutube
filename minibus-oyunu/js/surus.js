@@ -13,13 +13,13 @@
   kutu.addEventListener('pointermove', e => { if (parmak.has(e.pointerId)) { parmak.set(e.pointerId, oku(e)); say(); } });
   for (const o of ['pointerup', 'pointercancel', 'lostpointercapture']) kutu.addEventListener(o, e => { if (parmak.delete(e.pointerId)) say(); });
 
-  G.sistem({ guncelle(dt) {
+  G.sistem({ gercek: true, guncelle(dt) {
     if (G.durum.mod !== 'oyun') return;
     const y = Yn.sol - Yn.sag, g = bus.girdi, h = T.hassas, hiz = Math.min(1, Math.abs(bus.hiz) / 18), once = Yn.v;
     if (y) { if (Yn.v * y < .22 * h) Yn.v = y * .22 * h; Yn.v = G.sinir(Yn.v + y * dt * (2.1 - 1.1 * hiz) * h, -1, 1); }
     else { Yn.v *= Math.exp(-dt * 11); if (Math.abs(Yn.v) < .02) Yn.v = 0; }
     if (Yn.v || once) { g.sol = Math.max(0, Yn.v); g.sag = Math.max(0, -Yn.v); }
-    Yn.bosta = g.sol || g.sag ? 0 : Yn.bosta + dt; bus.yardim = T.serit ? seritte() : 0; isikYaz(); tehlike(dt);
+    Yn.bosta = g.sol || g.sag ? 0 : Yn.bosta + dt; if (G.gercek?.acik) { bus.yardim = 0; lamba.hidden = kart.hidden = true; lSon = son = ''; return; } bus.yardim = T.serit ? seritte() : 0; isikYaz(); tehlike(dt);
   } });
 
   /* --- düz yolda, tuşlara basılmıyorken minibüsü bulunduğu şeridin ortasında tutar --- */

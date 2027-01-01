@@ -63,6 +63,7 @@
   };
 
   G.saat = () => {
+    if (G.gercek?.acik) return G.gercek.saat;
     const v = G.vardiya();                                    // gece 24'ü geçer: 25 = 01:00
     return v.bas + (v.son - v.bas) * Math.min(1, G.durum.gecen / v.sure);
   };

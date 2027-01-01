@@ -63,5 +63,11 @@
     const t = TIP[ad], g = new T.Group(), x = parcaMesh(t.q.g[0], boyali(ad, renk), g), c = parcaMesh(t.q.c[0], A.cam, g, false), p = new T.Mesh(t.pl, plkMat); g.add(p); if (tx) { const y = new T.Mesh(taksi, A.parca); g.add(y); }
     duzey(g, x, c, t.q, [p]); g.uzun = Math.max(0, t.L - 2.2); g.sn = [t.w, t.L]; const i = g.isik = new T.Mesh(t.I, isikMat); i.renderOrder = 2; i.layers.enable(1); g.add(i); D.sahne.add(g); return g;
   };
-  G.sistem({ guncelle() { const o = .12 + D.gece * .88; isikMat.opacity = o; isikMat.visible = D.gece > .04; } });
+  /* Park etmiş arabalar: aynı model ve renk tek çizim. yerler: [Matrix4, x, z] */
+  A.parkEt = (yerler, ust) => {
+    const CES = [['hatch', 0xe9e9e6], ['logan', 0xc4c8cb], ['suv', 0x17191c], ['murat', 0x8a1512], ['sedan', 0x4c5156], ['hatch', 0x1c3557], ['kamyonet', 0xe9e9e6], ['logan', 0x8a1512], ['suv', 0xc4c8cb], ['sedan', 0xe9e9e6]], G_ = CES.map(() => []), m = new T.Matrix4(), v = new T.Vector3(); yerler.forEach((y, i) => G_[(i * 7 + (i / 10 | 0) * 3) % CES.length].push(y));
+    const K = CES.map(([ad, renk], k) => { const q = TIP[ad].q, yap = (g, mt, golge) => { const x = new T.InstancedMesh(g, mt, Math.max(1, G_[k].length)), e = g.userData.e; x.scale.setScalar(e); x.e = e; x.castShadow = golge; x.receiveShadow = true; x.frustumCulled = false; x.count = 0; ust.add(x); return x; }; const b = boyali(ad, renk); return { l: G_[k], c: [yap(q.g[0], b, true), yap(q.g[1], b, true), yap(q.g[2], b, false)], cam: q.c && yap(q.c[1] || q.c[0], A.cam, false) }; });
+    return (k, uzak) => { const yk = D.kalite.seviye > 1 ? 30 : 16; for (const o of K) { for (const x of o.c) x.count = 0; if (o.cam) o.cam.count = 0; for (const [M_, X, Z] of o.l) { const u = Math.hypot(k.x - X, k.z - Z); if (u > uzak) continue; const x = o.c[u < yk ? 0 : u < 75 ? 1 : 2], ko = (x) => { m.copy(M_); const e = m.elements; e[12] /= x.e; e[13] /= x.e; e[14] /= x.e; x.setMatrixAt(x.count++, m); }; ko(x); if (o.cam && u < 75) ko(o.cam); } for (const x of [...o.c, o.cam]) if (x) { x.visible = x.count > 0; x.instanceMatrix.needsUpdate = true; } } };
+  };
+  G.sistem({ gercek: true, guncelle() { const o = .12 + D.gece * .88; isikMat.opacity = o; isikMat.visible = D.gece > .04; } });
 }

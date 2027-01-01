@@ -26,7 +26,7 @@
   const KALCA = .42;        // oturma hareketinin tabure yüksekliği
   const yerles = (s, y) => { s.y = y; const a = s.k.length > 2; s.g = oturt(y.no, s.k, (a ? TABAN : (s.k === ON ? .98 : OTURAK) - KALCA) - G.bus.alcak, a ? s.k[2] : 0, a ? '' : 'koltuk'); s.g.ayakta = a; };
   G.salon = { yerler, ayak };
-  G.sistem({ guncelle() {
+  G.sistem({ gercek: true, guncelle() {
     const L = G.yolcu.icerde, kam = G.ayar.kamera[G.bus.kamera], icerden = !!kam.ic && G.durum.mod === 'oyun';
     if (!sofor) sofor = oturt(R.ROL.sofor, SOFOR, .98 - KALCA, 0, 'koltuk');
     for (const s of [...yerler, ...ayak]) if (s.y && !L.includes(s.y)) bosalt(s);

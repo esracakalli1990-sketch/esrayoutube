@@ -44,7 +44,7 @@
     } catch { setTimeout(bitti, 3000); }
   }
   G.on('dur', () => calan?.e?.pause()); G.on('devam', () => calan?.e?.play().catch(() => {}));
-  G.sistem({ guncelle(dt) {
+  G.sistem({ gercek: true, guncelle(dt) {
     if (!S.ac) return;
     if (!cikis) { cikis = S.kat(0, S.kabin); const al = S.suz('lowpass', 5200, cikis); suzgec = S.suz('highpass', 140, al); suzgec.al = al; }     // araba hoparlörü
     const m = G.durum.mod, acik = m === 'oyun' || m === 'aksam', k = secili(), t = S.ac.currentTime;

@@ -73,7 +73,7 @@
   };
   G.on('gunBasladi', () => { sira.length = mesgul = 0; });
   let onceHiz = 0, sohbet = 20;
-  G.sistem({ guncelle(dt) {
+  G.sistem({ gercek: true, guncelle(dt) {
     disSoz -= dt; const aksam = G.durum.mod === 'aksam';
     const oyun = G.durum.mod === 'oyun', h = Math.abs(G.bus.hiz), dolu = G.yolcu.icerde.length;
     if (oyun) {

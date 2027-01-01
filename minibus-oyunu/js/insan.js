@@ -62,7 +62,7 @@
     g.setAttribute('position', new T.BufferAttribute(al(Int16Array, i16, 4, 12, 0), 4, true)); g.setAttribute('normal', new T.BufferAttribute(al(Int8Array, i8, 4, 24, 8), 4, true)); g.setAttribute('uv', new T.BufferAttribute(al(Uint16Array, u16, 2, 12, 6), 2, true));
     g.setAttribute('ki', new T.BufferAttribute(al(Uint8Array, u8, 4, 24, 16), 4)); g.setAttribute('ka', new T.BufferAttribute(al(Uint8Array, u8, 4, 24, 20), 4, true)); g.setIndex(new T.BufferAttribute(new Uint16Array(ham.slice(b, b + m * 2)), 1));
     const x = new T.InstancedMesh(g, mat[V.kisi[o.no].a], COK); g.setAttribute('anim', x.anim = new T.InstancedBufferAttribute(new Float32Array(COK * 3), 3)); x.anim.setUsage(T.DynamicDrawUsage); x.instanceMatrix.setUsage(T.DynamicDrawUsage);
-    x.instanceColor = new T.InstancedBufferAttribute(new Float32Array(COK * 3).fill(1), 3); x.customDepthMaterial = golge; x.castShadow = s < 2; x.receiveShadow = true; x.frustumCulled = false; x.count = 0; x.visible = false; sahne.add(x); return x;
+    x.instanceColor = new T.InstancedBufferAttribute(new Float32Array(COK * 3).fill(1), 3); x.customDepthMaterial = golge; x.castShadow = s < 2; x.receiveShadow = true; x.frustumCulled = false; x.userData.kal = true; x.count = 0; x.visible = false; sahne.add(x); return x;
   });
 
   let canli = []; const say = new Array(K.length).fill(0), BOS = ['dur', 'bekle', 'bak'];
@@ -86,7 +86,7 @@
         if (ad !== h.ad) { h.gec = h.ad ? 0 : 1; h.a = h.son; h.ad = ad; if (ad !== 'yuru') h.faz = g.poz === 'omuz' ? 0 : h.faz; }
         const c = o.klip[ad]; h.faz += ad === 'yuru' ? (yol < 2 ? yol : 0) / (c.c[4] * o.oran * g.scale.x) : dt / c.sure;
         if (h.faz >= 1) { h.faz %= 1; if (!g.poz && ad !== 'yuru') h.bos = G.sec(BOS); } h.gec = Math.min(1, h.gec + dt / .25); }
-      if (!g.visible || !h.ad) continue;
+      if (!g.visible || !h.ad || g.parent === D.depo) continue;
       v.copy(p).sub(kamera.position); v.y = 0; const z = v.dot(ileri), y = Math.abs(v.dot(sag)), u = v.length(); if (z < -6 || y > Math.max(0, z) * genis + 7 || u > SEVIYE[2] * ek) continue;
       const c = o.klip[h.ad], f = h.faz * c.n, f0 = Math.floor(f) % c.n; let A = c.bas + f0, B = c.bas + (f0 + 1) % c.n, m = f - Math.floor(f); h.son = m < .5 ? A : B; if (h.gec < 1) { B = h.son; h.son = h.gec > .5 ? B : h.a; A = h.a; m = h.gec * h.gec * (3 - 2 * h.gec); }
       const x = o.cizim[u < (g.arac ? 3.2 : SEVIYE[0]) * ek ? 0 : u < SEVIYE[1] * ek ? 1 : 2]; if (!g.arac) x.disarida = true; if (x.count >= COK) continue; g.updateMatrixWorld(); x.setMatrixAt(x.count, g.matrixWorld); x.anim.setXYZ(x.count++, A, B, m);

@@ -172,3 +172,10 @@ button:disabled{opacity:.5;cursor:default}
 .atolyede #altyazi{bottom:auto;top:12px}.alcak .atolyede #altyazi,.atolyede.alcak #altyazi{bottom:auto;top:10px}.dar #atCubuk{left:12px;right:12px;width:auto;bottom:76px}.dar .atolyede .ic{padding-bottom:110px}
 .alcak .gruplar button{flex:1 1 auto;padding:0 5px;font-size:13px;min-height:34px}.alcak .gruplar{margin-bottom:6px;flex-wrap:nowrap}.alcak .gosteris{margin-bottom:6px}.alcak .aksam .gruplar~h2{margin-top:8px}
 #perde.aksam.atolyede{background:linear-gradient(90deg,#0c1115f5 0,#0c1115ee 46%,#0c111500 58%)}
+
+/* gerçek hat */
+#sokak{display:none;margin-top:4px;padding:3px 9px;border-radius:6px;background:#14509a;color:#fff;font-weight:700;font-size:14px;line-height:1.25}.gercek #sokak:not(:empty){display:block}
+.gercek #durum .satir,.gercek #memnun,.gercek #mesai,.gercek #gorev,.gercek #bBenzin,.gercek #bYemek{display:none!important}
+.kaynak{font-size:13px;opacity:.75}#pano button small{display:block;font-size:13px;font-weight:500;line-height:1.1}
+.yukleme{height:12px;border-radius:6px;background:#ffffff30;overflow:hidden;margin:0 0 14px}.yukleme i{display:block;width:0;height:100%;background:var(--sari);transition:width .15s}
+#atif{position:absolute;right:12px;bottom:2px;font-size:11px;opacity:.7;text-shadow:0 1px 2px #000;pointer-events:none}#oyun:not(.gercek) #atif{display:none}

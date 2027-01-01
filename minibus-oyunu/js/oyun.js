@@ -16,6 +16,7 @@
   G.gunBitir = () => G.aksam.gir(true);      // menüden: yolu atlayıp doğrudan yıkamaya
   G.adim = dt => {
     if (d.mod === 'dur') return;
+    if (G.gercek.acik) { if (d.mod === 'oyun') G.gercek.adim(dt); for (const s of G.sistemler) if (s.gercek) s.guncelle?.(dt); return; }
     if (d.mod === 'oyun' && !(G.bakim.ariza && G.bus.engelli === 2) && (d.gecen += dt) >= G.vardiya().sure + (G.yolcu.icerde.length ? 90 : 0) && d.asama !== 'yikama') { G.yolcu.bosalt(); G.yikamayaGit(); }
     for (const s of G.sistemler) s.guncelle?.(dt);
   };
@@ -28,6 +29,7 @@
     const gercek = (t - once) / 1000, dt = Math.min(.05, gercek); once = t;
     const p0 = performance.now(); if (!G.testte) G.adim(dt);
     G.dunya.insanlar(d.mod === 'dur' || G.testte ? 0 : dt);
+    if (G.gercek.kuruluyor) { requestAnimationFrame(dongu); return; }      // mahalle kurulurken çizim bekler, kurulum çabuk biter
     G.dunya.kalite.hazirla(); G.dunya.ciz(); G.dunya.kalite.is += (performance.now() - p0 - G.dunya.kalite.is) * .05; G.dunya.kalite.olc(gercek); requestAnimationFrame(dongu);
   };
   requestAnimationFrame(dongu);

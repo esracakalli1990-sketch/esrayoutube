@@ -30,6 +30,7 @@
   const gunes = D.gunes = new T.DirectionalLight(0xffffff, 1); gunes.shadow.bias = -.0006; gunes.shadow.normalBias = .06;
   const gb = G.dokunmatik ? 36 : 48; Object.assign(gunes.shadow.camera, { left: -gb, right: gb, top: gb, bottom: -gb, near: 1, far: 260 }); sahne.add(gunes, gunes.target);
 
+  for (const o of [kubbe, ortam, gunes, gunes.target]) o.userData.kal = true;
   const a = C(0), b = C(0), yon = new T.Vector3();
   function ayarla(s) {
     let k = 0; while (k < GUN.length - 2 && s > GUN[k + 1][0]) k++;
@@ -89,14 +90,14 @@
   const yMat = new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { z: D.u.zaman, o: { value: 0 }, m: { value: new T.Vector3() }, renk: u.ufuk },
     vertexShader: 'attribute float uc; uniform float z; uniform vec3 m; varying float a; void main(){ vec3 p = position; p.y -= z * 24.; p = mod(p - m + vec3(22., 0., 22.), vec3(44., 18., 44.)) - vec3(22., 5., 22.) + m; p.y += uc * .55; p.x += uc * .06; a = uc; gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.); }',
     fragmentShader: 'uniform float o; uniform vec3 renk; varying float a; void main(){ gl_FragColor = vec4(renk + .16, o * (1. - a) * .5); }' });
-  const yagmur = new T.LineSegments(yg, yMat); yagmur.frustumCulled = false; sahne.add(yagmur);
+  const yagmur = new T.LineSegments(yg, yMat); yagmur.frustumCulled = false; yagmur.userData.kal = true; sahne.add(yagmur);
 
   /* kar: iri taneler, kameranın çevresinde tek çizim */
   const KN = 2400, kp = new Float32Array(KN * 3); for (let i = 0; i < KN; i++) kp.set([D.rs(-20, 20), D.rs(0, 16), D.rs(-20, 20)], i * 3); const kg = new T.BufferGeometry(); kg.setAttribute('position', new T.BufferAttribute(kp, 3));
   const kMat = new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { z: D.u.zaman, o: { value: 0 }, m: { value: new T.Vector3() }, gece: D.u.gece, h: { value: 700 } },
     vertexShader: 'uniform float z, h; uniform vec3 m; varying float a; void main(){ vec3 p = position; float r = fract(p.x * 7.3 + p.z * 3.1); p.y -= z * (1.5 + r * 1.3); p.x += sin(z * .8 + r * 30.) * .7 + z * .5; p.z += cos(z * .7 + r * 20.) * .6; p = mod(p - m + vec3(20., 0., 20.), vec3(40., 16., 40.)) - vec3(20., 5., 20.) + m; vec4 q = viewMatrix * vec4(p, 1.); a = smoothstep(.8, 2.5, -q.z) * (1. - smoothstep(11., 20., -q.z)); gl_PointSize = clamp((.05 + r * .08) * h / max(.5, -q.z), 1.5, 26.); gl_Position = projectionMatrix * q; }',
     fragmentShader: 'uniform float o, gece; varying float a; void main(){ float u = length(gl_PointCoord - .5) * 2.; gl_FragColor = vec4(vec3(.95) * mix(1., .5, gece), (1. - smoothstep(.35, 1., u)) * a * o * .92); }' });
-  const karTane = new T.Points(kg, kMat); karTane.frustumCulled = false; sahne.add(karTane);
+  const karTane = new T.Points(kg, kMat); karTane.frustumCulled = false; karTane.userData.kal = true; sahne.add(karTane);
 
   /* günün havası (ayarlar.js: hava) */
   const HV = G.ayar.hava, sec = () => { D.hava = D.havasi(G.gunNo()); };
@@ -105,11 +106,11 @@
   D.tutus = () => { const [k, y, r] = G.ayar.lastik[G.kayit.lastik].tutus; return D.hava === 'kar' ? r : k + (y - k) * Math.min(1, D.yagmur * 1.2); };
   G.on('gunBasladi', () => { const t = D.hava, l = G.kayit.lastik; if (t === 'gunes' || t === 'bulut') return; setTimeout(() => G.yay('soz', t === 'kar' ? l === 'kis' ? { m: 'Kar var, kış lastiği işini görüyor', t: 'iyi' } : { m: 'Kar var, yol kayıyor. Erken fren yap', t: 'kotu' } : { m: 'Yağmur var, yollar ıslak', t: '' }), 5200); });
   const gYon = new T.Vector3(0, 1, 0), gSag = new T.Vector3(1, 0, 0), gUst = new T.Vector3(0, 0, 1); let gBekle = 0;
-  G.sistem({ gunBasi: sec, guncelle(dt) {
+  G.sistem({ gercek: true, gunBasi: sec, guncelle(dt) {
     D.u.zaman.value += dt; const s = G.saat(); ayarla(s); yansima(s);
     const p = G.bus.poz; { // gölge haritası dokusunun kareleri yere sabitlenir: minibüs ilerlerken gölgeler titremez
       if ((gBekle -= dt) <= 0 || G.testte) { gBekle = 1.5; gYon.copy(yon); gSag.set(yon.z, 0, -yon.x).normalize(); gUst.crossVectors(gYon, gSag).normalize(); }
-      const a = gb * 2 / (gunes.shadow.mapSize.x || 1024), s = p.dot(gSag), v = p.dot(gUst), ds = Math.round(s / a) * a - s, dv = Math.round(v / a) * a - v; gunes.target.position.set(p.x, 0, p.z).addScaledVector(gSag, ds).addScaledVector(gUst, dv); }
+      const a = gb * 2 / (gunes.shadow.mapSize.x || 1024), s = p.dot(gSag), v = p.dot(gUst), ds = Math.round(s / a) * a - s, dv = Math.round(v / a) * a - v; gunes.target.position.copy(p).addScaledVector(gSag, ds).addScaledVector(gUst, dv); }
     gunes.position.copy(gunes.target.position).addScaledVector(gYon, 130);
     yagmur.visible = D.yagmur > .02; yMat.uniforms.o.value = D.yagmur; yMat.uniforms.m.value.copy(kamera.position); karTane.visible = D.karYagis > .02; kMat.uniforms.o.value = D.karYagis; kMat.uniforms.m.value.copy(kamera.position); kMat.uniforms.h.value = G.ekran.h * Math.min(devicePixelRatio, 1.75) * .95;
   } });

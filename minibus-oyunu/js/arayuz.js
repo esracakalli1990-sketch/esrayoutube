@@ -22,7 +22,7 @@
     });
     for (const o of ['pointerup', 'pointercancel', 'lostpointercapture']) e.addEventListener(o, ev => { if (ev.pointerId === direksiyon.parmak) direksiyon.birak(); });
   }
-  if (dokunmatik) G.sistem({ guncelle(dt) {
+  if (dokunmatik) G.sistem({ gercek: true, guncelle(dt) {
     if (T.yon !== 'direksiyon') return; const d = direksiyon; if (d.parmak === null) d.aci *= Math.exp(-dt * 9);
     if (Math.abs(d.aci) < .3) d.aci = 0;
     const v = G.sinir(d.aci / d.AZAMI * T.hassas, -1, 1); bus.girdi.sag = Math.max(0, v); bus.girdi.sol = Math.max(0, -v);
@@ -33,7 +33,7 @@
   const tus = { KeyW: 'gaz', ArrowUp: 'gaz', KeyS: 'fren', ArrowDown: 'fren', Space: 'fren', KeyA: 'sol', ArrowLeft: 'sol', KeyD: 'sag', ArrowRight: 'sag' };
   const birak = () => { for (const k in bus.girdi) bus.girdi[k] = 0; direksiyon.birak(); G.yon.birak(); };
   const eylem = {
-    KeyE: () => { if (!G.bakim.doldur()) { if (bus.engelli !== 2) bus.kapiDegistir(); } }, KeyR: () => G.radyo.degis(), KeyB: () => benzinlik(), KeyY: () => yemek(), KeyH: () => G.ses.korna(), KeyC: () => { bus.kamera = T.kamera = (bus.kamera + 1) % A.kamera.length; G.tercihKaydet(); bus.kameraSifirla(); G.yay('ipucu', 'Kamera: ' + A.kamera[bus.kamera].ad); },
+    KeyE: () => { if (G.gercek.acik || !G.bakim.doldur()) { if (bus.engelli !== 2) bus.kapiDegistir(); } }, KeyR: () => G.radyo.degis(), KeyB: () => benzinlik(), KeyY: () => yemek(), KeyH: () => G.ses.korna(), KeyC: () => { bus.kamera = T.kamera = (bus.kamera + 1) % A.kamera.length; G.tercihKaydet(); bus.kameraSifirla(); G.yay('ipucu', 'Kamera: ' + A.kamera[bus.kamera].ad); },
     KeyM: () => { G.ses.degistir(); yaz('bSes', G.ses.acik ? 'Ses' : 'Sessiz'); }, KeyP: () => duraklat(), Escape: () => duraklat()
   };
   addEventListener('keydown', e => {
@@ -63,6 +63,7 @@
   const benzinlik = () => { if (G.durum.asama !== 'hat') return; const v = G.rota.hedef === 'pompa'; G.rota.hedefle(v ? null : 'pompa'); D.hat.oklar.visible = v; G.yay('ipucu', v ? 'Hatta devam: sarı okları izle' : 'Benzinlik: mavi okları izle'); };
   /* yemek molası: minibüs dururken açılır */
   const yemek = () => {
+    if (G.gercek.acik) return;
     const e = $('yemek'); if (!e.hidden) { e.hidden = true; return; } if (Math.abs(bus.hiz) > .6) return G.yay('ipucu', 'Yemek için önce dur'); if (bus.engelli) return;
     e.innerHTML = `<b>Ne yiyelim kaptan?</b><div class="liste">${A.sofor.yemek.map((y, i) => `<button data-ye="${i}">${y.ad}<small>${G.sofor.fiyat(y) ? tl(G.sofor.fiyat(y)) : 'bedava, zaman alır'}<br>+${y.enerji} enerji</small></button>`).join('')}</div><button class="kapat">Vazgeç</button>`; e.hidden = false;
     e.querySelectorAll('[data-ye]').forEach(b => b.onclick = () => { const h = G.sofor.ye(+b.dataset.ye); if (h) G.yay('ipucu', h); e.hidden = true; }); e.querySelector('.kapat').onclick = () => e.hidden = true;
@@ -86,7 +87,7 @@
   let ozel = '', ozelSure = 0;
   G.on('ipucu', m => { ozel = m; ozelSure = 2.5; });
   function ipucu(dt) {
-    if ((ozelSure -= dt) > 0) return ozel;
+    if ((ozelSure -= dt) > 0) return ozel; if (G.gercek.acik) return G.gercek.ipucu();
     const ar = G.bakim.ariza; if (ar && bus.engelli) return ar.asama === 'uyari' ? 'Arıza! Sağa çek ve dur' : ar.asama === 'kaldi' ? '' : ar.asama === 'tamir' ? 'Usta çalışıyor…' : 'Yardım yolda, bekle';
     if (G.sofor.yiyor > 0) return 'Afiyet olsun kaptan…';
     if (G.kayit.enerji <= 0) return `Bittin! Dur ve ${dokunmatik ? 'Yemek molası düğmesine bas' : 'Y ile yemek ye'}`;
@@ -141,8 +142,9 @@
     h.beginPath(); h.moveTo(0, 14); h.lineTo(9, -9); h.lineTo(-9, -9); h.closePath(); h.stroke(); h.fill(); h.restore();
   }
 
-  G.sistem({ guncelle(dt) {
+  G.sistem({ gercek: true, guncelle(dt) {
     if (G.durum.mod !== 'oyun') return;
+    if (G.gercek.acik) { G.gercek.hud(dt, yaz); const ip = ipucu(dt); $('ipucu').hidden = !ip; return yaz('ipucu', ip); }
     const s = G.saat(), m = Math.round(G.kayit.memnuniyet);
     yaz('saat', `${String(Math.floor(s) % 24).padStart(2, '0')}:${String(Math.floor(s % 1 * 6) * 10).padStart(2, '0')}`);
     const hv = D.hava === 'gunes' && D.gece > .6 ? 'ay' : D.hava; yaz('gun', `${G.gunNo()}. ${G.durum.gece ? 'gece' : 'gün'}`); if ($('hava').dataset.h !== hv) { $('hava').dataset.h = hv; $('hava').innerHTML = HAVA[hv]; $('hava').style.color = { gunes: '', bulut: '#c9d2d8', yagmur: '#7fc4f0', kar: '#fff', ay: '#f4e9c1' }[hv]; $('hava').title = hv === 'ay' ? 'Açık' : A.hava[D.hava].ad; } yaz('hasilat', tl(G.durum.hasilat)); yaz('yolcu', `${Y.icerde.length}/${Y.kapasite()}`);
@@ -214,15 +216,24 @@
     if (G.durum.mod !== 'oyun') return; G.durum.mod = 'dur'; $('hud').hidden = true; G.ses.dur(); G.yay('dur'); birak(); molaCiz();
   }
   function molaCiz() {
+    if (G.gercek.acik) { const ciz = () => { pano(`<h1>Mola</h1><p>${G.gercek.ozet()}</p><button class="ana" id="pDevam">Devam et</button> <button class="yan" id="pYola">Yola koy</button> <button class="yan" id="pBas">Baştan başla</button> <button class="yan" id="pAyar">Ayarlar</button> <button class="yan" id="pCik">Ana menü</button>${radyoHtml()}<h2>Tuşlar</h2><dl>${nasil}</dl><p class="kaynak">Harita: ${G.gercek.kaynak}</p>`, { pDevam: devam, pYola: () => { G.gercek.yolaKoy(); devam(); }, pBas: () => { G.gercek.basa(0); devam(); }, pAyar: ayarlar, pCik: () => karart('Şehre dönülüyor', () => G.gercek.cik()) }); radyoBagla(ciz); }; return ciz(); }
     const ciz = () => { pano(`<h1>Mola</h1><p>Gün durdu, yolcular bekliyor.</p><button class="ana" id="pDevam">Devam et</button> <button class="yan" id="pAyar">Ayarlar</button> <button class="yan" id="pBitir">Mesaiyi bitir</button> <button class="marketAc" id="pMarket">Market</button>${radyoHtml()}<h2>Tuşlar</h2><dl>${nasil}</dl>`, { pDevam: devam, pAyar: ayarlar, pMarket: () => market(molaCiz), pBitir: () => { G.ses.baslat(); G.yay('devam'); G.gunBitir(); } }); radyoBagla(ciz); }; ciz();
   }
   function devam() { $('perde').hidden = true; $('hud').hidden = false; G.durum.mod = 'oyun'; G.ses.baslat(); G.yay('devam'); if (dokunmatik) G.tamEkran(); }
   G.anaMenu = () => {
     $('hud').hidden = true; $('altyazi').hidden = true; const k = G.kayit, eski = k.gun > 1;
     pano(`<h1>Müsait Bir Yerde</h1><p>Sabah otoparktan çık, hattında yolcu taşı. Akşam minibüsü yıkamaya çek, çayını iç, hesabını gör, ertesi güne hazırlan.</p>${eski ? `<p><b>${G.tip().ad}</b>, ${Math.floor(k.arac.km).toLocaleString('tr-TR')} km. Kasada <b>${tl(k.para)}</b>.${k.borc ? ' ' + G.para.borcYazi() + '.' : ''}</p>` : ''}<dl>${nasil}</dl>
-      <button class="ana" id="pBasla">${eski ? k.gun + '. güne başla' : 'Kontağı çevir'}</button> <button class="yan" id="pAyar">Ayarlar</button> <button class="marketAc" id="pMarket">Market</button> ${eski ? '<button class="yan" id="pYeni">Baştan başla</button>' : ''}`,
-      { pBasla: basla, pAyar: ayarlar, pMarket: () => market(G.anaMenu), ...(eski && { pYeni: e => { if (e.target.dataset.emin) { G.sifirla(); G.bus.modelKur(); G.anaMenu(); } else { e.target.dataset.emin = 1; e.target.textContent = G.market.aldi() ? 'Satın aldığın para da silinsin mi?' : 'Kayıt silinsin mi?'; } } }) });
+      <button class="ana" id="pBasla">${eski ? k.gun + '. güne başla' : 'Kontağı çevir'}</button> <button class="yan" id="pAyar">Ayarlar</button> <button class="marketAc" id="pMarket">Market</button> <button class="yan" id="pGercek">Gerçek hat (deneme)<small>Kocamustafapaşa – Yusufpaşa</small></button> ${eski ? '<button class="yan" id="pYeni">Baştan başla</button>' : ''}`,
+      { pBasla: basla, pGercek: gercekHat, pAyar: ayarlar, pMarket: () => market(G.anaMenu), ...(eski && { pYeni: e => { if (e.target.dataset.emin) { G.sifirla(); G.bus.modelKur(); G.anaMenu(); } else { e.target.dataset.emin = 1; e.target.textContent = G.market.aldi() ? 'Satın aldığın para da silinsin mi?' : 'Kayıt silinsin mi?'; } } }) });
   };
+
+  /* gerçek hat: haritadan kurulan bölüm (gercek.js) */
+  const gercekHat = async () => {
+    G.ses.baslat(); if (dokunmatik) G.tamEkran(); pano('<h1>Gerçek hat</h1><p>Kocamustafapaşa – Yusufpaşa kuruluyor…</p><div class="yukleme"><i></i></div><p class="kaynak">Harita: © OpenStreetMap katkıcıları, Overture Maps</p>', {});
+    try { await G.gercek.gir(o => { const e = $('pano').querySelector('.yukleme i'); if (e) e.style.width = o * 100 + '%'; }); $('perde').hidden = true; $('hud').hidden = false; $('sesler').replaceChildren(); G.durum.mod = 'oyun'; }
+    catch (e) { console.error(e); G.gercek.cik(); $('pano').querySelector('p').textContent = 'Gerçek hat açılamadı. Ana menüden bir daha dene.'; }
+  };
+  G.on('gercekVaris', d => { G.durum.mod = 'dur'; $('hud').hidden = true; birak(); G.yay('dur'); G.ses.zil(); pano(`<h1>${d.yer}</h1><p>${d.m}</p><button class="ana" id="pDon">${d.sonra}</button> <button class="yan" id="pCik">Ana menü</button><p class="kaynak">Harita: ${G.gercek.kaynak}</p>`, { pDon: () => karart('Karşı yöne geçiliyor', () => { G.gercek.basa(1 - G.gercek.yon); devam(); }), pCik: () => karart('Şehre dönülüyor', () => G.gercek.cik()) }); });
 
   /* market: gerçek parayla oyun parası (market.js) */
   let marketAcik = null;

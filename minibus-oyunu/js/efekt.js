@@ -7,12 +7,12 @@
   const m = new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { t: { value: D.haleDoku }, h: { value: 700 } },
     vertexShader: 'attribute vec4 renk; attribute float boy; uniform float h; varying vec4 r; void main(){ r = renk; vec4 q = modelViewMatrix * vec4(position, 1.); gl_PointSize = boy * h / max(.3, -q.z); gl_Position = projectionMatrix * q; }',
     fragmentShader: 'uniform sampler2D t; varying vec4 r; void main(){ float a = smoothstep(0., .3, texture2D(t, gl_PointCoord).a); gl_FragColor = vec4(r.rgb, a * r.a); }' });
-  const nokta = new T.Points(g, m); nokta.frustumCulled = false; nokta.visible = false; D.sahne.add(nokta);
+  const nokta = new T.Points(g, m); nokta.frustumCulled = false; nokta.visible = false; nokta.userData.kal = true; D.sahne.add(nokta);
   G.efekt = {
     at(o) { const q = p[bos = (bos + 1) % N]; Object.assign(q, { vx: 0, vy: 0, vz: 0, boy: .5, buyume: 1, omur: 1, renk: 0xffffff, alfa: .5, agir: 0 }, o); q.t = 0; },
     duman(x, y, z, koyu = false) { const r = G.rast; this.at({ x: x + r(-.3, .3), y, z: z + r(-.3, .3), vx: r(-.3, .3), vy: r(1, 1.9), vz: r(-.3, .3), boy: r(1.1, 1.7), buyume: 2.2, omur: r(1.6, 2.6), renk: koyu ? 0x3c3c3e : 0xb9bcc0, alfa: koyu ? .8 : .7 }); }
   };
-  G.sistem({ guncelle(dt) {
+  G.sistem({ gercek: true, guncelle(dt) {
     let var_ = false; m.uniforms.h.value = G.ekran.h * Math.min(devicePixelRatio, 1.75) * .95; const isik = 1 - D.gece * .55;
     p.forEach((q, i) => {
       if (q.t >= q.omur) { boy[i] = 0; return; }

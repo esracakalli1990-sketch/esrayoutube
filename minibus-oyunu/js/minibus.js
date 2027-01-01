@@ -1,7 +1,7 @@
 /* Minibüs: model, sürüş, çarpışma, kırmızı ışık cezası, kamera. */
 {
   const D = G.dunya, { T, sahne, kamera, engeller } = D, A = G.ayar, R = D.arac, PI = Math.PI;
-  const g = new T.Group(); sahne.add(g);
+  const g = new T.Group(); g.userData.kal = true; g.rotation.order = 'YXZ'; sahne.add(g);
   /* model — yerel eksen: +z ileri, -x sağ (kapı tarafı). Üç sınıf: 0 emektar, 1 orta, 2 lüks */
   
   // arka camın ardı: koltuk başlıkları, ön camdan gelen ışık, perde
@@ -76,6 +76,7 @@
   bus.kapiYeri = () => { const f = bus.ileri(); return D.L(bus.poz.x + f.x * .3 - f.z * 1.6, bus.poz.z + f.z * .3 + f.x * 1.6); };
   bus.l = { x: 0, z: 0, f: { x: 0, z: 1 } };       // düz ızgaradaki yeri ve yönü: bütün kurallar bunu kullanır
   const yerelle = () => { const l = D.L(bus.poz.x, bus.poz.z), f = bus.ileri(); bus.l.x = l.x; bus.l.z = l.z; bus.l.f = D.yonL(l.x, l.z, f.x, f.z); };
+  const gr = () => G.gercek?.acik;      // gerçek hat: yokuşlu zemin, binalara göre çarpışma (gercek.js)
   const ittir = (dx, dz) => { bus.l.x += dx; bus.l.z += dz; const w = D.W(bus.l.x, bus.l.z); bus.poz.x = w.x; bus.poz.z = w.z; };
   bus.kapiDegistir = () => {
     if (!bus.kapi && Math.abs(bus.hiz) > .8) { G.yay('ipucu', 'Kapı için önce dur'); return; }
@@ -92,6 +93,7 @@
   // kaza kimin hatası? Dönen, şerit değiştiren ya da üstümüze gelen araç kusurludur; önündekine arkadan vuran oyuncudur
   const karsiKusur = (a, nx, nz) => { const f = bus.l.f, biz = -bus.hiz * (f.x * nx + f.z * nz), o = a.hiz * (a.fx * nx + a.fz * nz), on = (a.x - bus.l.x) * f.x + (a.z - bus.l.z) * f.z, ayni = a.fx * f.x + a.fz * f.z; return o >= biz || (a.manevra > 0 && !(ayni > .9 && on > 3.4)); };
   function carp(nx, nz, a) {
+    if (gr()) { const f = bus.l.f, v = Math.abs(bus.hiz * (f.x * nx + f.z * nz)); if (v > 1) bus.hiz *= v > 4 ? .25 : .7; if (v > 4 && bus.kazaBekle <= 0) { bus.kazaBekle = 1.5; G.ses.kaza(); G.yay('kaza', v); G.gercek.kaza++; } return; }
     if (a && karsiKusur(a, nx, nz)) { if (Math.abs(bus.hiz) > 4) bus.hiz *= .6; if (Math.abs(bus.hiz) + a.hiz > 5 && bus.kazaBekle <= 0) { bus.kazaBekle = 1.5; G.ses.kaza(); G.yay('soz', { m: 'Karşı taraf kusurlu, masrafı onun sigortası öder', t: 'iyi' }); } return; }
     const f = bus.l.f, v = Math.abs(bus.hiz * (f.x * nx + f.z * nz));
     if (v > 1) bus.hiz *= v > 4 ? .25 : .7;
@@ -101,6 +103,7 @@
     }
   }
   function daire(cx, cz, r) {        // minibüsün ön ve arka dairesini engellerden it
+    if (gr()) return G.gercek.daire(cx, cz, r, (nx, nz, g) => { ittir(nx * g, nz * g); carp(nx, nz); });
     for (const y of D.yaylar) {      // köşe virajlarındaki kavisli refüj
       const X = cx - y.x, Z = cz - y.z; if (X * y.dx < 0 || Z * y.dz < 0) continue; const u = Math.hypot(X, Z), R0 = A.izgara.kose, f = u - R0, g = A.izgara.medyan + r - Math.abs(f); if (g <= 0 || u < 1) continue;
       const s = Math.sign(f) || 1, nx = X / u * s, nz = Z / u * s; ittir(nx * g, nz * g); cx += nx * g; cz += nz * g; carp(nx, nz);
@@ -130,11 +133,11 @@
     sonIsik = null;
   }
 
-  G.sistem({
+  G.sistem({ gercek: true,
     kur: () => bus.yerles(), gunBasi: () => bus.yerles(),
     guncelle(dt) {
       const i = bus.girdi, S = G.kayit.seviye, sv = S.motor + S.turbo, oyun = G.durum.mod === 'oyun', tut = bus.tutus = D.tutus(), fren = A.fren * (.4 + .6 * tut) * (1 + .14 * S.fren);
-      const azami = bus.engelli || G.kayit.enerji <= 0 ? 6.5 : A.azamiHiz + sv * 1.3 + G.tip().hiz, ivme = (A.ivme + sv * .9) * Math.min(1, .35 + .65 * tut);
+      const azami = bus.engelli || (G.kayit.enerji <= 0 && !gr()) ? 6.5 : A.azamiHiz + sv * 1.3 + G.tip().hiz, ivme = (A.ivme + sv * .9) * Math.min(1, .35 + .65 * tut);
       if (oyun) {
         // fren her zaman gazdan önce gelir ve önce durdurur; geri gitmek için durduktan sonra yeniden basmak gerekir
         if (i.fren && !frenOnce) geri = Math.abs(bus.hiz) < .4 || bus.hiz < 0; frenOnce = !!i.fren; if (!i.fren || bus.hiz > .4) geri = false;
@@ -153,13 +156,13 @@
         bus.kazaBekle -= dt;
         yerelle(); const l = bus.l, lf = l.f; bus.poz.y = D.zemin(l.x, l.z);
         for (const s of [1.9, -1.9]) daire(l.x + lf.x * s, l.z + lf.z * s, 1.15);
-        for (const a of G.trafik.arabalar) if (!(a.cekil > 0)) for (const s of [1.9, 0, -1.9]) for (const e of a.rakip ? [-1.9, 1.9] : [0]) {
+        if (!gr()) for (const a of G.trafik.arabalar) if (!(a.cekil > 0)) for (const s of [1.9, 0, -1.9]) for (const e of a.rakip ? [-1.9, 1.9] : [0]) {
           const dx = l.x + lf.x * s - a.x - a.fx * e, dz = l.z + lf.z * s - a.z - a.fz * e, u = Math.hypot(dx, dz);
           if (u < 2.3 && u > .01) { ittir(dx / u * (2.3 - u), dz / u * (2.3 - u)); if (Math.abs(bus.hiz) > 1) a.bekle = 1.5; carp(dx / u, dz / u, a); }
         }
-        isikBak(lf);
+        if (!gr()) isikBak(lf);
       }
-      g.rotation.y = bus.yon; g.rotation.z = -bus.dir * bus.hiz * .008;
+      const eg = gr() ? G.gercek.egim(dt) : null; bus.egim = eg ? eg.x : 0; g.rotation.y = bus.yon; g.rotation.x = -bus.egim; g.rotation.z = -bus.dir * bus.hiz * .008 + (eg ? eg.z : 0);
       aci += bus.hiz * dt / M.r; M.teker.forEach((t, k) => { t.children[0].rotation.x = aci; if (k < 2) t.rotation.y = bus.dir; });
       M.kapiAc(bus.kapi ? 1 : 0, dt * 8); M.bosluk.material.emissiveIntensity = .12 + D.gece * .7; R.icMat.emissiveIntensity = .15 + D.gece * 1.4; neon.material.opacity = .25 + D.gece * .75;
       // renk akışı ve aynada sallanan süs
@@ -174,13 +177,13 @@
   const sakin = matchMedia('(prefers-reduced-motion:reduce)').matches;
   bus.kameraSifirla = () => { ilk = true; };
   function kameraGuncelle(dt) {
-    const f = bus.ileri(), b = bus.poz;
+    const f = bus.ileri(), b = bus.poz, y0 = gr() ? b.y : 0, eg = gr() ? bus.egim : 0;
     if (bus.ozelKamera) { bus.ozelKamera(dt); ilk = true; return; }
     if (G.durum.mod === 'menu') {
       if (!sakin) menuAci += dt * .07;
       const s = G.ekran.w > 700 ? 3.2 : 0, cx = Math.sin(menuAci), cz = Math.cos(menuAci);   // panonun yanında kalsın
-      { const o = cx * 8.6, y = Math.abs(cz) * 4 + 3; kamera.position.set(b.x + f.x * o - f.z * y, 1.9, b.z + f.z * o + f.x * y); }
-      bak.set(b.x, 1.5, b.z); const v = bak.clone().sub(kamera.position).normalize(); bak.x += v.z * s; bak.z -= v.x * s;
+      { const o = cx * 8.6, y = Math.abs(cz) * 4 + 3; kamera.position.set(b.x + f.x * o - f.z * y, 1.9 + y0, b.z + f.z * o + f.x * y); }
+      bak.set(b.x, 1.5 + y0, b.z); const v = bak.clone().sub(kamera.position).normalize(); bak.x += v.z * s; bak.z -= v.x * s;
       kamera.lookAt(bak); ilk = true; return;
     }
     const K = A.kamera[bus.kamera] || A.kamera[0];
@@ -188,13 +191,13 @@
       g.updateMatrixWorld(); kamera.position.copy(g.localToWorld(hedef.set(-.2, 2.02, -2.5))); kamera.lookAt(g.localToWorld(bak.set(-.14, 1.3, 3))); ilk = true; if (kamera.fov !== K.acik) { kamera.fov = K.acik; kamera.updateProjectionMatrix(); } return;
     }
     if (!K.uzak) {          // sürücü gözü
-      kamera.position.set(b.x + f.x * 2.9 + f.z * .4, 1.95, b.z + f.z * 2.9 - f.x * .4);
-      kamera.lookAt(b.x + f.x * 20, 1.2, b.z + f.z * 20); return;
+      kamera.position.set(b.x + f.x * 2.9 + f.z * .4, 1.95 + y0 + eg * 2.9, b.z + f.z * 2.9 - f.x * .4);
+      kamera.lookAt(b.x + f.x * 20, 1.2 + y0 + eg * 20, b.z + f.z * 20); return;
     }
     const u = K.uzak + Math.abs(bus.hiz) * .05;
-    hedef.set(b.x - f.x * u, K.yuksek, b.z - f.z * u); { const q = D.L(hedef.x, hedef.z), w = D.W(G.sinir(q.x, -16, D.SX + 16), G.sinir(q.z, -16, D.SZ + 26)); hedef.x = w.x; hedef.z = w.z; }
+    hedef.set(b.x - f.x * u, K.yuksek + y0 - eg * 5, b.z - f.z * u); if (gr()) G.gercek.kamera(b, hedef); else { const q = D.L(hedef.x, hedef.z), w = D.W(G.sinir(q.x, -16, D.SX + 16), G.sinir(q.z, -16, D.SZ + 26)); hedef.x = w.x; hedef.z = w.z; }
     if (ilk) { kamera.position.copy(hedef); ilk = false; } else kamera.position.lerp(hedef, 1 - Math.exp(-dt * 5));
-    kamera.lookAt(b.x + f.x * K.bak, 1, b.z + f.z * K.bak);
+    kamera.lookAt(b.x + f.x * K.bak, 1 + y0 + eg * K.bak, b.z + f.z * K.bak);
     const fov = (kamera.aspect < 1 ? 72 : K.acik) + Math.abs(bus.hiz) * .7; if (Math.abs(fov - kamera.fov) > .05) { kamera.fov = fov; kamera.updateProjectionMatrix(); }
   }
 }

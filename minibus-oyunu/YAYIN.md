@@ -35,6 +35,10 @@ Bilinen sınır: ödemeler telefonda işlenir, sunucu doğrulaması yoktur. Kır
 
 Three.js (MIT), Baloo 2 yazı tipi (SIL OFL 1.1, `yazi/OFL.txt`). Yaprak ve kabuk dokuları (`doku/agac.webp`, `doku/cim.webp`) ez-tree paketinden (MIT) alınıp birleştirildi; palmiye ve toprak bölümü kendi üretimimiz. Kabuk ve zemin dokularının ilk kaynağı Poly Haven ile texturecan: mağazaya çıkmadan önce texturecan kullanım koşullarını bir kez kontrol edin. Diğer modeller ve dokular oyunun kendi koduyla üretilir. Radyo şarkıları (`ses/r-*.mp3`) kodla bestelendi, dış kaynak içermez. `ses/` içindeki konuşma ve efektler ElevenLabs hesabıyla üretildi: mağazaya çıkmadan önce üretim anındaki planın ticari kullanım hakkını kapsadığını kontrol edin.
 
+### Gerçek hat haritası (ODbL)
+
+Yollar, bina yerleri, duraklar ve dükkân türleri Overture Maps'ten (2026-12-16.0), çoğu OpenStreetMap kaynaklı; yükseklikler açık SRTM / Terrain Tiles verisi. ODbL şartları: oyunda "© OpenStreetMap katkıcıları" yazısı kalmalı; `js/veri/kmp.js` türetilmiş veritabanı sayılabilir, isteyene aynı lisansla verilmesi gerekir. Mağazaya çıkmadan önce bu madde ve yükseklik verisinin kaynak yazısı bir kez daha kontrol edilmeli. Google Haritalar verisi kullanılmadı ve kullanılmamalı. Oyunda gerçek işletme adı yok, yalnız dükkân türü var.
+
 ### İnsan modelleri (MIT)
 
 Microsoft Rocketbox (https://github.com/microsoft/Microsoft-Rocketbox), telif Microsoft Corporation. Ticari kullanıma açık; lisans metni `doku/rocketbox-LICENSE.txt` uygulamada kalmalı. Kullanılan 36 kişi `uret/insan/liste.txt` içinde. Modeller sadeleştirildi, dokular küçültülüp birleştirildi, hareketler kısaltıldı.

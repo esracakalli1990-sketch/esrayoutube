@@ -140,8 +140,8 @@
 
   /* --- dükkân cepheleri: 4x3 atlas --- */
   const DW = 2048, DH = 1536, dw = 512, dh = 512, DK = G.ayar.dukkanlar, zem = ['#8c231c', '#1b3c5c', '#25523d', '#c79a2a', '#5b1f47', '#20242a', '#c2510f', '#0f6b73'];
-  const dukkanCiz = (x, isikli) => DK.forEach((ad, k) => {
-    const X = k % 4 * dw, Y = (k / 4 | 0) * dh, r = zem[k % zem.length]; x.save(); x.translate(X, Y);
+  const dukkanCiz = D.dukkanCiz = (x, isikli, L = DK, st = 4, olc = 1) => L.forEach((ad, k) => {
+    const r = zem[k % zem.length]; x.save(); x.scale(olc, olc); x.translate(k % st * dw, (k / st | 0) * dh);
     x.fillStyle = isikli ? '#000' : '#4b4a48'; x.fillRect(0, 0, dw, dh);
     x.fillStyle = r; x.globalAlpha = isikli ? .55 : 1; x.fillRect(8, 14, dw - 16, 108); x.globalAlpha = 1; x.fillStyle = k % 8 === 3 ? '#221a08' : '#fff'; D.yaziCiz(x, ad, 8, 14, dw - 16, 108, .74, k % 3 ? '800' : '700', k % 2 ? '"Baloo 2",Arial' : 'Arial,Helvetica');
     const g = x.createLinearGradient(0, 140, 0, 480); g.addColorStop(0, isikli ? '#b98a4c' : '#39424a'); g.addColorStop(1, isikli ? '#3f2a14' : '#171b1f'); x.fillStyle = g; x.fillRect(20, 140, 472, 352);
@@ -448,16 +448,17 @@
       const s = new T.Scene(), m = new T.MeshBasicMaterial({ map: agacDoku, alphaTest: .4, vertexColors: true, side: T.DoubleSide }), k = new T.OrthographicCamera(0, 5, 1, 0, -20, 20); kaynak.forEach((g, i) => { const o = new T.Mesh(g, m); o.scale.setScalar(1 / BOY[i][0]); o.position.set(i + .5, .0, 0); s.add(o); });
       const eski = D.cizici.getClearColor(new T.Color()), al = D.cizici.getClearAlpha(); D.cizici.setClearColor(0x2c3a18, 0); D.cizici.setRenderTarget(hedef); D.cizici.clear(); D.cizici.render(s, k); D.cizici.setRenderTarget(null); D.cizici.setClearColor(eski, al);
     }
-    const ob = new T.Object3D(), ren = new T.Color(), yb = new Map(), ub = new Map(), koyy = (m, k, a) => m.has(k) ? m.get(k).push(a) : m.set(k, [a]);
     // ışığın önünü kapatan ağaç dikilmez
     for (let q = agaclar.length; q--;) { const a = agaclar[q]; if (a.tur !== 4 && !a.uzak && G.ayar.isikli.some(k => { const p = D.nokta(k), x = Math.abs(a.x - p.x), z = Math.abs(a.z - p.z); return Math.max(x, z) < 40 && Math.min(x, z) < 15; })) agaclar.splice(q, 1); }
+    const dik = (agaclar, W, sahne) => {
+    const ob = new T.Object3D(), ren = new T.Color(), yb = new Map(), ub = new Map(), koyy = (m, k, a) => m.has(k) ? m.get(k).push(a) : m.set(k, [a]);
     for (const a of agaclar) { Object.assign(a, W(a.x, a.z)); if (!a.uzak) koyy(yb, a.tur + ',' + Math.floor(a.x / 70) + ',' + Math.floor(a.z / 70), a); koyy(ub, Math.floor(a.x / 260) + ',' + Math.floor(a.z / 260), a); }
     const yakinlar = []; for (const l of yb.values()) {
-      const k = kaynak[l[0].tur], g = new T.BufferGeometry(), kure = new T.Box3().setFromPoints(l.map(a => v3(a.x, 4, a.z))).getBoundingSphere(new T.Sphere()); kure.radius += 6; g.attributes = k.attributes; g.index = k.index; g.boundingSphere = kure;
-      const im = new T.InstancedMesh(g, yakinMat, l.length); l.forEach((a, i) => { ob.position.set(a.x, .1, a.z); ob.rotation.y = a.r; ob.scale.set(a.b, a.b * (.94 + a.r * .03), a.b); ob.updateMatrix(); im.setMatrixAt(i, ob.matrix); const q = Math.sin(a.x * 7.3 + a.z * 3.1); im.setColorAt(i, ren.setRGB(.72 + q * .1, .84 + q * .05, .66 - q * .06)); }); im.castShadow = true; im.receiveShadow = l[0].tur === 4; im.renderOrder = 1; sahne.add(im); yakinlar.push({ im, x: kure.center.x, z: kure.center.z, r: kure.radius });
+      const k = kaynak[l[0].tur], g = new T.BufferGeometry(), kure = new T.Box3().setFromPoints(l.map(a => v3(a.x, 4 + (a.y || 0), a.z))).getBoundingSphere(new T.Sphere()); kure.radius += 6; g.attributes = k.attributes; g.index = k.index; g.boundingSphere = kure;
+      const im = new T.InstancedMesh(g, yakinMat, l.length); l.forEach((a, i) => { ob.position.set(a.x, a.y ?? .1, a.z); ob.rotation.y = a.r; ob.scale.set(a.b, a.b * (.94 + a.r * .03), a.b); ob.updateMatrix(); im.setMatrixAt(i, ob.matrix); const q = Math.sin(a.x * 7.3 + a.z * 3.1); im.setColorAt(i, ren.setRGB(.72 + q * .1, .84 + q * .05, .66 - q * .06)); }); im.castShadow = true; im.receiveShadow = l[0].tur === 4; im.renderOrder = 1; sahne.add(im); yakinlar.push({ im, x: kure.center.x, z: kure.center.z, r: kure.radius });
     }
     for (const l of ub.values()) { const Y = new Yigin(), mk = []; for (const a of l) { const B = BOY[a.tur][0], h = B * a.b * (.94 + a.r * .03), w = B * a.b, q = .8 + Math.sin(a.x * 7.3 + a.z * 3.1) * .07; for (const e of [0, 1]) { const an = a.r + e * 1.571, c = Math.cos(an) * w / 2, s = Math.sin(an) * w / 2, k0 = Y.k; for (const [u, v] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { Y.p.push(a.x + c * (u * 2 - 1), (a.y || .1) + v * h, a.z + s * (u * 2 - 1)); Y.n.push(c / w * (u * 2 - 1), .82, s / w * (u * 2 - 1)); Y.c.push(q * .87, q, q * .8); Y.t.push((a.tur + .01 + u * .98) / 5, v); Y.w.push(0); a.uzak ? mk.push(1e5, 1e5) : mk.push(a.x, a.z); } Y.ix.push(k0, k0 + 1, k0 + 2, k0 + 1, k0 + 3, k0 + 2); Y.k += 4; } } const m = Y.bitir(sahne, uzakMat, false, false); m.geometry.setAttribute('merkez', new T.Float32BufferAttribute(mk, 2)); }
-    D.donenler.push(() => { const k = D.kamera.position, h = D.kalite.agac(), U = yakinU.value = Math.abs(h - yakinU.value) > 60 ? h : yakinU.value + G.sinir(h - yakinU.value, -.08, .08); for (const y of yakinlar) { const u = Math.hypot(k.x - y.x, k.z - y.z) - y.r; y.im.visible = u < U + 3; y.im.castShadow = !G.dokunmatik || u < (y.im.castShadow ? 36 : 28); } }); D.agacSayisi = agaclar.length;
+    return yakinlar; }, gor = yakinlar => () => { const k = D.kamera.position, h = D.kalite.agac(), U = yakinU.value = Math.abs(h - yakinU.value) > 60 ? h : yakinU.value + G.sinir(h - yakinU.value, -.08, .08); for (const y of yakinlar) { const u = Math.hypot(k.x - y.x, k.z - y.z) - y.r; y.im.visible = u < U + 3; y.im.castShadow = !G.dokunmatik || u < (y.im.castShadow ? 36 : 28); } }; D.donenler.push(gor(dik(agaclar, W, sahne))); D.agacDik = (l, ust) => gor(dik(l, (x, z) => ({ x, z }), ust)); D.agacSayisi = agaclar.length;
   }
 
   /* --- lamba ışıkları: hale, yerdeki aydınlık ve ıslak yansıma --- */
@@ -490,6 +491,7 @@
     i.k.forEach((l, e) => l.forEach((Y, s) => uzakta(Y.bitir(sahne, i.m[e][s], false, false), 1.3).layers.enable(1)));
     D.isiklar.push(i);
   });
+  D.mal = { duzMat, metalMat, cepheMat, modernMat, asfalt, kaldirim, cim, boyaMat, levhaMat, RENK, topG, PARLAK, SONUK };
   D.isikBul = (i, j) => D.isiklar.find(l => l.i === i && l.j === j);
   S.bitirParcali(sahne, duzMat).forEach(m => uzakta(m, 1).layers.enable(1)); Me.bitirParcali(sahne, metalMat).forEach(m => uzakta(m, .7));
 

@@ -21,7 +21,7 @@
   cizici.outputEncoding = T.sRGBEncoding; cizici.toneMapping = T.ACESFilmicToneMapping;
   cizici.shadowMap.enabled = true; cizici.shadowMap.type = T.PCFSoftShadowMap;
   const kamera = new T.PerspectiveCamera(60, 1, .3, 2200);
-  const D = G.dunya = { T, sahne, cizici, kamera, gece: 0, yagmur: 0, karYagis: 0, hava: 'gunes', u: { gece: { value: 0 }, islak: { value: 0 }, kar: { value: 0 }, yanT: { value: null }, yanM: { value: new T.Matrix4() }, yanG: { value: 0 }, zaman: { value: 0 } } };
+  const D = G.dunya = { T, sahne, cizici, kamera, gece: 0, yagmur: 0, karYagis: 0, hava: 'gunes', u: { gece: { value: 0 }, islak: { value: 0 }, kar: { value: 0 }, yanT: { value: null }, yanM: { value: new T.Matrix4() }, yanG: { value: 0 }, karart: { value: 0 }, zaman: { value: 0 } } };
 
   /* Kıvrım: oyun kuralları düz ızgarada işler, dünya kıvrılmış hâlde çizilir.
      W: ızgara -> dünya, L: dünya -> ızgara, yonW/yonL: aynısı yönler için,
@@ -114,12 +114,12 @@
   D.malzeme = (oz = {}, { zemin = false, cephe = false } = {}) => {
     const m = new T.MeshStandardMaterial({ vertexColors: true, roughness: .85, ...oz });
     m.onBeforeCompile = s => {
-      Object.assign(s.uniforms, { gece: D.u.gece, islak: D.u.islak, yanT: D.u.yanT, yanM: D.u.yanM, yanG: D.u.yanG, kar: D.u.kar });
+      Object.assign(s.uniforms, { gece: D.u.gece, islak: D.u.islak, yanT: D.u.yanT, yanM: D.u.yanM, yanG: D.u.yanG, kar: D.u.kar, karart: D.u.karart });
       s.vertexShader = 'attribute float isik; varying float vIsik; varying vec3 vYer, vNw;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vIsik = isik; vYer = (modelMatrix * vec4(position, 1.)).xyz; vNw = mat3(modelMatrix) * normal;');
-      let f = 'uniform float gece, islak, yanG, kar; uniform sampler2D yanT; uniform mat4 yanM; varying float vIsik; varying vec3 vYer, vNw;\n' + s.fragmentShader;
+      let f = 'uniform float gece, islak, yanG, kar, karart; uniform sampler2D yanT; uniform mat4 yanM; varying float vIsik; varying vec3 vYer, vNw;\n' + s.fragmentShader;
       f = f.replace('#include <color_fragment>', cephe
-        ? 'vec4 mk = texture2D(roughnessMap, vUv); diffuseColor.rgb *= mix(vec3(1.), vColor, mk.b); diffuseColor.rgb *= mix(.5, 1., smoothstep(-.5, 7., vYer.y));'
-        : '#include <color_fragment>\n' + (zemin ? '' : 'diffuseColor.rgb *= mix(.62, 1., smoothstep(-.2, 2.2, vYer.y));'));
+        ? 'vec4 mk = texture2D(roughnessMap, vUv); diffuseColor.rgb *= mix(vec3(1.), vColor, mk.b); diffuseColor.rgb *= mix(.5, 1., max(karart, smoothstep(-.5, 7., vYer.y)));'
+        : '#include <color_fragment>\n' + (zemin ? '' : 'diffuseColor.rgb *= mix(.62, 1., max(karart, smoothstep(-.2, 2.2, vYer.y)));'));
       if (zemin) f = f.replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n float su = islak < .05 ? 0. : smoothstep(.62 - .3 * islak, .3, texture2D(roughnessMap, vYer.xz * .021).r) * smoothstep(0., .35, islak); roughnessFactor = mix(roughnessFactor * mix(1., .52, islak), .06, su * .85); diffuseColor.rgb *= mix(1., .55, max(islak * .7, su));')
         .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n normal = normalize(mix(normal, geometryNormal, su * .9));');
       f = f.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += ' + (cephe ? 'mk.r * mk.r * gece * vec3(2.1, 1.25, .55) * vIsik;' : 'vIsik * vColor * mix(.15, 3.2, gece);')
@@ -157,8 +157,8 @@
   /* düzlemsel yansıma: aynalanmış kamera, yalnız 1. katman, küçük çözünürlük */
   const ayna = new T.PerspectiveCamera(), hd = new T.Vector3(), ileri = new T.Vector3(); ayna.layers.set(1); let yan;
   function yansit() {
-    const g = D.u.yanG.value = G.sinir((D.u.islak.value - .2) * 1.6, 0, 1); if (g < .02) { D.u.yanG.value = 0; return; }
-    const k = kamera; k.updateMatrixWorld(); ayna.position.set(k.position.x, -k.position.y, k.position.z); k.getWorldDirection(ileri); hd.copy(k.position).add(ileri); hd.y *= -1;
+    const Y2 = 2 * (D.tabanY || 0), g = D.u.yanG.value = G.sinir((D.u.islak.value - .2) * 1.6, 0, 1); if (g < .02) { D.u.yanG.value = 0; return; }
+    const k = kamera; k.updateMatrixWorld(); ayna.position.set(k.position.x, Y2 - k.position.y, k.position.z); k.getWorldDirection(ileri); hd.copy(k.position).add(ileri); hd.y = Y2 - hd.y;
     ayna.up.set(0, 1, 0).applyQuaternion(k.quaternion); ayna.up.y *= -1; ayna.lookAt(hd); ayna.projectionMatrix.copy(k.projectionMatrix); ayna.projectionMatrixInverse.copy(k.projectionMatrixInverse); ayna.updateMatrixWorld(); ayna.matrixWorldInverse.copy(ayna.matrixWorld).invert();
     D.u.yanM.value.multiplyMatrices(ayna.projectionMatrix, ayna.matrixWorldInverse);
     const gu = cizici.shadowMap.autoUpdate; cizici.shadowMap.autoUpdate = false; D.u.yanT.value = null; cizici.setRenderTarget(yan); cizici.render(sahne, ayna); cizici.shadowMap.autoUpdate = gu; D.u.yanT.value = yan.texture;
