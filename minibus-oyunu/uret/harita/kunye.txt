@@ -274,30 +274,43 @@
 777|6 b0a08c 0 2|bant=7a5a54,cati=t|FIRIN:3a3634:ddd:5
 775|6 a89484 0 3|bant=8a3a34,cati=t|KUYUM:2f6a4a:d0c080:3 BAKKAL:2f6a4a:fff:12
 786|7 b0a498 0 5|dik=a04038,yr=a8988a,cati=t|SÜPERMARKET:eceae4:1f8a8a:12~b8161c SÜPERMARKET:eceae4:b8161c:12~b8161c
-521|6 a89c88 0 4|cati=t|DİŞ KLİNİĞİ KAFE~7a2a24
-518|6 b4b0a4 0 6|pt=ucl+yarim,cati=t,yan=7|GİYİM:c0481c:fff:0~a8242a TATLICI:b8161c:fff:6~b06a50 KURUYEMİŞ:3a3634:ddd:12~7a2a24
-514|6 c0bcae 0 10|pt=ucl+perde,cati=t|TATLICI:b8161c:fff:5~b06a50 MAĞAZA:3a3634:ddd:5~6a2a30 TERZİ:8a8c88:eee:5~8a8a84 ECZANE:2f8a4a:fff:11 KUAFÖR:c9c6be:444:5~8a8c8c ÇAY OCAĞI~2a8a7a
-516|5 c0beb8 0 3|cati=k|TOST:b8402c:fff:2
-515|5 c0beb8 0 2|cati=k|TOST:b8402c:fff:2~6a3a24
-508|5 7c94a8 0 4|pt=iki+ucl,sut=d0d0cc,cati=t|TEKNİK SERVİS:26262a:ddd:1 TELEFON:26262a:ddd:1
-500|6 c0ac84 0 3|b=.0-.35-8a7a60,cati=t|EMLAK:c0a020:222:13
-501|6 b8a890 0 3|cati=t|KEBAP:3a2a24:ddd:2
-473|6 b8ac94 0 5|cati=t|ELEKTRONİK:c0481c:fff:5 MAĞAZA:3a3634:ddd:5 NALBUR:3a3634:ddd:5
-468|7 b8b0a4 0 7|dik=a87c68,yan=3,cati=k,c=.55-.95-.7-3|KAFE:26262a:ddd:7 LOKANTA:c0a020:222:5 GİYİM KUAFÖR
-498|5 c9bc8c 2 4|sut=dcdad4,dik=a06848,b=.0-.3-dcdad4-1,cati=t,zr=dcdad4|BOS
-476|6 c0aca0 0 4|c=.4-.95-.9-2,b=.0-.35-d0ccc4-1,cati=t|TATLI:b8161c:fff:6~c9c6be BAKLAVA:b8161c:fff:6 TEKEL:1f5a9a:fff:12~4a4a48
-467|5 c0a89c 0 2|cati=t|TEKEL:1f5a9a:fff:12~4a4a48
-463|6 b0aca0 0 4|dik=8c8478,cati=t|KAFE:b8161c:fff:7
-318|5 b8b4ac 0 4|cati=k|SEYAHAT:26306a:fff:13 GİYİM
-460|6 c9c9c6 0 3|bant=9a9a98,cati=t|TERZİ KAFE
-457|6 cfcfca 0 3|cati=t|FIRIN
-301|5 5a5850 0 3|yr=4a4844,cati=t|KUAFÖR
-302|6 8a947c 0 3|yr=5c5a52,cati=t,sac=cfcfca|KUYUM:c9c6be:444:3 MARKET:4a4a8a:fff:12
-292|5 a8a89c 0 4|cati=t|MARKET:b8161c:fff:12~b8242a İÇ GİYİM:b8163a:fff:0~b8242a
-288|6 c0aca0 0 4|b=.0-.45-dcdad4-1/.55-1-b0c0c4-1,cati=t|DOKTOR:eceae4:b8161c:11 PASTANE:26262a:e080a0:6~26262a
-278|5 b8a890 0 4|b=.1-.5-dcdad4-1,cati=t|PASTANE:26262a:e080a0:6~26262a KAFE
-277|3 26282a 0 4|pt=koyu+cam,zr=1e2022,m=1,cati=cam,sac=6a2a24|KAFE:1e2022:e04030:7~26221f RESTORAN:1e2022:e04030:7~26221f
-274|3 2a2c2e 0 3|pt=koyu+cam,zr=1e2022,m=1,cati=t,sac=6a2a24|RESTORAN:1e2022:e04030:7~26221f
+# Kuvayı Milliye Cad. (54 fotoğrafla, 7 metrede bir bakıldı)
+518|5 d8ccb4 0 6|pt=iki+ucl,yr=d8ccb4,dik=cfc4a8,bant=a8957c,cati=k|BANKA:5c6064:fff:13 KAFE:3a3634:ddd:7 GİYİM:c9c6be:444:0 KOZMETİK:c8286c:fff:11 KOZMETİK:c8286c:fff:11 BUTİK:eceae4:1b1a1a:5~d4ccb4 TATLICI:b8201c:fff:6~b06a50
+514|6 dedac8 0 10|pt=ucl+perde,cati=t,sac=d0ccc0|TUHAFİYE:b06a72:fff:5~a04450 BİJUTERİ:d8d8d2:444:5~a8a89c TURŞUCU:dcdcd6:2a5a6a:5~d0d0c8 DÖNER:8a3a24:fff:2~7a4a34 KURUYEMİŞ:3a9a44:fff:12~d8d0b4 KAFE:26262a:ddd:7~1f8a84
+521|5 a89c88 0 4|cati=t|DİŞ KLİNİĞİ KAFE~7a2a24
+516|3 a8a49c 0 3|cati=k|KEBAP:b8201c:fff:2~6a2420
+515|3 3a3634 0 3|yan=3,pt=koyu,dik=8a3c2c,sac=26221f,cati=t,z=4.6|TELEFON:1f3a7a:fff:5~3a4048 KOKOREÇ:e8e4dc:b8201c:2~a8242a
++1 -1 1636.8 1643.8 9.3 19|4 a8aaa0 0 2|pt=ucl+iki,cati=t,z=3.6|TOST:c42a1c:fff:2~b07a50 TEKNİK SERVİS:1b1c1e:eee:1
+508|6 6f7ea0 0 3|pt=iki+ucl,sut=d0d4d8,cati=t,z=3.6|TELEFON:3a3d42:ddd:5 DÖNERCİ:a82a24:fff:5~d8d0bc
+500|6 c4b288 0 2|pt=ucl,cati=t,z=3.8|PASTANE:d0481c:fff:5~d0481c
+501|6 b0aba0 0 2|pt=ucl+perde,cati=t,z=3.8|AYAKKABI:26221f:e0d8c0:0~c9c0a8
+473|6 b4ac9c 0 4|pt=ucl+iki,cati=t,z=3.8,dik=c4b288|ÇANTA:3a2a20:e0d8c0:0~4a3a30 BAYİ:e0b020:1b1a1a:5~c89a1c
+468|6 b8a294 0 6|pt=ucl,yan=3,cati=t,z=3.8,c=.5-.98-.6-3|DİŞ KLİNİĞİ:d8d8d4:444:5 MOBİLYA:26262a:ddd:5 BERBER:c9c6be:444:5
+509|5 8c4a36 2 3|dik=c9c0a0,sut=d8d4c8,zr=dcdad4,z=4.6,cati=k,yan=3,b=.0-.3-dcdad4-1|KUAFÖR:dcdad4:c01c4c:11
+510|5 8c4a36 2 3|dik=c9c0a0,sut=d8d4c8,zr=dcdad4,z=4.6,cati=k|KUAFÖR:dcdad4:c01c4c:11
+498|5 8c4a36 2 4|dik=c9c0a0,sut=d8d4c8,zr=dcdad4,z=4.6,cati=k|BOS
+476|5 dcc4b8 0 4|b=.0-.45-d0ccc4-1,cati=t,yan=3,pt=ucl+iki|TATLI:b8202c:fff:6 BAKLAVA:b8202c:fff:6 BAKKAL:d0ccb8:444:5~d0ccb8 TEKEL:1f5aa8:fff:12~8a8a80
+474|6 b0aca0 0 3|cati=t|LOKANTA~2c7a70
+467|1 c4bca4 0 2|z=3.2,cati=t|GİYİM:26262a:ddd:5~c8a82c
+463|6 c4c6c0 0 3|yan=5,bant=8e8676,cati=k,pt=ucl|BOS
+455|5 d0d0c8 0 4|yan=5,dik=8a6248,sut=6a4a40,pt=ucl,cati=k|SEYAHAT:26386a:fff:13 GİYİM:7a2a34:eee:0
+318|5 d0d0c8 0 4|yan=5,dik=8a6248,sut=6a4a40,pt=ucl,cati=k|KAFE:5a5450:ddd:7 ELEKTRONİK:4a3a8a:fff:5
+460|6 ccccc6 0 3|yan=5,pt=ucl,cati=k,yr=b4b6b2|BOS
+457|6 ccccc6 0 3|yan=5,pt=ucl,cati=k|BOS
+301|5 c0beb6 0 3|pt=ucl,yr=a8a69e,cati=k,sac=c9c9c6|ECZANE:dcdcd8:444:5
+302|5 c0beb6 0 3|pt=ucl,yr=a8a69e,cati=k,z=4.4,sac=c9c9c6|BANKA:c9c9c6:5a5f64:13
+303|5 a0917e 0 4|bant=8a7868,cati=k,b=.1-.45-c0bcb0-1|GİYİM:1b1a1a:eee:0~c9b48c
+292|5 b8a888 0 4|bant=a8957c,pt=ucl+iki,yr=8c877c,z=4.2,cati=t,zr=e0ded8,m=1|GİYİM:1b1a1a:eee:0~c9b48c KAFE~6a4a3c
++1 1 1808 1819.3 7.4 19 3113|2 e4e2dc 0 3|kose=1,pt=cam,yr=dcdad4,zr=e4e2dc,z=3.8,cati=t|SÜT ÜRÜNLERİ:e8e6e0:b8202c:12 SÜT ÜRÜNLERİ:e8e6e0:b8202c:12~a8303c KUYUMCU:e8e6e0:b8202c:3~a8303c
+288|6 b0bcb0 0 4|b=.0-.3-c9c9c2-1,dik=b0b4a8,yr=74746f,pt=iki+ucl,cati=t|MARKET:6a6c68:d02a24:12~d8d4c0 EMLAK:8a2a80:fff:13~c9c4b0
+278|6 d0c09e 0 4|b=.0-.28-d0ccc0-1/.62-.98-d0ccc0-1,pt=ucl+iki,cati=t|DÖNER:dcd8cc:3a3634:5 PASTANE:1e1c20:e080b0:6~26221f
+277|6 dcc8b4 0 4|sut=d4d0c4,pt=tente+ucl,b=.6-1-dcdad4-1,yr=c9c4b8,cati=t|DOKTOR:dcd8d0:b8302a:5 DOKTOR:dcd8d0:b8302a:5
+274|3 2c2a2a 2 3|pt=koyu+cam,zr=5a3428,dik=5a3428,m=1,yan=3,cati=t,sac=1e1e20|RESTORAN:1e1e20:e02a20:7~8a2420 KAFE:1e1e20:e02a20:7~8a2420
+168|5 b8b6ac 0 4|pt=ucl+tente,cati=k,sut=c9c6bc|KAFE LOKANTA~7a2a24
+280|1 a39a84 0 1|z=3,cati=t,zr=a39a84,yr=a39a84|BOS
+275|1 c9ccd0 0 1|z=2.9,cati=t,zr=c9ccd0,yr=3a5a9a|BÜFE:26509a:fff:12
+276|6 b8bca0 0 5|bant=6a7a50,pt=ucl,cati=t,z=4.4,zr=c9c6be|DERSHANE:b03024:fff:13 GİYİM:8a7a5c:e8dcc0:0 BANKA:d8d8d4:26407a:13
+# GİDİŞ ek
 1416|5 8c8a86 0 3|cati=t,pt=koyu,yr=7a7874|MARKET:777:eee:5 TUHAFİYE:777:eee:5 KAFE:777:eee:5
 1163|3 a4594c 2 8|cati=k,yan=5,pt=iki+kucuk,zr=a4594c|BOS
 413|4 b8b0a0 0 12|cati=k|BOS
