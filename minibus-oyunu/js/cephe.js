@@ -85,10 +85,12 @@
         for (let i = 0; i < n; i++) { const X = x0 + (i + .5) * bw, t = cam ? 8 : pt[(i * 2 + q + b[2] + (r() * 2 | 0)) % pt.length], [g, alt] = pencere(X, y, zz, t, bw); if (sp.dik && i) levha(Y, sp.dik, x0 + i * bw, y + KAT / 2, zz + .015, Math.min(.9, bw * .3), KAT, du(0));
           if (on && !sp.tahmin) S.kutu(g + .16, .07, .16, 0x9a978f, X, y + alt - .04, zz + .08); if (on && r() < .17 && !cam) { S.kutu(.78, .55, .3, 0x989894, X + g / 2 - .2, y + .42, zz + .18); Me.kutu(.34, .34, .02, 0x4a4e50, X + g / 2 - .2, y + .42, zz + .34); } } }
       if (sp.sut) for (let i = 0; i <= n; i++) S.kutu(.34, (kat - 1) * KAT, .2, sp.sut, x0 + Math.min(w - .17, Math.max(.17, i * bw)), zt + z + (kat - 1) * KAT / 2, zz + .06); };
+    // ön yüz birkaç parçaysa dükkân ve pencereler soldan sağa parçalara dağıtılır
+    const ons = sp.bol ? K.filter(e => e.k > 1 && e.L >= 2.2 && onMu(e, sp)) : []; if (ons.length) { const a = ons.reduce((m, e) => e.L > m.L ? e : m), iz = e => (e.x + e.x1) * a.nz - (e.z + e.z1) * a.nx, T_ = ons.reduce((s, e) => s + e.L, 0); ons.sort((p, q) => iz(p) - iz(q)); let u = 0; for (const e of ons) { const v = u + e.L / T_; if (sp.p) e.p = Math.max(1, Math.round(sp.p * e.L / T_)); if (sp.dk) { const m = sp.dk.length, i = Math.min(m - 1, Math.floor(u * m + .35)); e.dk = m ? sp.dk.slice(Math.max(0, i), Math.max(i + 1, Math.round(v * m))) : []; } u = v; } }
     K.forEach((e, j) => {
       o3.position.set((e.x + e.x1) / 2, 0, (e.z + e.z1) / 2); o3.rotation.y = Math.atan2(e.nx, e.nz); o3.updateMatrix(); Y.ust = S.ust = Me.ust = P.vt.ust = P.ta.ust = o3.matrix; const L = e.L, on = e.k > 1 && onMu(e, sp), a = zt + z;
       if (e.k < 2) { duvarCiz(-L / 2, L / 2, dip, ust, 0, sp.yr || sp.r, du(0)); if (e.k === 1 && L > 5 && yakinMi) for (let q = 0; q < kat - 1; q++) if (sp.yan || (b[2] + j) % 3 === 0) for (let i = 0; i < (sp.yan || 1); i++) pencere(sp.yan ? ((i + .5) / sp.yan - .5) * L : L * .22, a + q * KAT, 0, sp.yan ? pt[(i + q) % pt.length] : 13, L / (sp.yan || 1)); return; }
-      const n = on && sp.p ? Math.max(1, Math.round(sp.p * (sp.p1 ? 1 : 1))) : Math.max(1, Math.round(L / (L < 4 ? 3 : 3.1)));
+      const n = on && sp.p ? e.p || Math.max(1, sp.p) : Math.max(1, Math.round(L / (L < 4 ? 3 : 3.1)));
       duvarCiz(-L / 2, L / 2, dip, a, 0, sp.zr, du(0));
       if (L < 2) { duvarCiz(-L / 2, L / 2, a, ust, 0, sp.r); } else {
         katlar(-L / 2, L / 2, 0, n, on, 0);
@@ -97,10 +99,10 @@
         S.kutu(L, .16, .26, 0x7a766d, 0, a, .1); S.kutu(L + .1, .2, .75, sp.sac, 0, ust, .28);
       }
       // dükkânlar
-      const dk = on ? sp.dk || b[6][j]?.map(k => C.tur(C.adlar[k])) : sp.dky && L > 5 ? sp.dky : b[6][j]?.map(k => C.tur(C.adlar[k])); if (L < 2.2) return;
+      const dk = on ? e.dk || sp.dk || b[6][j]?.map(k => C.tur(C.adlar[k])) : sp.bol && sp.dk ? sp.dk.length && b[6][j]?.map((_, q) => sp.dk[q % sp.dk.length]) : sp.dky && L > 5 ? sp.dky : b[6][j]?.map(k => C.tur(C.adlar[k])); if (L < 2.2) return;
       if (!dk || !dk.length) { const m = Math.max(1, Math.round(L / 3.4)); for (let i = 0; i < m; i++) { const X = ((i + .5) / m - .5) * L, y = yer(X, e); if (i === b[2] % m) levha(P.vt, 0xffffff, X, y + 1.2, .04, 1.7, 2.4, du(15)); else pencere(X, y + .2, 0, 7, 3); } return; }
       const kapi = L > 9 && dk.length > 1 ? 1.5 : 0, g = (L - kapi) / dk.length; if (kapi) { const X = L / 2 - kapi / 2, y = yer(X, e); levha(P.vt, 0xffffff, X, y + 1.25, .05, 1.3, 2.5, du(15)); }
-      dk.forEach(([ad, zc, yc, v, tente], i) => { const X = -L / 2 + (i + .5) * g, y = yer(X, e), h = Math.min(2.75, a - y - .75); levha(P.vt, 0xffffff, X, y + h / 2, .06, g - .24, h, du(v)); S.kutu(g - .1, .86, .2, ton(zc, .75), X, y + h + .42, .12); const no = adNo(ad, zc, yc); P.ta.geo(birG, no, X, y + h + .42, .235, 0, Math.min(g - .3, 5.6), .72, 1, 0, 0, 0, (_, u, v) => [u, v]);
+      dk.forEach(([ad, zc, yc, v, tente], i) => { const X = -L / 2 + (i + .5) * g, y = yer(X, e), h = Math.min(2.75, a - y - .75); levha(P.vt, 0xffffff, X, y + h / 2, .06, g - .24, h, du(v)); S.kutu(g - .1, .86, .2, ton(zc, .75), X, y + h + .42, .12); const no = adNo(ad, zc, yc); P.ta.geo(birG, 0xffffff, X, y + h + .42, .235, 0, Math.min(g - .3, 5.6), .72, 1, 0, 0, 0, (_, u, v) => [no * 2 + u, v]);
         if (tente) { S.kutu(g - .2, .05, 1.5, tente, X, y + 2.62, .9, 0, .32); S.kutu(g - .2, .2, .03, tente, X, y + 2.3, 1.62); } if (sp.tahmin && !tente && r() < .25) { const t = [0x7a2a24, 0x2f4a3e, 0x4a4640][r() * 3 | 0]; S.kutu(g - .2, .05, 1.2, t, X, y + 2.65, .75, 0, .32); }
         if (v === 12) for (let q = 0; q < 3; q++) { S.kutu(.6, .5, .5, 0x8f6432, X - .8 + q * .75, y + .28, .75); S.kutu(.54, .14, .44, [0xb8402c, 0x6f9a3c, 0xd98a2c][q], X - .8 + q * .75, y + .56, .75); } if (v === 7) for (let q = -1; q < 2; q += 2) { Me.geo(new T.CylinderGeometry(.34, .34, .04, 10), 0x3a3c3e, X + q * g * .22, y + .74, 1.15); Me.kutu(.05, .72, .05, 0x3a3c3e, X + q * g * .22, y + .37, 1.15); S.kutu(.4, .45, .4, 0x6a4a30, X + q * g * .22 + .55, y + .23, 1.15); }
         if (v === 0 && !sp.tahmin && r() < .5) { S.kutu(1.5, .9, .5, 0xd8d4c8, X + .3, y + .45, 1.0); } });
